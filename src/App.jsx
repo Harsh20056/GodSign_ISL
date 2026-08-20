@@ -5,6 +5,11 @@ import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
 import LearningPage from './pages/LearningPage';
 import LearningCompletePage from './pages/LearningCompletePage';
+import KioskIdlePage from './pages/KioskIdlePage';
+import KioskInteractivePage from './pages/KioskInteractivePage';
+import KioskSelectionPage from './pages/KioskSelectionPage';
+import KioskFeedbackPage from './pages/KioskFeedbackPage';
+import ReportsPage from './pages/ReportsPage';
 
 // Simple reusable placeholder component to keep routes functional
 function PlaceholderPage({ title, description, nextRoute, nextLabel }) {
@@ -52,61 +57,11 @@ function App() {
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/learning" element={<LearningPage />} />
         <Route path="/learning-complete" element={<LearningCompletePage />} />
-        <Route 
-          path="/kiosk-idle" 
-          element={
-            <PlaceholderPage 
-              title="Kiosk Idle Screen" 
-              description="Attractor loop display for public touch screen terminals placed at government reception counters."
-              nextRoute="/kiosk-selection"
-              nextLabel="Tap Screen to Select Service"
-            />
-          } 
-        />
-        <Route 
-          path="/kiosk-selection" 
-          element={
-            <PlaceholderPage 
-              title="Kiosk Service Selection" 
-              description="Bilingual interface allowing citizens to select their specific query type (e.g. Police complaint, hospital check-in)."
-              nextRoute="/kiosk-interactive"
-              nextLabel="Go to Interactive Assistance"
-            />
-          } 
-        />
-        <Route 
-          path="/kiosk-interactive" 
-          element={
-            <PlaceholderPage 
-              title="Kiosk Main Interactive Screen" 
-              description="Live Indian Sign Language instructions video feedback panel to guide the citizen at the counter."
-              nextRoute="/kiosk-feedback"
-              nextLabel="Submit Feedback"
-            />
-          } 
-        />
-        <Route 
-          path="/kiosk-feedback" 
-          element={
-            <PlaceholderPage 
-              title="Feedback Kiosk" 
-              description="Post-interaction satisfaction survey using universal smiley scale and sign language prompts."
-              nextRoute="/kiosk-idle"
-              nextLabel="Finish & Return to Idle"
-            />
-          } 
-        />
-        <Route 
-          path="/reports" 
-          element={
-            <PlaceholderPage 
-              title="Operator Reports & Certification" 
-              description="Official transcripts, audit trails, and accessibility compliance certs generated for government units."
-              nextRoute="/dashboard"
-              nextLabel="Back to Dashboard"
-            />
-          } 
-        />
+        <Route path="/kiosk-idle" element={<KioskIdlePage />} />
+        <Route path="/kiosk-selection" element={<KioskSelectionPage />} />
+        <Route path="/kiosk-interactive" element={<KioskInteractivePage />} />
+        <Route path="/kiosk-feedback" element={<KioskFeedbackPage />} />
+        <Route path="/reports" element={<ReportsPage />} />
       </Routes>
     </Router>
   );

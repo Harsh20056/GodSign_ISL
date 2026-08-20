@@ -1,0 +1,171 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
+
+const translations = {
+  en: {
+    stationLabel: "Kolar Road Police Station — Counter 2",
+    captionEn: "How can I help you?",
+    captionHi: "आपकी क्या सेवा करें?",
+    tapHint: "Tap anywhere to replay",
+    movingText: "Moving to services…"
+  },
+  hi: {
+    stationLabel: "कोलार रोड पुलिस थाना — काउंटर 2",
+    captionEn: "How can I help you?",
+    captionHi: "आपकी क्या सेवा करें?",
+    tapHint: "पुनः देखने के लिए कहीं भी टैप करें",
+    movingText: "सेवाओं पर जा रहे हैं…"
+  }
+};
+
+export default function KioskInteractivePage() {
+  const location = useLocation();
+  const serviceName = location.state?.serviceName || null;
+  const serviceNameHi = location.state?.serviceNameHi || null;
+
+  const [lang, setLang] = useState('hi'); // Hindi active by default in reference design
+  const [progress, setProgress] = useState(0);
+  const [countdown, setCountdown] = useState(3);
+  const [replayKey, setReplayKey] = useState(0);
+  
+  const navigate = useNavigate();
+  const t = translations[lang];
+
+  // Progress and countdown animation loop
+  useEffect(() => {
+    const totalDuration = 5000; // 5 seconds
+    const intervalTime = 50; // Update progress every 50ms
+    const step = 100 / (totalDuration / intervalTime); // progress increment per interval
+    
+    let elapsed = 0;
+    setProgress(0);
+    setCountdown(3);
+
+    const timer = setInterval(() => {
+      elapsed += intervalTime;
+      
+      setProgress(prev => {
+        const next = prev + step;
+        return next >= 100 ? 100 : next;
+      });
+
+      // Countdown runs from 3 down to 0
+      // 5000ms total / 3 steps = 1666ms per countdown tick
+      const remainingSecs = Math.max(0, Math.ceil((totalDuration - elapsed) / 1666));
+      setCountdown(remainingSecs);
+
+      if (elapsed >= totalDuration) {
+        clearInterval(timer);
+        // Auto-advance: if serviceName is present, route to feedback, else selection screen
+        if (serviceName) {
+          navigate('/kiosk-feedback');
+        } else {
+          navigate('/kiosk-selection');
+        }
+      }
+    }, intervalTime);
+
+    return () => clearInterval(timer);
+  }, [navigate, replayKey]);
+
+  const handleReplay = () => {
+    setReplayKey(prev => prev + 1);
+  };
+
+  return (
+    <div className="bg-[#EAF3FC] min-h-screen flex flex-col items-center justify-center p-md overflow-hidden select-none antialiased font-sans transition-colors duration-300">
+      
+      {/* Top Label & Controls Area */}
+      <div className="w-full max-w-container-max flex justify-between items-center mb-md px-lg select-none">
+        <div className="flex items-center gap-sm">
+          <span className="material-symbols-outlined text-navy select-none" style={{ fontVariationSettings: "'FILL' 1" }}>
+            location_on
+          </span>
+          <span className="font-label-md text-label-md text-navy font-semibold uppercase tracking-wider">
+            {t.stationLabel}
+          </span>
+        </div>
+        
+        {/* Language Switcher */}
+        <div className="flex bg-surface-container-high rounded-lg p-xs border border-outline-variant/30">
+          <button 
+            onClick={(e) => { e.stopPropagation(); setLang('en'); }}
+            className={`px-sm py-xs rounded font-label-md text-label-md font-bold transition-all ${lang === 'en' ? 'bg-navy text-white shadow-sm' : 'text-on-surface'}`}
+          >
+            EN
+          </button>
+          <button 
+            onClick={(e) => { e.stopPropagation(); setLang('hi'); }}
+            className={`px-sm py-xs rounded font-label-md text-label-md font-bold transition-all ${lang === 'hi' ? 'bg-navy text-white shadow-sm' : 'text-on-surface'}`}
+          >
+            HI
+          </button>
+        </div>
+      </div>
+
+      {/* Main Kiosk Layout Card */}
+      <main 
+        onClick={handleReplay}
+        className="w-full max-w-container-max flex-grow flex flex-col bg-surface-container-lowest rounded-xl shadow-[0px_4px_12px_rgba(11,61,98,0.08)] border border-[#D1E4F8] overflow-hidden relative group cursor-pointer transition-shadow"
+      >
+        {/* 75% Height Video/GIF Display Area */}
+        <div className="h-[75%] flex-shrink-0 relative bg-[#0F0F0F] overflow-hidden">
+          <img 
+            className="w-full h-full object-cover opacity-90 select-none pointer-events-none" 
+            alt="Sign Language Interpreter" 
+            src="https://lh3.googleusercontent.com/aida-public/AB6AXuCpvI_W2SPL-OtHaEIicxw-BK9HQ1YEQFdGKcgSrnaymQ-9hql5-IuLlOWtw9_5gh5h-7kkimmPy5VIZwvLGIHpqhsMc3nRwIPM8_hG2YBI3jql08IWBXosR6WUZAfCG-JJQvlfA9wNDmK31Me4tlgKzexrP5JvqQBrdetmf72eWbnjke2hk-DPB2yAEf3niuSykvDjj9XtApe3WXxkBu_VQ0PXzrECcWs-gD8_2-Bq7wMfjv3eMNz1"
+          />
+          
+          {/* Subtle Hover Play Circle overlay */}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none flex items-end pb-lg px-lg">
+            <span className="material-symbols-outlined text-white text-5xl select-none">
+              play_circle
+            </span>
+          </div>
+
+          {/* Top Right ISL active indicator badge */}
+          <div className="absolute top-lg right-lg bg-black/40 backdrop-blur-md rounded-full px-md py-sm border border-white/20 flex items-center gap-sm select-none">
+            <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+            <span className="text-white font-label-sm text-label-sm font-semibold">ISL</span>
+          </div>
+        </div>
+
+        {/* Progress Bar */}
+        <div className="bg-slate-200 h-2 w-full flex-shrink-0">
+          <div 
+            className="bg-[#2C7BE5] h-full transition-all duration-75"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
+
+        {/* Bilingual Captions Area (25% Height) */}
+        <div className="flex-grow bg-white flex flex-col justify-center items-center p-xl text-center relative z-10 select-none">
+          <h1 className="text-on-surface mb-sm font-headline-xl font-bold leading-tight select-none">
+            {serviceName || t.captionEn}
+          </h1>
+          <h2 className="text-on-surface-variant font-headline-xl font-semibold leading-tight select-none">
+            {serviceNameHi || t.captionHi}
+          </h2>
+        </div>
+
+        {/* Replay Overlay & Countdown Indicators */}
+        <div className="absolute bottom-lg right-lg flex flex-col items-end gap-sm pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20 select-none">
+          <div className="bg-surface-container-lowest border border-[#D1E4F8] shadow-lg rounded-full px-md py-sm flex items-center gap-xs animate-pulse">
+            <span className="font-label-md text-label-md text-on-surface-variant font-semibold">
+              {t.tapHint}
+            </span>
+            <span className="material-symbols-outlined text-on-surface-variant text-lg select-none">
+              replay
+            </span>
+          </div>
+          <div className="bg-[#2C7BE5] text-white rounded-full px-md py-sm flex items-center gap-xs shadow-md">
+            <span className="font-label-sm text-label-sm font-bold">
+              {t.movingText} <span className="font-mono text-base ml-1">{countdown}</span>
+            </span>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  );
+}
