@@ -3,317 +3,317 @@ import { useNavigate } from 'react-router-dom';
 
 const translations = {
   en: {
-    brand: "GodSign",
-    portalTitle: "GodSign Staff Portal",
-    langToggle: "EN | हिं",
-    institution: "Bhopal District Hospital — Reception Desk 2",
-    employeeLabel: "Employee ID / Username",
-    employeePlaceholder: "e.g. EMP-10294",
+    brandName: "GodSign",
+    brandSub: "GovTech ISL Portal",
+    leftTitle: "Empowering Citizens Through Technology",
+    leftDesc: "Learn Indian Sign Language, translate counter queries, and certify department staff—all in one place.",
+    leftStat1Val: "50K+",
+    leftStat1Lbl: "Queries Resolved",
+    leftStat2Val: "12K+",
+    leftStat2Lbl: "Certified Officers",
+    backToHome: "Back to Home",
+    welcomeBack: "Welcome back",
+    signInSubtitle: "Sign in to continue to GodSign",
+    emailLabel: "Email",
+    emailPlaceholder: "Enter your email",
     passwordLabel: "Password",
     passwordPlaceholder: "Enter your password",
-    forgotPassword: "Forgot Password?",
-    signInBtn: "Sign In",
-    helperWarning: "Access restricted to authorized department personnel. This is a monitored government terminal.",
-    errorInvalid: "Invalid credentials. Please check your Employee ID and password.",
-    errorLocked: "Account locked after 5 failed attempts. Contact your admin.",
-    errorPending: "Your account is pending approval. Contact IT helpdesk.",
-    quickFillTitle: "Quick Fill Mock Credentials",
-    quickFillCorrect: "Fill Correct Operator Details",
-    quickFillWrong: "Fill Incorrect Details",
-    quickFillLocked: "Simulate Account Locked",
-    quickFillPending: "Simulate Pending Approval"
+    btnSignIn: "Sign In",
+    signUpText: "Don't have an account? Sign Up",
+    demoBtn: "Demo Credentials",
+    demoAccessTitle: "DEMO ACCESS CREDENTIALS",
+    demoAccessSub: "Click credentials to auto-fill details (Bhopal, Madhya Pradesh)",
+    errorInvalid: "Invalid email or password. Please verify credentials."
   },
   hi: {
-    brand: "गॉडसाइन",
-    portalTitle: "गॉडसाइन कर्मचारी पोर्टल",
-    langToggle: "हिं | EN",
-    institution: "भोपाल जिला अस्पताल — स्वागत कक्ष 2",
-    employeeLabel: "कर्मचारी आईडी / उपयोगकर्ता नाम",
-    employeePlaceholder: "उदा. EMP-10294",
+    brandName: "गॉडसाइन",
+    brandSub: "समाधान",
+    leftTitle: "प्रौद्योगिकी के माध्यम से नागरिकों को सशक्त बनाना",
+    leftDesc: "भारतीय सांकेतिक भाषा सीखें, काउंटर प्रश्नों का अनुवाद करें, और विभाग के कर्मचारियों को प्रमाणित करें - सब एक ही स्थान पर।",
+    leftStat1Val: "50K+",
+    leftStat1Lbl: "सुलझाए गए प्रश्न",
+    leftStat2Val: "12K+",
+    leftStat2Lbl: "प्रमाणित अधिकारी",
+    backToHome: "मुख्यपृष्ठ पर वापस",
+    welcomeBack: "स्वागत है",
+    signInSubtitle: "गॉडसाइन पर जारी रखने के लिए लॉगिन करें",
+    emailLabel: "ईमेल",
+    emailPlaceholder: "अपना ईमेल दर्ज करें",
     passwordLabel: "पासवर्ड",
     passwordPlaceholder: "अपना पासवर्ड दर्ज करें",
-    forgotPassword: "पासवर्ड भूल गए?",
-    signInBtn: "साइन इन करें",
-    helperWarning: "केवल अधिकृत विभाग कर्मियों तक पहुंच सीमित है। यह एक निगरानी युक्त सरकारी टर्मिनल है।",
-    errorInvalid: "अमान्य क्रेडेंशियल। कृपया अपनी कर्मचारी आईडी और पासवर्ड जांचें।",
-    errorLocked: "5 असफल प्रयासों के बाद खाता लॉक हो गया। अपने व्यवस्थापक से संपर्क करें।",
-    errorPending: "आपका खाता अनुमोदन के लिए लंबित है। आईटी हेल्पडेस्क से संपर्क करें।",
-    quickFillTitle: "मॉक क्रेडेंशियल भरें",
-    quickFillCorrect: "सही ऑपरेटर क्रेडेंशियल भरें",
-    quickFillWrong: "गलत क्रेडेंशियल भरें",
-    quickFillLocked: "खाता लॉक होने का अनुकरण करें",
-    quickFillPending: "पेंडिंग अनुमोदन का अनुकरण करें"
+    btnSignIn: "लॉगिन करें",
+    signUpText: "खाता नहीं है? साइन अप करें",
+    demoBtn: "डेमो क्रेडेंशियल्स",
+    demoAccessTitle: "डेमो एक्सेस क्रेडेंशियल्स",
+    demoAccessSub: "क्रेडेंशियल पर क्लिक करके विवरण ऑटो-फिल करें (भोपाल, मध्य प्रदेश)",
+    errorInvalid: "अमान्य ईमेल या पासवर्ड। कृपया विवरण सत्यापित करें।"
   }
 };
 
+const demoOperators = [
+  { id: 'police', email: 'police@godsign.gov.in', label: 'police@godsign.gov.in' },
+  { id: 'health', email: 'health@godsign.gov.in', label: 'health@godsign.gov.in' },
+  { id: 'revenue', email: 'revenue@godsign.gov.in', label: 'revenue@godsign.gov.in' },
+  { id: 'transport', email: 'transport@godsign.gov.in', label: 'transport@godsign.gov.in' },
+  { id: 'admin', email: 'admin@godsign.gov.in', label: 'admin@godsign.gov.in' },
+  { id: 'citizen', email: 'citizen@godsign.gov.in', label: 'citizen@godsign.gov.in' }
+];
+
 export default function LoginPage() {
   const [lang, setLang] = useState('en');
-  const [showPassword, setShowPassword] = useState(false);
-  const [employeeId, setEmployeeId] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  
-  // State variables for banners
-  const [activeAlert, setActiveAlert] = useState(null); // 'invalid', 'locked', 'pending', or null
+  const [showPassword, setShowPassword] = useState(false);
+  const [showDemoBox, setShowDemoBox] = useState(false);
+  const [alertError, setAlertError] = useState(false);
 
   const navigate = useNavigate();
   const t = translations[lang];
 
-  const toggleLanguage = () => {
-    setLang(prev => prev === 'en' ? 'hi' : 'en');
-  };
-
   const handleLoginSubmit = (e) => {
     e.preventDefault();
-    
-    // Correct mock credentials
-    if (employeeId === 'EMP-10294' && password === 'password123') {
-      setActiveAlert(null);
-      // Successful login -> route to dashboard
+
+    // Check correct credentials
+    const validEmails = demoOperators.map(op => op.email);
+    if (validEmails.includes(email) && password === 'password123') {
+      setAlertError(false);
       navigate('/dashboard');
     } else {
-      setActiveAlert('invalid');
+      setAlertError(true);
     }
   };
 
-  const handleQuickFill = (type) => {
-    if (type === 'correct') {
-      setEmployeeId('EMP-10294');
-      setPassword('password123');
-      setActiveAlert(null);
-    } else if (type === 'wrong') {
-      setEmployeeId('EMP-WRONG');
-      setPassword('wrongpass');
-      setActiveAlert('invalid');
-    } else if (type === 'locked') {
-      setEmployeeId('EMP-LOCKED');
-      setPassword('lockpass');
-      setActiveAlert('locked');
-    } else if (type === 'pending') {
-      setEmployeeId('EMP-PENDING');
-      setPassword('pendingpass');
-      setActiveAlert('pending');
-    }
+  const handleDemoFill = (selectedEmail) => {
+    setEmail(selectedEmail);
+    setPassword('password123');
+    setAlertError(false);
   };
 
   return (
-    <div className="bg-surface-container-low min-h-screen flex flex-col font-body-md text-on-surface antialiased transition-colors duration-300">
-      {/* Slim Header */}
-      <header className="w-full bg-surface-container-lowest border-b border-outline-variant py-md px-lg flex items-center justify-center sticky top-0 z-50 transition-colors duration-300">
+    <div className="h-screen w-screen flex flex-col lg:flex-row bg-white text-on-surface antialiased font-sans select-none overflow-hidden relative">
+      
+      {/* Left Column (Branding & Stats) */}
+      <div className="hidden lg:flex lg:w-[42%] bg-[#0B3D62] text-white flex-col justify-between p-8 relative overflow-hidden shrink-0 select-none">
+        
+        {/* Subtle grid pattern background overlay */}
+        <div 
+          className="absolute inset-0 opacity-10 pointer-events-none" 
+          style={{ 
+            backgroundImage: "radial-gradient(circle, #ffffff 1.5px, transparent 1.5px)", 
+            backgroundSize: "28px 28px" 
+          }}
+        ></div>
+
+        {/* Brand header */}
         <div 
           onClick={() => navigate('/')}
-          className="flex items-center gap-sm cursor-pointer select-none hover:opacity-85 transition-opacity"
+          className="flex items-center gap-sm cursor-pointer hover:opacity-90 relative z-10"
         >
-          <span className="material-symbols-outlined text-primary text-[32px] select-none" style={{ fontVariationSettings: "'FILL' 1" }}>
-            sign_language
-          </span>
-          <span className="font-headline-md text-headline-md text-on-secondary-fixed-variant font-bold tracking-tight">
-            {t.brand}
-          </span>
+          <div className="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center border border-white/20">
+            <span className="material-symbols-outlined text-white text-2xl select-none" style={{ fontVariationSettings: "'FILL' 1" }}>
+              sign_language
+            </span>
+          </div>
+          <div>
+            <h1 className="font-label-md text-label-md font-black tracking-tight leading-none text-white text-lg">
+              {t.brandName}
+            </h1>
+            <p className="text-[9px] text-primary-fixed-dim uppercase tracking-wider mt-[2px] font-bold">
+              {t.brandSub}
+            </p>
+          </div>
         </div>
-      </header>
 
-      {/* Main Canvas */}
-      <main className="flex-1 w-full flex flex-col items-center justify-center px-margin-mobile md:px-lg py-xl gap-md">
+        {/* Middle Heading - tightly formatted for compact screens */}
+        <div className="relative z-10 space-y-sm my-auto max-w-sm">
+          <h2 className="text-[32px] font-black leading-[1.15] tracking-tight">
+            {t.leftTitle}
+          </h2>
+          <p className="font-body-sm text-body-sm text-primary-fixed-dim/90 leading-relaxed">
+            {t.leftDesc}
+          </p>
+        </div>
+
+        {/* Bottom stats row */}
+        <div className="relative z-10 flex items-center gap-lg select-none">
+          <div className="space-y-xs">
+            <p className="text-white text-[28px] font-black leading-none">{t.leftStat1Val}</p>
+            <p className="font-label-sm text-label-sm text-primary-fixed-dim uppercase tracking-wider font-bold">
+              {t.leftStat1Lbl}
+            </p>
+          </div>
+          <div className="w-px bg-white/20 h-8 shrink-0"></div>
+          <div className="space-y-xs">
+            <p className="text-white text-[28px] font-black leading-none">{t.leftStat2Val}</p>
+            <p className="font-label-sm text-label-sm text-primary-fixed-dim uppercase tracking-wider font-bold">
+              {t.leftStat2Lbl}
+            </p>
+          </div>
+        </div>
+
+      </div>
+
+      {/* Right Column (Form Panel) */}
+      <div className="flex-1 flex flex-col justify-between p-6 relative overflow-y-auto min-h-screen bg-white">
         
-        {/* Login Container */}
-        <div className="w-full max-w-[480px] flex flex-col gap-md">
-          
+        {/* Top Navbar items */}
+        <header className="flex justify-between items-center w-full select-none mb-6">
+          <button 
+            onClick={() => navigate('/')}
+            className="text-on-surface-variant hover:text-navy font-label-md text-label-md flex items-center gap-xs cursor-pointer font-bold"
+          >
+            <span className="material-symbols-outlined text-[20px] select-none">arrow_back</span>
+            {t.backToHome}
+          </button>
+
           {/* Language Toggle */}
-          <div className="flex justify-between items-center">
+          <div className="flex items-center bg-surface-container-high rounded-full p-1 border border-outline-variant/30">
             <button 
-              onClick={() => navigate('/')}
-              className="text-primary hover:text-primary-container font-label-md text-label-md flex items-center gap-xs cursor-pointer"
+              onClick={() => setLang('en')}
+              className={`px-3 py-1 rounded-full font-label-sm text-label-sm font-semibold transition-all ${lang === 'en' ? 'bg-[#0B3D62] text-white shadow-sm' : 'text-on-surface-variant hover:text-on-surface'}`}
             >
-              <span className="material-symbols-outlined text-[16px] select-none">arrow_back</span>
-              Home
+              EN
             </button>
             <button 
-              onClick={toggleLanguage}
-              className="font-label-md text-label-md text-primary bg-secondary-container px-sm py-xs rounded hover:bg-outline-variant active:scale-95 transition-all cursor-pointer font-semibold"
+              onClick={() => setLang('hi')}
+              className={`px-3 py-1 rounded-full font-label-sm text-label-sm font-semibold transition-all ${lang === 'hi' ? 'bg-[#0B3D62] text-white shadow-sm' : 'text-on-surface-variant hover:text-on-surface'}`}
             >
-              {t.langToggle}
+              हिं
             </button>
           </div>
+        </header>
 
-          {/* State Banners */}
-          {activeAlert && (
-            <div className="flex flex-col gap-sm animate-fadeIn">
-              {activeAlert === 'invalid' && (
-                <div className="bg-error-container border border-error rounded-lg p-md flex items-start gap-sm">
-                  <span className="material-symbols-outlined text-error mt-[2px] text-[20px] select-none" style={{ fontVariationSettings: "'FILL' 1" }}>
-                    error
-                  </span>
-                  <p className="font-label-md text-label-md text-on-error-container leading-relaxed">
-                    {t.errorInvalid}
-                  </p>
-                </div>
-              )}
-              {activeAlert === 'locked' && (
-                <div className="bg-saffron/10 border border-saffron rounded-lg p-md flex items-start gap-sm">
-                  <span className="material-symbols-outlined text-saffron mt-[2px] text-[20px] select-none" style={{ fontVariationSettings: "'FILL' 1" }}>
-                    warning
-                  </span>
-                  <p className="font-label-md text-label-md text-navy leading-relaxed font-medium">
-                    {t.errorLocked}
-                  </p>
-                </div>
-              )}
-              {activeAlert === 'pending' && (
-                <div className="bg-surface-variant border border-outline rounded-lg p-md flex items-start gap-sm">
-                  <span className="material-symbols-outlined text-on-surface-variant mt-[2px] text-[20px] select-none" style={{ fontVariationSettings: "'FILL' 1" }}>
-                    info
-                  </span>
-                  <p className="font-label-md text-label-md text-on-surface-variant leading-relaxed">
-                    {t.errorPending}
-                  </p>
-                </div>
-              )}
+        {/* Center welcome back form */}
+        <main className="w-full max-w-md mx-auto my-auto flex flex-col gap-md py-4">
+          
+          {/* Headline details */}
+          <div className="text-center space-y-xs select-none">
+            <h2 className="text-[28px] text-navy font-black tracking-tight leading-tight">
+              {t.welcomeBack}
+            </h2>
+            <p className="font-body-sm text-body-sm text-on-surface-variant font-medium">
+              {t.signInSubtitle}
+            </p>
+          </div>
+
+          {/* Alert messages */}
+          {alertError && (
+            <div className="bg-[#ffdad6] border border-[#ba1a1a]/20 p-md rounded-xl text-[#ba1a1a] flex items-start gap-sm select-none">
+              <span className="material-symbols-outlined text-[20px] select-none shrink-0 mt-[2px]">error</span>
+              <p className="font-label-sm text-label-sm font-bold leading-normal">
+                {t.errorInvalid}
+              </p>
             </div>
           )}
 
-          {/* Login Card */}
-          <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-xl flex flex-col gap-xl shadow-sm hover:shadow-md transition-shadow duration-300">
-            {/* Card Header */}
-            <div className="flex flex-col items-center text-center gap-md">
-              <div className="w-[40px] h-[40px] bg-surface-container-high rounded-full flex items-center justify-center border border-outline-variant select-none">
-                <span className="material-symbols-outlined text-on-surface-variant">account_balance</span>
+          {/* Submit form container */}
+          <form onSubmit={handleLoginSubmit} className="space-y-md">
+            
+            {/* Email Field */}
+            <div className="space-y-xs">
+              <label className="font-label-sm text-label-sm text-navy font-bold select-none">
+                {t.emailLabel}
+              </label>
+              <div className="relative">
+                <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline select-none text-[20px]">
+                  mail
+                </span>
+                <input 
+                  type="email" 
+                  value={email}
+                  onChange={e => { setEmail(e.target.value); setAlertError(false); }}
+                  placeholder={t.emailPlaceholder}
+                  required
+                  className="w-full pl-10 pr-4 py-3 bg-white border border-[#D1E4F8] rounded-xl focus:outline-none focus:border-[#2C7BE5] focus:ring-1 focus:ring-[#2C7BE5] text-sm text-on-surface font-sans"
+                />
               </div>
-              <h1 className="font-headline-md text-headline-md text-on-secondary-fixed-variant uppercase tracking-wide font-bold">
-                {t.portalTitle}
-              </h1>
             </div>
 
-            {/* Institution Badge (Locked) */}
-            <div className="bg-surface border border-outline-variant rounded-lg p-md flex items-center gap-sm cursor-not-allowed opacity-80 select-none">
-              <span className="material-symbols-outlined text-outline text-[20px]">location_on</span>
-              <span className="font-label-sm text-label-sm text-on-surface-variant flex-1 truncate">
-                {t.institution}
-              </span>
-              <span className="material-symbols-outlined text-outline text-[20px]">lock</span>
-            </div>
-
-            {/* Login Form */}
-            <form onSubmit={handleLoginSubmit} className="flex flex-col gap-lg">
-              <div className="flex flex-col gap-md">
-                
-                {/* Employee ID Input */}
-                <div className="flex flex-col gap-xs">
-                  <label className="font-label-md text-label-md text-on-surface font-semibold" htmlFor="employee_id">
-                    {t.employeeLabel}
-                  </label>
-                  <div className="relative">
-                    <span className="material-symbols-outlined absolute left-md top-1/2 -translate-y-1/2 text-outline text-[20px] select-none">
-                      badge
-                    </span>
-                    <input 
-                      className="w-full bg-background border border-outline-variant rounded-lg pl-[44px] pr-md py-[10px] font-body-md text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none placeholder-outline/70 transition-colors" 
-                      id="employee_id" 
-                      name="employee_id" 
-                      value={employeeId}
-                      onChange={(e) => setEmployeeId(e.target.value)}
-                      placeholder={t.employeePlaceholder} 
-                      required 
-                      type="text"
-                    />
-                  </div>
-                </div>
-
-                {/* Password Input */}
-                <div className="flex flex-col gap-xs">
-                  <div className="flex justify-between items-center">
-                    <label className="font-label-md text-label-md text-on-surface font-semibold" htmlFor="password">
-                      {t.passwordLabel}
-                    </label>
-                    <a 
-                      onClick={(e) => { e.preventDefault(); alert("Redirecting to password recovery. Please contact IT support at helpdesk@godsign.gov.in"); }}
-                      className="font-label-sm text-label-sm text-primary hover:underline cursor-pointer select-none"
-                    >
-                      {t.forgotPassword}
-                    </a>
-                  </div>
-                  <div className="relative">
-                    <span className="material-symbols-outlined absolute left-md top-1/2 -translate-y-1/2 text-outline text-[20px] select-none">
-                      key
-                    </span>
-                    <input 
-                      className="w-full bg-background border border-outline-variant rounded-lg pl-[44px] pr-[44px] py-[10px] font-body-md text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none placeholder-outline/70 transition-colors" 
-                      id="password" 
-                      name="password" 
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder={t.passwordPlaceholder} 
-                      required 
-                      type={showPassword ? "text" : "password"}
-                    />
-                    <button 
-                      onClick={() => setShowPassword(prev => !prev)}
-                      aria-label="Toggle password visibility" 
-                      className="absolute right-md top-1/2 -translate-y-1/2 text-outline hover:text-on-surface transition-colors focus:outline-none cursor-pointer flex items-center justify-center" 
-                      type="button"
-                    >
-                      <span className="material-symbols-outlined text-[20px] select-none">
-                        {showPassword ? "visibility_off" : "visibility"}
-                      </span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              {/* Actions */}
-              <div className="flex flex-col gap-md pt-sm">
-                <button 
-                  className="w-full bg-primary text-on-primary font-label-md text-label-md py-[12px] px-lg rounded-lg hover:bg-primary-container active:scale-95 transition-all shadow hover:shadow-md cursor-pointer font-bold" 
-                  type="submit"
+            {/* Password Field */}
+            <div className="space-y-xs">
+              <label className="font-label-sm text-label-sm text-navy font-bold select-none">
+                {t.passwordLabel}
+              </label>
+              <div className="relative">
+                <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline select-none text-[20px]">
+                  lock
+                </span>
+                <input 
+                  type={showPassword ? 'text' : 'password'} 
+                  value={password}
+                  onChange={e => { setPassword(e.target.value); setAlertError(false); }}
+                  placeholder={t.passwordPlaceholder}
+                  required
+                  className="w-full pl-10 pr-10 py-3 bg-white border border-[#D1E4F8] rounded-xl focus:outline-none focus:border-[#2C7BE5] focus:ring-1 focus:ring-[#2C7BE5] text-sm text-on-surface font-sans"
+                />
+                <span 
+                  onClick={() => setShowPassword(prev => !prev)}
+                  className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline cursor-pointer select-none text-[20px] hover:text-[#0B3D62]"
                 >
-                  {t.signInBtn}
-                </button>
+                  {showPassword ? 'visibility_off' : 'visibility'}
+                </span>
               </div>
-            </form>
-
-            {/* Helper Text */}
-            <div className="border-t border-outline-variant pt-md select-none">
-              <p className="font-label-sm text-label-sm text-outline text-center leading-relaxed">
-                {t.helperWarning}
-              </p>
             </div>
-          </div>
 
-          {/* Quick-Fill Helpers panel for testing/dev validation */}
-          <div className="bg-surface-container-lowest border border-dashed border-outline-variant rounded-lg p-md flex flex-col gap-sm">
-            <h3 className="font-label-md text-label-md font-bold text-navy select-none flex items-center gap-xs">
-              <span className="material-symbols-outlined text-[16px] text-primary">terminal</span>
-              {t.quickFillTitle}
-            </h3>
-            <div className="grid grid-cols-2 gap-sm">
+            {/* Sign in Trigger button */}
+            <div className="pt-sm">
               <button 
-                onClick={() => handleQuickFill('correct')}
-                className="bg-primary/10 text-primary hover:bg-primary/20 text-xs font-semibold py-xs px-sm rounded border border-primary/20 cursor-pointer text-left truncate"
+                type="submit"
+                className="w-full bg-[#2C7BE5] hover:bg-[#1A5BB5] text-white font-label-md text-label-md py-3 rounded-xl flex items-center justify-center gap-xs font-bold transition-all active:scale-95 shadow-sm cursor-pointer"
               >
-                ✓ {t.quickFillCorrect}
-              </button>
-              <button 
-                onClick={() => handleQuickFill('wrong')}
-                className="bg-error/10 text-error hover:bg-error/20 text-xs font-semibold py-xs px-sm rounded border border-error/20 cursor-pointer text-left truncate"
-              >
-                ✗ {t.quickFillWrong}
-              </button>
-              <button 
-                onClick={() => handleQuickFill('locked')}
-                className="bg-saffron/10 text-saffron hover:bg-saffron/20 text-xs font-semibold py-xs px-sm rounded border border-saffron/20 cursor-pointer text-left truncate"
-              >
-                ⚠ {t.quickFillLocked}
-              </button>
-              <button 
-                onClick={() => handleQuickFill('pending')}
-                className="bg-surface-variant text-on-surface-variant hover:bg-outline-variant/30 text-xs font-semibold py-xs px-sm rounded border border-outline/20 cursor-pointer text-left truncate"
-              >
-                ℹ {t.quickFillPending}
+                <span className="material-symbols-outlined text-[20px] select-none">vpn_key</span>
+                {t.btnSignIn}
               </button>
             </div>
+
+          </form>
+
+          {/* Sign up details footer */}
+          <div className="text-center pt-xs select-none">
+            <span className="font-label-sm text-label-sm text-on-surface-variant hover:text-navy cursor-not-allowed font-semibold">
+              {t.signUpText}
+            </span>
           </div>
+
+        </main>
+
+        {/* Floating Demo overlay container inside the right side boundaries */}
+        <div className="absolute bottom-4 right-4 z-40 flex flex-col items-end gap-2 select-none">
+          
+          {/* Floating demo box drawer popover */}
+          <div className={`bg-white border border-[#D1E4F8] rounded-xl p-md shadow-lg transition-all duration-300 w-80 sm:w-96 ${showDemoBox ? 'opacity-100 scale-100 pointer-events-auto shadow-xl' : 'opacity-0 scale-95 pointer-events-none h-0 overflow-hidden'}`}>
+            <h4 className="font-label-sm text-label-sm text-navy uppercase tracking-wider font-bold mb-xs text-center border-b border-[#D1E4F8]/60 pb-1">
+              {t.demoAccessTitle}
+            </h4>
+            <div className="flex flex-wrap justify-center gap-xs py-sm">
+              {demoOperators.map(op => (
+                <button
+                  key={op.id}
+                  onClick={() => handleDemoFill(op.email)}
+                  className="bg-[#EAF3FC]/50 hover:bg-[#EAF3FC] border border-[#D1E4F8] px-md py-1 rounded-full text-xs font-semibold text-[#2C7BE5] transition-colors cursor-pointer"
+                >
+                  {op.label}
+                </button>
+              ))}
+            </div>
+            <p className="font-label-sm text-[10px] text-on-surface-variant/80 text-center font-medium italic mt-xs">
+              {t.demoAccessSub}
+            </p>
+          </div>
+
+          {/* Floating trigger key button */}
+          <button 
+            onClick={() => setShowDemoBox(prev => !prev)}
+            className="bg-[#B85C00] hover:bg-[#9E4D00] text-white px-md py-sm rounded-full flex items-center gap-xs font-label-sm text-label-sm font-bold shadow-md transition-all active:scale-95 cursor-pointer"
+          >
+            <span className="material-symbols-outlined text-[16px] select-none">vpn_key</span>
+            {t.demoBtn}
+          </button>
 
         </div>
-      </main>
+
+      </div>
+
     </div>
   );
 }

@@ -95,6 +95,9 @@ export default {
         '3xl': '8px',
         'full': '9999px',
       },
+      maxWidth: {
+        "container-max": "1200px",
+      },
     },
   },
   plugins: [],
