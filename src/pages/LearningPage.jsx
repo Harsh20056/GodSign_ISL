@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 const translations = {
   en: {
@@ -79,6 +80,7 @@ const translations = {
 };
 
 export default function LearningPage() {
+  const { user, logout } = useAuth();
   const [lang, setLang] = useState('en');
   const [cameraActive, setCameraActive] = useState(true);
   const [practiceTriggered, setPracticeTriggered] = useState(false);
@@ -89,6 +91,30 @@ export default function LearningPage() {
 
   const toggleLanguage = () => {
     setLang(prev => prev === 'en' ? 'hi' : 'en');
+  };
+
+  const getTopHeading = () => {
+    if (!user) return t.topHeading;
+    if (user.role === 'citizen') {
+      return lang === 'en' ? 'Citizen Learning Portal' : 'नागरिक शिक्षण पोर्टल';
+    }
+    return user.role === 'admin' 
+      ? (lang === 'en' ? 'Admin Learning Desk' : 'प्रशासक शिक्षण डेस्क')
+      : t.topHeading;
+  };
+
+  const getLessonTitle = () => {
+    if (user && user.role === 'citizen') {
+      return lang === 'en' ? 'Lesson 14 / 30 — General Vocabulary' : 'पाठ 14 / 30 — सामान्य शब्दावली';
+    }
+    return t.lessonTitle;
+  };
+
+  const getTodaysLessons = () => {
+    if (user && user.role === 'citizen') {
+      return lang === 'en' ? "Today's General ISL Lessons" : 'आज के सामान्य आईएसएल पाठ';
+    }
+    return t.todaysLessons;
   };
 
   return (
@@ -117,13 +143,15 @@ export default function LearningPage() {
 
         {/* Sidebar Links */}
         <div className="flex-1 py-md flex flex-col gap-xs px-sm overflow-y-auto">
-          <a 
-            onClick={() => navigate('/dashboard')}
-            className="flex items-center gap-md text-on-surface-variant px-md py-sm hover:bg-surface-container-highest rounded-xl font-label-md text-label-md transition-all cursor-pointer"
-          >
-            <span className="material-symbols-outlined select-none">home</span>
-            {t.navHome}
-          </a>
+          {user?.role !== 'citizen' && (
+            <a 
+              onClick={() => navigate('/dashboard')}
+              className="flex items-center gap-md text-on-surface-variant px-md py-sm hover:bg-surface-container-highest rounded-xl font-label-md text-label-md transition-all cursor-pointer"
+            >
+              <span className="material-symbols-outlined select-none">home</span>
+              {t.navHome}
+            </a>
+          )}
           
           <a className="flex items-center gap-md text-on-surface-variant px-md py-sm hover:bg-surface-container-highest rounded-xl font-label-md text-label-md transition-all cursor-not-allowed opacity-60">
             <span className="material-symbols-outlined select-none">translate</span>
@@ -137,13 +165,15 @@ export default function LearningPage() {
             {t.navLearning}
           </a>
           
-          <a 
-            onClick={() => navigate('/reports')}
-            className="flex items-center gap-md text-on-surface-variant px-md py-sm hover:bg-surface-container-highest rounded-xl font-label-md text-label-md transition-all cursor-pointer"
-          >
-            <span className="material-symbols-outlined select-none">analytics</span>
-            {t.navReports}
-          </a>
+          {user?.role !== 'citizen' && (
+            <a 
+              onClick={() => navigate('/reports')}
+              className="flex items-center gap-md text-on-surface-variant px-md py-sm hover:bg-surface-container-highest rounded-xl font-label-md text-label-md transition-all cursor-pointer"
+            >
+              <span className="material-symbols-outlined select-none">analytics</span>
+              {t.navReports}
+            </a>
+          )}
           
           <div className="mt-xl px-sm">
             <button className="w-full bg-primary text-on-primary font-label-md text-label-md py-sm rounded-xl hover:bg-primary-container active:scale-95 transition-all cursor-pointer font-semibold shadow-sm">
@@ -159,7 +189,10 @@ export default function LearningPage() {
             {t.navHelp}
           </a>
           <a 
-            onClick={() => navigate('/login')}
+            onClick={async () => {
+              await logout();
+              navigate('/login');
+            }}
             className="flex items-center gap-md text-on-surface-variant px-md py-sm hover:bg-error-container hover:text-error rounded-xl font-label-md text-label-md transition-all cursor-pointer"
           >
             <span className="material-symbols-outlined select-none">logout</span>
@@ -175,7 +208,7 @@ export default function LearningPage() {
         <header className="bg-surface border-b border-outline-variant flex justify-between items-center w-full px-lg h-16 z-40 shrink-0 select-none">
           <div className="font-headline-md text-headline-md font-bold text-on-surface flex items-center gap-sm">
             <span className="text-on-surface-variant font-label-md text-label-md font-normal">
-              {t.topHeading}
+              {getTopHeading()}
             </span>
           </div>
 
@@ -352,8 +385,8 @@ export default function LearningPage() {
                 <span className="font-label-sm text-label-sm text-white/80 uppercase tracking-wider font-semibold">
                   {t.lessonTitle}
                 </span>
-                <h2 className="font-headline-md text-headline-md font-bold mt-xs">
-                  {t.signTitle}
+                <h2 className="font-headline-md text-headline-md text-navy font-bold leading-snug">
+                  {getLessonTitle()}
                 </h2>
               </div>
               
@@ -445,7 +478,7 @@ export default function LearningPage() {
           {/* Bottom Lesson list Selector section */}
           <section className="bg-white rounded-xl border border-[#D1E4F8] p-md shadow-sm select-none">
             <h4 className="font-label-sm text-label-sm text-on-surface-variant mb-sm uppercase tracking-wider font-bold">
-              {t.todaysLessons}
+              {getTodaysLessons()}
             </h4>
             <div className="flex gap-sm overflow-x-auto pb-xs scrollbar-hide">
               <button className="whitespace-nowrap bg-surface-container-low hover:bg-surface-container border border-outline-variant text-on-surface font-label-md text-label-md px-md py-sm rounded-full transition-colors flex items-center gap-sm cursor-pointer">

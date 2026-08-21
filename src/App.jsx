@@ -10,6 +10,8 @@ import KioskInteractivePage from './pages/KioskInteractivePage';
 import KioskSelectionPage from './pages/KioskSelectionPage';
 import KioskFeedbackPage from './pages/KioskFeedbackPage';
 import ReportsPage from './pages/ReportsPage';
+import { AuthProvider } from './context/AuthContext';
+import ProtectedRoute from './components/ProtectedRoute';
 
 // Simple reusable placeholder component to keep routes functional
 function PlaceholderPage({ title, description, nextRoute, nextLabel }) {
@@ -47,24 +49,61 @@ function PlaceholderPage({ title, description, nextRoute, nextLabel }) {
 
 function App() {
   return (
-    <Router>
-      <Routes>
-        {/* Public Home / Landing Page */}
-        <Route path="/" element={<LandingPage />} />
+    <AuthProvider>
+      <Router>
+        <Routes>
+          {/* Public Home / Landing Page */}
+          <Route path="/" element={<LandingPage />} />
 
-        {/* Real Login Route */}
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/dashboard" element={<DashboardPage />} />
-        <Route path="/learning" element={<LearningPage />} />
-        <Route path="/learning-complete" element={<LearningCompletePage />} />
-        <Route path="/kiosk-idle" element={<KioskIdlePage />} />
-        <Route path="/kiosk-selection" element={<KioskSelectionPage />} />
-        <Route path="/kiosk-interactive" element={<KioskInteractivePage />} />
-        <Route path="/kiosk-feedback" element={<KioskFeedbackPage />} />
-        <Route path="/reports" element={<ReportsPage />} />
-      </Routes>
-    </Router>
+          {/* Real Login Route */}
+          <Route path="/login" element={<LoginPage />} />
+
+          {/* Protected Operator & Admin Routes */}
+          <Route 
+            path="/dashboard" 
+            element={
+              <ProtectedRoute allowedRoles={['admin', 'operator']}>
+                <DashboardPage />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/reports" 
+            element={
+              <ProtectedRoute allowedRoles={['admin', 'operator']}>
+                <ReportsPage />
+              </ProtectedRoute>
+            } 
+          />
+
+          {/* Protected General/Citizen/Operator Routes */}
+          <Route 
+            path="/learning" 
+            element={
+              <ProtectedRoute allowedRoles={['admin', 'operator', 'citizen']}>
+                <LearningPage />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/learning-complete" 
+            element={
+              <ProtectedRoute allowedRoles={['admin', 'operator', 'citizen']}>
+                <LearningCompletePage />
+              </ProtectedRoute>
+            } 
+          />
+
+          {/* Kiosk Mode / Device flows - Public Interfaces */}
+          <Route path="/kiosk-idle" element={<KioskIdlePage />} />
+          <Route path="/kiosk-selection" element={<KioskSelectionPage />} />
+          <Route path="/kiosk-interactive" element={<KioskInteractivePage />} />
+          <Route path="/kiosk-feedback" element={<KioskFeedbackPage />} />
+        </Routes>
+      </Router>
+    </AuthProvider>
   );
 }
+
 
 export default App;

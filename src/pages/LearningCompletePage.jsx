@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 const translations = {
   en: {
@@ -35,6 +36,7 @@ const translations = {
 };
 
 export default function LearningCompletePage() {
+  const { user } = useAuth();
   const [lang, setLang] = useState('en');
   const navigate = useNavigate();
   
@@ -158,11 +160,19 @@ export default function LearningCompletePage() {
           {/* Action buttons */}
           <div className="flex flex-col sm:flex-row gap-md justify-center">
             <button 
-              onClick={() => navigate('/dashboard')}
+              onClick={() => {
+                if (user?.role === 'citizen') {
+                  navigate('/learning');
+                } else {
+                  navigate('/dashboard');
+                }
+              }}
               className="font-label-md text-label-md bg-white border-2 border-primary text-primary px-lg py-[10px] rounded-lg hover:bg-primary/5 active:scale-95 transition-all flex items-center justify-center gap-xs cursor-pointer font-bold"
             >
               <span className="material-symbols-outlined text-[20px] select-none">home</span>
-              {t.btnDashboard}
+              {user?.role === 'citizen' 
+                ? (lang === 'en' ? 'Back to Learning' : 'शिक्षण पर वापस जाएं')
+                : t.btnDashboard}
             </button>
             <button 
               onClick={() => navigate('/learning')}
