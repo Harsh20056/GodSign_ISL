@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 const translations = {
   en: {
@@ -67,18 +68,22 @@ export default function LoginPage() {
   const [showDemoBox, setShowDemoBox] = useState(false);
   const [alertError, setAlertError] = useState(false);
 
+  const { login } = useAuth();
   const navigate = useNavigate();
   const t = translations[lang];
 
-  const handleLoginSubmit = (e) => {
+  const handleLoginSubmit = async (e) => {
     e.preventDefault();
+    setAlertError(false);
 
-    // Check correct credentials
-    const validEmails = demoOperators.map(op => op.email);
-    if (validEmails.includes(email) && password === 'password123') {
-      setAlertError(false);
-      navigate('/dashboard');
-    } else {
+    try {
+      const user = await login(email, password);
+      if (user.role === 'citizen') {
+        navigate('/learning');
+      } else {
+        navigate('/dashboard');
+      }
+    } catch (err) {
       setAlertError(true);
     }
   };
