@@ -1,36 +1,59 @@
-import jwt from 'jsonwebtoken';
-import User from '../models/User.js';
+import { supabaseAdmin } from '../config/supabase.js';
 
-// Protect routes
+// Protect routes - Verify Supabase JWT & fetch profile
 export const protect = async (req, res, next) => {
   let token;
 
-  // Retrieve token from cookies
-  if (req.cookies && req.cookies.token) {
-    token = req.cookies.token;
+  // Retrieve token from Authorization header (Bearer token)
+  if (
+    req.headers.authorization &&
+    req.headers.authorization.startsWith('Bearer')
+  ) {
+    token = req.headers.authorization.split(' ')[1];
   }
 
   // Make sure token exists
   if (!token) {
     return res.status(401).json({
       success: false,
-      message: 'Not authorized to access this route',
+      message: 'Not authorized to access this route, token missing',
     });
   }
 
   try {
-    // Verify token
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    // Verify token using Supabase admin SDK
+    const { data: { user }, error: authError } = await supabaseAdmin.auth.getUser(token);
 
-    // Find the user and attach to the request object (excluding password)
-    req.user = await User.findById(decoded.id);
-
-    if (!req.user) {
+    if (authError || !user) {
       return res.status(401).json({
         success: false,
-        message: 'No user found with this id',
+        message: 'Not authorized to access this route, invalid session',
       });
     }
+
+    // Query profiles table in Postgres to retrieve user RBAC role/department
+    const { data: profile, error: dbError } = await supabaseAdmin
+      .from('profiles')
+      .select('*')
+      .eq('id', user.id)
+      .single();
+
+    if (dbError || !profile) {
+      return res.status(403).json({
+        success: false,
+        message: 'User profile does not exist',
+      });
+    }
+
+    // Attach user profile to req.user (mapping DB null values to frontend 'none')
+    req.user = {
+      id: user.id,
+      email: user.email,
+      name: profile.name,
+      role: profile.role,
+      department: profile.department || 'none',
+      isActive: profile.is_active,
+    };
 
     next();
   } catch (error) {
