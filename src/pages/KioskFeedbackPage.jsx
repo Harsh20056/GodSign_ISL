@@ -1,0 +1,187 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
+
+const translations = {
+  en: {
+    stationLabel: "Kolar Road Police Station — Counter 2",
+    pageTitle: "How was your experience?",
+    pageSub: "आपका अनुभव कैसा था?",
+    skipBtn: "Skip",
+    thankYouTitle: "Thank You!",
+    thankYouMsg1: "Your feedback has been recorded.",
+    thankYouMsg2: "आपकी प्रतिक्रिया दर्ज कर ली गई है।",
+    returnBtn: "Return Home"
+  },
+  hi: {
+    stationLabel: "कोलार रोड पुलिस थाना — काउंटर 2",
+    pageTitle: "How was your experience?",
+    pageSub: "आपका अनुभव कैसा था?",
+    skipBtn: "छोड़ें",
+    thankYouTitle: "धन्यवाद!",
+    thankYouMsg1: "Your feedback has been recorded.",
+    thankYouMsg2: "आपकी प्रतिक्रिया दर्ज कर ली गई है।",
+    returnBtn: "मुख्यपृष्ठ पर जाएं"
+  }
+};
+
+const ratings = [
+  { id: 'very_dissatisfied', icon: 'sentiment_very_dissatisfied', label: 'Very Dissatisfied' },
+  { id: 'dissatisfied', icon: 'sentiment_dissatisfied', label: 'Dissatisfied' },
+  { id: 'neutral', icon: 'sentiment_neutral', label: 'Neutral' },
+  { id: 'satisfied', icon: 'sentiment_satisfied', label: 'Satisfied' },
+  { id: 'very_satisfied', icon: 'sentiment_very_satisfied', label: 'Very Satisfied' }
+];
+
+export default function KioskFeedbackPage() {
+  const [lang, setLang] = useState('en');
+  const [submitted, setSubmitted] = useState(false);
+  const navigate = useNavigate();
+  const timeoutRef = useRef(null);
+  
+  const t = translations[lang];
+
+  // Auto-return to idle loop once submitted
+  useEffect(() => {
+    if (submitted) {
+      timeoutRef.current = setTimeout(() => {
+        navigate('/kiosk-idle');
+      }, 4000); // Auto reset after 4 seconds
+    }
+    return () => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+    };
+  }, [submitted, navigate]);
+
+  const handleSubmit = () => {
+    setSubmitted(true);
+  };
+
+  const handleReturnImmediate = () => {
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+    }
+    navigate('/kiosk-idle');
+  };
+
+  return (
+    <div className="bg-[#EAF3FC] h-screen w-screen flex flex-col items-center justify-center font-sans text-on-surface antialiased select-none overflow-hidden relative transition-colors duration-300">
+      
+      {/* Top Navigation Bar */}
+      <header className="absolute top-0 w-full px-md h-16 flex justify-between items-center border-b border-[#D1E4F8] bg-surface-container-highest select-none z-10 shadow-sm">
+        <div className="flex items-center gap-xs">
+          <span className="material-symbols-outlined text-navy select-none" style={{ fontVariationSettings: "'FILL' 1" }}>
+            local_police
+          </span>
+          <span className="font-label-md text-label-md text-navy tracking-wide uppercase font-bold">
+            {t.stationLabel}
+          </span>
+        </div>
+        
+        {/* Language Selection */}
+        <div className="flex items-center gap-sm">
+          <span className="font-label-sm text-label-sm text-on-surface-variant font-medium">Language:</span>
+          <div className="flex gap-xs bg-[#EAF3FC] rounded-full p-xs border border-outline-variant/30">
+            <button 
+              onClick={() => setLang('en')}
+              className={`font-label-sm text-label-sm rounded-full px-sm py-[2px] font-bold transition-all cursor-pointer ${lang === 'en' ? 'bg-navy text-white shadow-sm' : 'text-on-surface-variant'}`}
+            >
+              English
+            </button>
+            <button 
+              onClick={() => setLang('hi')}
+              className={`font-label-sm text-label-sm rounded-full px-sm py-[2px] font-bold transition-all cursor-pointer ${lang === 'hi' ? 'bg-navy text-white shadow-sm' : 'text-on-surface-variant'}`}
+            >
+              हिन्दी
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content Area */}
+      <main className={`w-full max-w-[1000px] px-lg mt-16 transition-opacity duration-300 ${submitted ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
+        
+        {/* Rating Panel Card */}
+        <div className="bg-white rounded-xl border border-[#D1E4F8] p-xl shadow-sm flex flex-col items-center gap-xl hover:shadow-[0px_4px_12px_rgba(11,61,98,0.08)] transition-all">
+          
+          {/* Header titles */}
+          <div className="text-center space-y-sm select-none">
+            <h1 className="font-headline-xl text-headline-xl text-navy font-bold tracking-tight">
+              {t.pageTitle}
+            </h1>
+            <h2 className="font-headline-lg text-headline-lg text-navy opacity-80 font-normal">
+              {t.pageSub}
+            </h2>
+          </div>
+
+          {/* Emoji row grid */}
+          <div className="flex flex-row justify-center items-center gap-md sm:gap-lg w-full py-lg select-none">
+            {ratings.map(rating => (
+              <button 
+                key={rating.id}
+                onClick={handleSubmit}
+                aria-label={rating.label}
+                className="feedback-icon-btn text-primary hover:text-navy hover:bg-[#F0F6FC] hover:scale-105 active:scale-95 transition-all p-sm rounded-full cursor-pointer flex items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              >
+                <span className="material-symbols-outlined text-[72px] hover-fill select-none">
+                  {rating.icon}
+                </span>
+              </button>
+            ))}
+          </div>
+
+          {/* Bottom actions row */}
+          <div className="w-full flex justify-end mt-md pt-lg border-t border-[#D1E4F8] select-none">
+            <button 
+              onClick={handleSubmit}
+              className="font-label-md text-label-md text-on-surface-variant hover:text-navy px-lg py-sm flex items-center gap-xs transition-colors rounded-lg hover:bg-surface-container cursor-pointer font-semibold"
+            >
+              {t.skipBtn}
+              <span className="material-symbols-outlined text-[18px] select-none">
+                arrow_forward
+              </span>
+            </button>
+          </div>
+
+        </div>
+      </main>
+
+      {/* Success Overlay / Transition Card State */}
+      <div className={`absolute inset-0 flex items-center justify-center bg-[#EAF3FC] z-50 transition-opacity duration-300 ${submitted ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}>
+        <div className="bg-white rounded-xl border border-[#D1E4F8] p-xl shadow-lg flex flex-col items-center justify-center gap-md max-w-[600px] w-[90%] text-center">
+          <span className="material-symbols-outlined text-[96px] text-[#138808] mb-sm select-none" style={{ fontVariationSettings: "'FILL' 1" }}>
+            check_circle
+          </span>
+          <h2 className="font-headline-lg text-headline-lg text-navy font-bold">
+            {t.thankYouTitle}
+          </h2>
+          <div className="space-y-xs mt-sm text-on-surface font-body-lg text-body-lg font-medium">
+            <p>{t.thankYouMsg1}</p>
+            <p>{t.thankYouMsg2}</p>
+          </div>
+          <div className="mt-xl">
+            <button 
+              onClick={handleReturnImmediate}
+              className="bg-[#2C7BE5] hover:bg-[#1A5BB5] text-white font-label-md text-label-md px-[24px] py-[12px] rounded-lg shadow-sm active:scale-95 transition-all cursor-pointer font-bold"
+            >
+              {t.returnBtn}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Internal Custom Hover Rules */}
+      <style>{`
+        .hover-fill:hover {
+          font-variation-settings: 'FILL' 1, 'wght' 400;
+        }
+        .feedback-icon-btn {
+          width: 110px;
+          height: 110px;
+        }
+      `}</style>
+
+    </div>
+  );
+}
