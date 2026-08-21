@@ -73,9 +73,11 @@ export default function LoginPage() {
   const handleLoginSubmit = (e) => {
     e.preventDefault();
 
-    // Check correct credentials
-    const validEmails = demoOperators.map(op => op.email);
-    if (validEmails.includes(email) && password === 'password123') {
+   // Find which department this email belongs to
+    const matchedOperator = demoOperators.find(op => op.email === email);
+
+    if (matchedOperator && password === 'password123') {
+      localStorage.setItem('userRole', matchedOperator.id); // <-- this is the missing piece
       setAlertError(false);
       navigate('/dashboard');
     } else {

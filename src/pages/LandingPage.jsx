@@ -357,7 +357,7 @@ export default function LandingPage() {
             <div className="bg-white border border-[#D1E4F8] rounded-2xl p-xl space-y-md hover:shadow-lg transition-all duration-300 transform hover:-translate-y-0.5">
               <div className="w-12 h-12 rounded-xl bg-[#EAF3FC] flex items-center justify-center text-[#2C7BE5]">
                 <span className="material-symbols-outlined text-[28px]" style={{ fontVariationSettings: "'FILL' 1" }}>
-                  movie_clip
+                  video_library
                 </span>
               </div>
               <h3 className="font-headline-md text-headline-md font-bold text-[#0B3D62]">{t.cap2Title}</h3>
