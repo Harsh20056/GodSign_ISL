@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 
 const translations = {
@@ -22,51 +22,62 @@ export default function KioskInteractivePage() {
   const location = useLocation();
   const serviceName = location.state?.serviceName || null;
   const serviceNameHi = location.state?.serviceNameHi || null;
+  const selectedLang = location.state?.selectedLang || 'hi';
 
-  const [lang, setLang] = useState('hi'); // Hindi active by default in reference design
+  const [lang, setLang] = useState(selectedLang === 'en' ? 'en' : 'hi');
   const [progress, setProgress] = useState(0);
   const [countdown, setCountdown] = useState(3);
   const [replayKey, setReplayKey] = useState(0);
+  const langRef = useRef(lang);
   
   const navigate = useNavigate();
   const t = translations[lang];
 
+  useEffect(() => {
+    langRef.current = lang;
+  }, [lang]);
+
   // Progress and countdown animation loop
   useEffect(() => {
     const totalDuration = 5000; // 5 seconds
-    const intervalTime = 50; // Update progress every 50ms
-    const step = 100 / (totalDuration / intervalTime); // progress increment per interval
-    
-    let elapsed = 0;
-    setProgress(0);
-    setCountdown(3);
+    let startTime = null;
+    let animationFrameId = null;
 
-    const timer = setInterval(() => {
-      elapsed += intervalTime;
-      
-      setProgress(prev => {
-        const next = prev + step;
-        return next >= 100 ? 100 : next;
-      });
+    const tick = () => {
+      const elapsed = Date.now() - startTime;
+      const progress = Math.min((elapsed / totalDuration) * 100, 100);
+      const remainingSecs = Math.max(0, Math.ceil((totalDuration - elapsed) / (totalDuration / 3)));
+      const countdown = remainingSecs;
 
-      // Countdown runs from 3 down to 0
-      // 5000ms total / 3 steps = 1666ms per countdown tick
-      const remainingSecs = Math.max(0, Math.ceil((totalDuration - elapsed) / 1666));
-      setCountdown(remainingSecs);
+      setProgress(progress);
+      setCountdown(countdown);
 
       if (elapsed >= totalDuration) {
-        clearInterval(timer);
+        cancelAnimationFrame(animationFrameId);
         // Auto-advance: if serviceName is present, route to feedback, else selection screen
         if (serviceName) {
-          navigate('/kiosk-feedback');
+          navigate('/kiosk-feedback', { state: { selectedLang: langRef.current } });
         } else {
           navigate('/kiosk-selection');
         }
+      } else {
+        animationFrameId = requestAnimationFrame(tick);
       }
-    }, intervalTime);
+    };
 
-    return () => clearInterval(timer);
-  }, [navigate, replayKey]);
+    const start = () => {
+      startTime = Date.now();
+      animationFrameId = requestAnimationFrame(tick);
+    };
+
+    start();
+
+    return () => {
+      if (animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+      }
+    };
+  }, [navigate, replayKey, serviceName]);
 
   const handleReplay = () => {
     setReplayKey(prev => prev + 1);

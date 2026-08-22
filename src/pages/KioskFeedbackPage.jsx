@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 
 const translations = {
   en: {
@@ -33,7 +33,8 @@ const ratings = [
 ];
 
 export default function KioskFeedbackPage() {
-  const [lang, setLang] = useState('en');
+  const location = useLocation();
+  const [lang, setLang] = useState(location.state?.selectedLang === 'hi' ? 'hi' : 'en');
   const [submitted, setSubmitted] = useState(false);
   const navigate = useNavigate();
   const timeoutRef = useRef(null);

@@ -26,3 +26,6 @@ backend/.env
 *.njsproj
 *.sln
 *.sw?
+
+# Raw Large Dataset
+Dataset for ISL/
