@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
@@ -65,6 +65,7 @@ export default function DashboardPage() {
   const [toastMessage, setToastMessage] = useState(null); // String or null
   const [showNotifications, setShowNotifications] = useState(false);
   const [currentTime, setCurrentTime] = useState('');
+  const toastTimerRef = useRef(null);
 
   const navigate = useNavigate();
   const t = translations[lang];
@@ -122,16 +123,23 @@ export default function DashboardPage() {
     };
     updateTime();
     const interval = setInterval(updateTime, 60000);
-    return () => clearInterval(interval);
+    return () => {
+      clearInterval(interval);
+      if (toastTimerRef.current) {
+        clearTimeout(toastTimerRef.current);
+      }
+    };
   }, [lang]);
 
   const handleSendToTablet = (phraseText) => {
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+    }
     setToastMessage(`'${phraseText}'`);
-    // Clear toast after 3 seconds
-    const timer = setTimeout(() => {
+    toastTimerRef.current = setTimeout(() => {
       setToastMessage(null);
+      toastTimerRef.current = null;
     }, 3000);
-    return () => clearTimeout(timer);
   };
 
   // Filter phrases based on search input

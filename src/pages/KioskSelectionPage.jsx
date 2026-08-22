@@ -34,7 +34,8 @@ export default function KioskSelectionPage() {
   const navigate = useNavigate();
 
   // Retrieve initial language passed from welcome screen (default to Hindi)
-  const initialLang = location.state?.selectedLang || 'hi';
+  const requestedLang = location.state?.selectedLang || 'hi';
+  const initialLang = translations[requestedLang] ? requestedLang : 'en';
   const [lang, setLang] = useState(initialLang);
   
   const t = translations[lang];
@@ -48,7 +49,8 @@ export default function KioskSelectionPage() {
     navigate('/kiosk-interactive', { 
       state: { 
         serviceName: service.en, 
-        serviceNameHi: service.hi 
+        serviceNameHi: service.hi,
+        selectedLang: lang
       } 
     });
   };
