@@ -230,7 +230,29 @@ export default function LandingPage() {
           {/* Hero Left Column Text */}
           <div className="lg:col-span-7 space-y-md">
             <div className="inline-flex items-center gap-sm bg-white border border-[#D1E4F8] px-md py-sm rounded-full shadow-sm text-[#0B3D62] font-label-md text-label-md font-bold">
-              <span>🇮🇳</span>
+              <svg className="w-5 h-3.5 rounded-[2px] shadow-sm shrink-0 border border-neutral-200/30" viewBox="0 0 900 600">
+                <rect width="900" height="200" fill="#FF9933"/>
+                <rect y="200" width="900" height="200" fill="#FFFFFF"/>
+                <rect y="400" width="900" height="200" fill="#138808"/>
+                <g transform="translate(450, 300)">
+                  <circle r="80" fill="none" stroke="#000080" strokeWidth="6"/>
+                  <circle r="15" fill="#000080"/>
+                  {Array.from({ length: 24 }).map((_, i) => {
+                    const angle = (i * 360) / 24;
+                    return (
+                      <line
+                        key={i}
+                        x1="0"
+                        y1="0"
+                        x2={80 * Math.cos((angle * Math.PI) / 180)}
+                        y2={80 * Math.sin((angle * Math.PI) / 180)}
+                        stroke="#000080"
+                        strokeWidth="3.5"
+                      />
+                    );
+                  })}
+                </g>
+              </svg>
               {t.heroSupportText}
             </div>
             

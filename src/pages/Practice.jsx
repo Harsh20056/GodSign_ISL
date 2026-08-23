@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 import { 
   Home, 
   Video, 
@@ -17,6 +18,7 @@ import confetti from "canvas-confetti";
 
 export default function Practice() {
   const navigate = useNavigate();
+  const { user, logout } = useAuth();
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
 
@@ -189,18 +191,29 @@ export default function Practice() {
           </div>
 
           <nav className="space-y-1">
-            <button className="w-full flex items-center gap-3 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition">
+            <button 
+              onClick={() => navigate(user?.role === 'citizen' ? '/learning' : '/dashboard')}
+              className="w-full flex items-center gap-3 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition"
+            >
               <Home className="w-4 h-4 text-slate-500" /> Home
             </button>
-            <button className="w-full flex items-center gap-3 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition">
-              <Video className="w-4 h-4 text-slate-500" /> Live Translation
+            <button className="w-full flex items-center gap-3 px-3 py-2 text-xs font-medium text-slate-400 cursor-not-allowed opacity-60 rounded-lg transition">
+              <Video className="w-4 h-4 text-slate-300" /> Live Translation
             </button>
-            <button className="w-full flex items-center gap-3 px-3 py-2 text-xs font-semibold bg-sky-100 text-sky-600 rounded-lg transition">
+            <button 
+              onClick={() => navigate('/learning')}
+              className="w-full flex items-center gap-3 px-3 py-2 text-xs font-semibold bg-sky-100 text-sky-600 rounded-lg transition"
+            >
               <BookOpen className="w-4 h-4 text-sky-600" /> Learning
             </button>
-            <button className="w-full flex items-center gap-3 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition">
-              <Award className="w-4 h-4 text-slate-500" /> Reports
-            </button>
+            {user?.role !== 'citizen' && (
+              <button 
+                onClick={() => navigate('/reports')}
+                className="w-full flex items-center gap-3 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition"
+              >
+                <Award className="w-4 h-4 text-slate-500" /> Reports
+              </button>
+            )}
           </nav>
 
           {/* Real-time Operator XP Counter from API */}
@@ -222,7 +235,13 @@ export default function Practice() {
           <button className="w-full flex items-center gap-3 px-3 py-2 text-xs text-slate-500 hover:bg-slate-100 rounded-lg">
             <HelpCircle className="w-4 h-4" /> Help
           </button>
-          <button className="w-full flex items-center gap-3 px-3 py-2 text-xs text-slate-500 hover:bg-slate-100 rounded-lg">
+          <button 
+            onClick={async () => {
+              await logout();
+              navigate('/login');
+            }}
+            className="w-full flex items-center gap-3 px-3 py-2 text-xs text-slate-500 hover:bg-red-50 hover:text-red-600 rounded-lg transition"
+          >
             <LogOut className="w-4 h-4" /> Logout
           </button>
         </div>

@@ -1,10 +1,14 @@
 import React, { useState, useEffect, useRef } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
 import confetti from "canvas-confetti";
 import { getProgress } from "../utils/progress";
 
 export default function LearningCompletePage() {
+  const navigate = useNavigate();
+  const { user } = useAuth();
   const [userName, setUserName] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
   const certRef = useRef(null);
@@ -72,6 +76,27 @@ export default function LearningCompletePage() {
             Complete all lessons in Practice/Learning page to unlock your PDF Certificate.
           </div>
         )}
+
+        <div className="flex gap-4 justify-center pt-4">
+          <button 
+            onClick={() => {
+              if (user?.role === 'citizen') {
+                navigate('/learning');
+              } else {
+                navigate('/dashboard');
+              }
+            }}
+            className="px-6 py-2.5 bg-neutral-900 border border-neutral-800 text-neutral-300 hover:text-white rounded-xl font-semibold transition"
+          >
+            Back to {user?.role === 'citizen' ? 'Learning' : 'Dashboard'}
+          </button>
+          <button 
+            onClick={() => navigate('/practice')}
+            className="px-6 py-2.5 bg-indigo-600/10 text-indigo-400 hover:bg-indigo-600/20 rounded-xl font-semibold transition"
+          >
+            Practice More
+          </button>
+        </div>
       </div>
 
       {/* Hidden Certificate Canvas */}

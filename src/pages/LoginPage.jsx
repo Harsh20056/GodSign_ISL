@@ -76,10 +76,6 @@ export default function LoginPage() {
     e.preventDefault();
     setAlertError(false);
 
-  const handleLoginSubmit = async (e) => {
-    e.preventDefault();
-    setAlertError(false);
-
     try {
       const user = await login(email, password);
       if (user.role === 'citizen') {
@@ -88,9 +84,6 @@ export default function LoginPage() {
         navigate('/dashboard');
       }
     } catch (err) {
-      setAlertError(true);
-    }
-  };
       setAlertError(true);
     }
   };
