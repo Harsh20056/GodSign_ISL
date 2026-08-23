@@ -109,6 +109,46 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  // Sign up using Supabase email/password auth
+  const signup = async (email, password, name) => {
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+      });
+
+      if (error) {
+        throw error;
+      }
+
+      if (data.user) {
+        // Insert into profiles
+        const { error: profileError } = await supabase.from('profiles').insert([
+          {
+            id: data.user.id,
+            name: name,
+            role: 'citizen',
+            department: 'none'
+          }
+        ]);
+        if (profileError) throw profileError;
+
+        const userData = {
+          ...data.user,
+          name: name,
+          role: 'citizen',
+          department: 'none',
+        };
+
+        setUser(userData);
+        return userData;
+      }
+    } catch (error) {
+      console.error('Signup action error:', error.message);
+      throw error;
+    }
+  };
+
   // Log out of Supabase session
   const logout = async () => {
     try {
@@ -130,6 +170,7 @@ export const AuthProvider = ({ children }) => {
     user,
     loading,
     login,
+    signup,
     logout,
     getAuthHeader,
     checkUserStatus,

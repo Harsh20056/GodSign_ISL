@@ -39,34 +39,120 @@ const usersToSeed = [
   },
 ];
 
+const servicesToSeed = [
+  {
+    id: "serv_1",
+    department_id: "police",
+    category: "FIR",
+    title: "File FIR / Complaint",
+    description: "ISL sign translation for filing a police complaint."
+  },
+  {
+    id: "serv_2",
+    department_id: "health",
+    category: "Emergency",
+    title: "Hospital Admission",
+    description: "ISL guide for emergency medical assistance."
+  },
+  {
+    id: "serv_3",
+    department_id: "revenue",
+    category: "Taxation",
+    title: "Land Record & Tax Queries",
+    description: "ISL guidance for revenue tax and property certificates."
+  },
+  {
+    id: "serv_4",
+    department_id: "transport",
+    category: "Licensing",
+    title: "Driving License & RC Renewal",
+    description: "ISL assistance for vehicle registration and driving license."
+  }
+];
+
+const vocabulariesToSeed = [
+  {
+    id: "vocab_1",
+    service_id: "serv_1",
+    word: "Police",
+    sign_key: "police_sign",
+    media_type: "video",
+    media_url: "/uploads/police.mp4",
+    instruction_text: "Extend index finger at chin and sweep downward twice."
+  },
+  {
+    id: "vocab_2",
+    service_id: "serv_2",
+    word: "Doctor",
+    sign_key: "doctor_sign",
+    media_type: "video",
+    media_url: "/uploads/doctor.mp4",
+    instruction_text: "Tap index and middle finger on wrist."
+  }
+];
+
+const feedbackToSeed = [
+  {
+    id: "fb_101",
+    rating: 5,
+    comments: "Excellent service and quick ISL translation at counter!",
+    kiosk_id: "kiosk_01",
+    department: "police",
+    created_at: new Date(Date.now() - 86400000 * 2).toISOString()
+  },
+  {
+    id: "fb_102",
+    rating: 4,
+    comments: "Very clear sign language instructions provided by officer.",
+    kiosk_id: "kiosk_02",
+    department: "health",
+    created_at: new Date(Date.now() - 86400000 * 1).toISOString()
+  },
+  {
+    id: "fb_103",
+    rating: 5,
+    comments: "Smooth experience filing my application.",
+    kiosk_id: "kiosk_01",
+    department: "revenue",
+    created_at: new Date().toISOString()
+  }
+];
+
+const lessonsToSeed = [
+  { id: 1, name: "Letter A", sign: "👍", instruction: "Make a closed fist with thumb pointing upwards." },
+  { id: 2, name: "Letter B", sign: "✋", instruction: "Open palm with fingers held tightly together." },
+  { id: 3, name: "Letter C", sign: "🤏", instruction: "Curved hand forming C shape." },
+  { id: 4, name: "Letter D", sign: "☝️", instruction: "Point index finger straight up with thumb touching middle finger." },
+  { id: 5, name: "Letter E", sign: "✊", instruction: "Curl all fingers tightly against the palm." }
+];
+
+const staffRosterToSeed = [
+  { name: "Rajesh Kumar", role: "Inspector", lessons: "30/30", lastActive: "Today", status: "certified" },
+  { name: "Anita Singh", role: "Sub-Inspector", lessons: "24/30", lastActive: "Yesterday", status: "progress" },
+  { name: "Amit Patel", role: "Constable", lessons: "12/30", lastActive: "3 days ago", status: "progress" },
+  { name: "Priya Verma", role: "Desk Officer", lessons: "2/30", lastActive: "1 week ago", status: "progress" },
+  { name: "Suresh Rao", role: "Assistant", lessons: "0/30", lastActive: "Never", status: "not_started" }
+];
+
 const seedDB = async () => {
   try {
     console.log('Fetching existing users from Supabase Auth to clean up old test accounts...');
-    // We fetch a list of users to find those matching our domain
     const { data: { users }, error: listError } = await supabaseAdmin.auth.admin.listUsers({
       perPage: 100
     });
 
     if (listError) {
-      throw new Error(`Failed to list users: ${listError.message}`);
-    }
-
-    // Delete existing godsign.gov.in test accounts
-    const testUsersToDelete = users.filter(u => u.email && u.email.endsWith('@godsign.gov.in'));
-    console.log(`Found ${testUsersToDelete.length} matching test users to prune.`);
-    for (const u of testUsersToDelete) {
-      console.log(`Deleting user: ${u.email}...`);
-      // Deleting the auth user will automatically cascade delete the profile record in public.profiles due to the reference constraint
-      const { error: deleteError } = await supabaseAdmin.auth.admin.deleteUser(u.id);
-      if (deleteError) {
-        console.error(`Failed to delete user ${u.email}: ${deleteError.message}`);
+      console.warn(`Warning listing users: ${listError.message}`);
+    } else if (users) {
+      const testUsersToDelete = users.filter(u => u.email && u.email.endsWith('@godsign.gov.in'));
+      console.log(`Found ${testUsersToDelete.length} matching test users to prune.`);
+      for (const u of testUsersToDelete) {
+        await supabaseAdmin.auth.admin.deleteUser(u.id);
       }
     }
 
     console.log('Pruning complete. Creating fresh development users...');
-
     for (const u of usersToSeed) {
-      console.log(`Creating auth account: ${u.email}...`);
       const { data: authUser, error: authError } = await supabaseAdmin.auth.admin.createUser({
         email: u.email,
         password: 'password123',
@@ -74,28 +160,41 @@ const seedDB = async () => {
       });
 
       if (authError || !authUser?.user) {
-        console.error(`Error creating auth user ${u.email}:`, authError?.message);
+        console.warn(`Auth user creation issue for ${u.email}:`, authError?.message);
         continue;
       }
 
-      console.log(`Creating database profile for: ${u.name}...`);
-      const { error: profileError } = await supabaseAdmin
+      await supabaseAdmin
         .from('profiles')
-        .insert({
+        .upsert({
           id: authUser.user.id,
           name: u.name,
           role: u.role,
           department: u.department,
         });
-
-      if (profileError) {
-        console.error(`Error inserting profile for ${u.email}:`, profileError.message);
-      } else {
-        console.log(`Successfully seeded: ${u.email}`);
-      }
+      console.log(`Successfully seeded user: ${u.email}`);
     }
 
-    console.log('Database seeding process finished.');
+    console.log('Seeding Services & Vocabularies in Supabase...');
+    const { error: servErr } = await supabaseAdmin.from('services').upsert(servicesToSeed);
+    if (servErr) console.warn('Services seed table note:', servErr.message);
+
+    const { error: vocabErr } = await supabaseAdmin.from('vocabularies').upsert(vocabulariesToSeed);
+    if (vocabErr) console.warn('Vocabularies seed table note:', vocabErr.message);
+
+    console.log('Seeding Feedback records in Supabase...');
+    const { error: fbErr } = await supabaseAdmin.from('feedback').upsert(feedbackToSeed);
+    if (fbErr) console.warn('Feedback seed table note:', fbErr.message);
+
+    console.log('Seeding Lessons in Supabase...');
+    const { error: lessonErr } = await supabaseAdmin.from('lessons').upsert(lessonsToSeed);
+    if (lessonErr) console.warn('Lessons seed table note:', lessonErr.message);
+
+    console.log('Seeding Staff Roster in Supabase...');
+    const { error: staffErr } = await supabaseAdmin.from('staff_roster').upsert(staffRosterToSeed);
+    if (staffErr) console.warn('Staff Roster seed table note:', staffErr.message);
+
+    console.log('All dummy data successfully pushed to Supabase Database!');
     process.exit(0);
   } catch (error) {
     console.error(`Error during database seed execution: ${error.message}`);

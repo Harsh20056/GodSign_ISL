@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link, NavLink } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 const translations = {
@@ -20,7 +20,8 @@ const translations = {
     passwordLabel: "Password",
     passwordPlaceholder: "Enter your password",
     btnSignIn: "Sign In",
-    signUpText: "Don't have an account? Sign Up",
+    noAccountText: "Don't have an account?",
+    signUpLinkText: "Sign Up",
     demoBtn: "Demo Credentials",
     demoAccessTitle: "DEMO ACCESS CREDENTIALS",
     demoAccessSub: "Click credentials to auto-fill details (Bhopal, Madhya Pradesh)",
@@ -43,7 +44,8 @@ const translations = {
     passwordLabel: "पासवर्ड",
     passwordPlaceholder: "अपना पासवर्ड दर्ज करें",
     btnSignIn: "लॉगिन करें",
-    signUpText: "खाता नहीं है? साइन अप करें",
+    noAccountText: "खाता नहीं है?",
+    signUpLinkText: "साइन अप करें",
     demoBtn: "डेमो क्रेडेंशियल्स",
     demoAccessTitle: "डेमो एक्सेस क्रेडेंशियल्स",
     demoAccessSub: "क्रेडेंशियल पर क्लिक करके विवरण ऑटो-फिल करें (भोपाल, मध्य प्रदेश)",
@@ -96,21 +98,21 @@ export default function LoginPage() {
 
   return (
     <div className="h-screen w-screen flex flex-col lg:flex-row bg-white text-on-surface antialiased font-sans select-none overflow-hidden relative">
-      
+
       {/* Left Column (Branding & Stats) */}
       <div className="hidden lg:flex lg:w-[42%] bg-[#0B3D62] text-white flex-col justify-between p-8 relative overflow-hidden shrink-0 select-none">
-        
+
         {/* Subtle grid pattern background overlay */}
-        <div 
-          className="absolute inset-0 opacity-10 pointer-events-none" 
-          style={{ 
-            backgroundImage: "radial-gradient(circle, #ffffff 1.5px, transparent 1.5px)", 
-            backgroundSize: "28px 28px" 
+        <div
+          className="absolute inset-0 opacity-10 pointer-events-none"
+          style={{
+            backgroundImage: "radial-gradient(circle, #ffffff 1.5px, transparent 1.5px)",
+            backgroundSize: "28px 28px"
           }}
         ></div>
 
         {/* Brand header */}
-        <div 
+        <div
           onClick={() => navigate('/')}
           className="flex items-center gap-sm cursor-pointer hover:opacity-90 relative z-10"
         >
@@ -160,10 +162,10 @@ export default function LoginPage() {
 
       {/* Right Column (Form Panel) */}
       <div className="flex-1 flex flex-col justify-between p-6 relative overflow-y-auto min-h-screen bg-white">
-        
+
         {/* Top Navbar items */}
         <header className="flex justify-between items-center w-full select-none mb-6">
-          <button 
+          <button
             onClick={() => navigate('/')}
             className="text-on-surface-variant hover:text-navy font-label-md text-label-md flex items-center gap-xs cursor-pointer font-bold"
           >
@@ -173,13 +175,13 @@ export default function LoginPage() {
 
           {/* Language Toggle */}
           <div className="flex items-center bg-surface-container-high rounded-full p-1 border border-outline-variant/30">
-            <button 
+            <button
               onClick={() => setLang('en')}
               className={`px-3 py-1 rounded-full font-label-sm text-label-sm font-semibold transition-all ${lang === 'en' ? 'bg-[#0B3D62] text-white shadow-sm' : 'text-on-surface-variant hover:text-on-surface'}`}
             >
               EN
             </button>
-            <button 
+            <button
               onClick={() => setLang('hi')}
               className={`px-3 py-1 rounded-full font-label-sm text-label-sm font-semibold transition-all ${lang === 'hi' ? 'bg-[#0B3D62] text-white shadow-sm' : 'text-on-surface-variant hover:text-on-surface'}`}
             >
@@ -190,7 +192,7 @@ export default function LoginPage() {
 
         {/* Center welcome back form */}
         <main className="w-full max-w-md mx-auto my-auto flex flex-col gap-md py-4">
-          
+
           {/* Headline details */}
           <div className="text-center space-y-xs select-none">
             <h2 className="text-[28px] text-navy font-black tracking-tight leading-tight">
@@ -213,7 +215,7 @@ export default function LoginPage() {
 
           {/* Submit form container */}
           <form onSubmit={handleLoginSubmit} className="space-y-md">
-            
+
             {/* Email Field */}
             <div className="space-y-xs">
               <label className="font-label-sm text-label-sm text-navy font-bold select-none">
@@ -223,8 +225,8 @@ export default function LoginPage() {
                 <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline select-none text-[20px]">
                   mail
                 </span>
-                <input 
-                  type="email" 
+                <input
+                  type="email"
                   value={email}
                   onChange={e => { setEmail(e.target.value); setAlertError(false); }}
                   placeholder={t.emailPlaceholder}
@@ -243,15 +245,15 @@ export default function LoginPage() {
                 <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline select-none text-[20px]">
                   lock
                 </span>
-                <input 
-                  type={showPassword ? 'text' : 'password'} 
+                <input
+                  type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={e => { setPassword(e.target.value); setAlertError(false); }}
                   placeholder={t.passwordPlaceholder}
                   required
                   className="w-full pl-10 pr-10 py-3 bg-white border border-[#D1E4F8] rounded-xl focus:outline-none focus:border-[#2C7BE5] focus:ring-1 focus:ring-[#2C7BE5] text-sm text-on-surface font-sans"
                 />
-                <span 
+                <span
                   onClick={() => setShowPassword(prev => !prev)}
                   className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline cursor-pointer select-none text-[20px] hover:text-[#0B3D62]"
                 >
@@ -262,7 +264,7 @@ export default function LoginPage() {
 
             {/* Sign in Trigger button */}
             <div className="pt-sm">
-              <button 
+              <button
                 type="submit"
                 className="w-full bg-[#2C7BE5] hover:bg-[#1A5BB5] text-white font-label-md text-label-md py-3 rounded-xl flex items-center justify-center gap-xs font-bold transition-all active:scale-95 shadow-sm cursor-pointer"
               >
@@ -275,16 +277,22 @@ export default function LoginPage() {
 
           {/* Sign up details footer */}
           <div className="text-center pt-xs select-none">
-            <span className="font-label-sm text-label-sm text-on-surface-variant hover:text-navy cursor-not-allowed font-semibold">
-              {t.signUpText}
+            <span className="font-label-sm text-label-sm text-on-surface-variant font-medium">
+              {t.noAccountText}
             </span>
+            <NavLink
+              to="/signup"
+              className="font-label-sm text-label-sm text-navy hover:text-[#0B3D62] cursor-pointer font-black ml-1 transition-all underline decoration-transparent hover:decoration-[#0B3D62] p-1 inline-block relative z-100 ml-1"
+            >
+              {t.signUpLinkText}
+            </NavLink>
           </div>
 
         </main>
 
         {/* Floating Demo overlay container inside the right side boundaries */}
         <div className="absolute bottom-4 right-4 z-40 flex flex-col items-end gap-2 select-none">
-          
+
           {/* Floating demo box drawer popover */}
           <div className={`bg-white border border-[#D1E4F8] rounded-xl p-md shadow-lg transition-all duration-300 w-80 sm:w-96 ${showDemoBox ? 'opacity-100 scale-100 pointer-events-auto shadow-xl' : 'opacity-0 scale-95 pointer-events-none h-0 overflow-hidden'}`}>
             <h4 className="font-label-sm text-label-sm text-navy uppercase tracking-wider font-bold mb-xs text-center border-b border-[#D1E4F8]/60 pb-1">
@@ -307,7 +315,7 @@ export default function LoginPage() {
           </div>
 
           {/* Floating trigger key button */}
-          <button 
+          <button
             onClick={() => setShowDemoBox(prev => !prev)}
             className="bg-[#B85C00] hover:bg-[#9E4D00] text-white px-md py-sm rounded-full flex items-center gap-xs font-label-sm text-label-sm font-bold shadow-md transition-all active:scale-95 cursor-pointer"
           >
