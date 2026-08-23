@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { socket, TABLET_ID } from '../utils/socketClient';
 
 const welcomes = [
   { text: "Welcome", sub: "This counter supports Indian Sign Language 🤟" },
@@ -19,7 +20,46 @@ const extraLanguages = [
 export default function KioskIdlePage() {
   const [welcomeIndex, setWelcomeIndex] = useState(0);
   const [showLanguageModal, setShowLanguageModal] = useState(false);
+  const [connectionStatus, setConnectionStatus] = useState('connecting');
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const handleConnect = () => {
+      setConnectionStatus('connected');
+      socket.emit('kiosk_join', { tabletId: TABLET_ID });
+    };
+    const handleDisconnect = () => setConnectionStatus('disconnected');
+    const handleReceivePhrase = (phrase) => {
+      if (!phrase?.phraseId || !phrase.textEn || !phrase.textHi) return;
+
+      navigate('/kiosk-interactive', {
+        state: {
+          serviceName: phrase.textEn,
+          serviceNameHi: phrase.textHi,
+          selectedLang: 'hi',
+          source: 'operator',
+          phraseId: phrase.phraseId,
+        },
+      });
+    };
+
+    socket.on('connect', handleConnect);
+    socket.on('disconnect', handleDisconnect);
+    socket.on('receive_phrase', handleReceivePhrase);
+
+    if (socket.connected) {
+      handleConnect();
+    } else {
+      socket.connect();
+    }
+
+    return () => {
+      socket.off('connect', handleConnect);
+      socket.off('disconnect', handleDisconnect);
+      socket.off('receive_phrase', handleReceivePhrase);
+      socket.disconnect();
+    };
+  }, [navigate]);
 
   // Cycle welcome message index every 3 seconds
   useEffect(() => {
@@ -119,7 +159,7 @@ export default function KioskIdlePage() {
         <div className="flex items-center space-x-3 bg-white/95 backdrop-blur px-5 py-2.5 rounded-full shadow-sm border border-navy/10 select-none">
           <div className="w-2.5 h-2.5 bg-saffron rounded-full animate-pulse"></div>
           <span className="text-navy/70 font-label-md text-label-md font-semibold">
-            Waiting for operator...
+            {connectionStatus === 'connected' ? 'Waiting for operator...' : connectionStatus === 'connecting' ? 'Connecting to operator...' : 'Reconnecting...'}
           </span>
         </div>
       </footer>

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { socket, TABLET_ID } from '../utils/socketClient';
 
 const translations = {
   en: {
@@ -232,15 +233,44 @@ export default function DashboardPage() {
   }, [lang]);
 
   const handleSendToTablet = (phraseText) => {
+    const phrase = phraseList.find(item => item.en === phraseText || item.hi === phraseText);
+
+    if (!socket.connected || !phrase) {
+      setToastMessage('Unable to reach tablet');
+      return;
+    }
+
     if (toastTimerRef.current) {
       clearTimeout(toastTimerRef.current);
     }
-    setToastMessage(`'${phraseText}'`);
-    toastTimerRef.current = setTimeout(() => {
-      setToastMessage(null);
-      toastTimerRef.current = null;
-    }, 3000);
+
+    socket.timeout(3000).emit('send_to_tablet', {
+      tabletId: TABLET_ID,
+      phrase: {
+        phraseId: phrase.id,
+        textEn: phrase.en,
+        textHi: phrase.hi,
+        icon: phrase.icon,
+        sentAt: new Date().toISOString(),
+      },
+    }, (error, response) => {
+      setToastMessage(error || !response?.ok ? 'Unable to reach tablet' : `'${phraseText}'`);
+      toastTimerRef.current = setTimeout(() => {
+        setToastMessage(null);
+        toastTimerRef.current = null;
+      }, 3000);
+    });
   };
+
+  useEffect(() => {
+    if (!socket.connected) {
+      socket.connect();
+    }
+
+    return () => {
+      socket.disconnect();
+    };
+  }, []);
 
   // Filter phrases based on search input
   const filteredPhrases = phraseList.filter(phrase => {

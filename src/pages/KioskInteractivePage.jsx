@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { socket, TABLET_ID } from '../utils/socketClient';
 
 const translations = {
   en: {
@@ -23,6 +24,7 @@ export default function KioskInteractivePage() {
   const serviceName = location.state?.serviceName || null;
   const serviceNameHi = location.state?.serviceNameHi || null;
   const selectedLang = location.state?.selectedLang || 'hi';
+  const source = location.state?.source || 'citizen';
 
   const [lang, setLang] = useState(selectedLang === 'en' ? 'en' : 'hi');
   const [progress, setProgress] = useState(0);
@@ -36,6 +38,29 @@ export default function KioskInteractivePage() {
   useEffect(() => {
     langRef.current = lang;
   }, [lang]);
+
+  useEffect(() => {
+    const handleReceivePhrase = (phrase) => {
+      if (phrase?.tabletId !== TABLET_ID || !phrase.phraseId || !phrase.textEn || !phrase.textHi) return;
+
+      navigate('/kiosk-interactive', {
+        state: {
+          serviceName: phrase.textEn,
+          serviceNameHi: phrase.textHi,
+          selectedLang: langRef.current,
+          source: 'operator',
+          phraseId: phrase.phraseId,
+        },
+      });
+    };
+
+    socket.on('receive_phrase', handleReceivePhrase);
+    if (!socket.connected) {
+      socket.connect();
+    }
+
+    return () => socket.off('receive_phrase', handleReceivePhrase);
+  }, [navigate]);
 
   // Progress and countdown animation loop
   useEffect(() => {
@@ -54,11 +79,11 @@ export default function KioskInteractivePage() {
 
       if (elapsed >= totalDuration) {
         cancelAnimationFrame(animationFrameId);
-        // Auto-advance: if serviceName is present, route to feedback, else selection screen
-        if (serviceName) {
+        // Citizen requests continue to feedback; operator prompts return to the idle kiosk.
+        if (serviceName && source !== 'operator') {
           navigate('/kiosk-feedback', { state: { selectedLang: langRef.current } });
         } else {
-          navigate('/kiosk-selection');
+          navigate('/kiosk-idle');
         }
       } else {
         animationFrameId = requestAnimationFrame(tick);
@@ -77,7 +102,7 @@ export default function KioskInteractivePage() {
         cancelAnimationFrame(animationFrameId);
       }
     };
-  }, [navigate, replayKey, serviceName]);
+  }, [navigate, replayKey, serviceName, source]);
 
   const handleReplay = () => {
     setReplayKey(prev => prev + 1);

@@ -29,3 +29,5 @@ backend/.env
 
 # Raw Large Dataset
 Dataset for ISL/
+
+.env
