@@ -108,6 +108,22 @@ export default function KioskInteractivePage() {
     setReplayKey(prev => prev + 1);
   };
 
+  const getActiveVideoSrc = () => {
+    const key = ((location.state?.phraseId || '') + ' ' + (serviceName || '')).toLowerCase();
+    if (key.includes('hospital') || key.includes('symptom') || key.includes('emergency') || key.includes('medical') || key.includes('doctor')) {
+      return 'https://awfcnolsokkjbrclgiuf.supabase.co/storage/v1/object/public/videos/hospital.mp4';
+    }
+    if (key.includes('license') || key.includes('driving') || key.includes('vehicle') || key.includes('registration')) {
+      return 'https://awfcnolsokkjbrclgiuf.supabase.co/storage/v1/object/public/videos/driving%20license.mp4';
+    }
+    if (key.includes('thank') || key.includes('feedback')) {
+      return 'https://awfcnolsokkjbrclgiuf.supabase.co/storage/v1/object/public/videos/thank%20you.mp4';
+    }
+    return 'https://awfcnolsokkjbrclgiuf.supabase.co/storage/v1/object/public/videos/WhatsApp%20Video%202026-08-23%20at%2023.54.47.mp4';
+  };
+
+  const activeVideoSrc = getActiveVideoSrc();
+
   return (
     <div className="bg-[#EAF3FC] min-h-screen flex flex-col items-center justify-center p-md overflow-hidden select-none antialiased font-sans transition-colors duration-300">
       
@@ -145,11 +161,15 @@ export default function KioskInteractivePage() {
         className="w-full max-w-container-max flex-grow flex flex-col bg-surface-container-lowest rounded-xl shadow-[0px_4px_12px_rgba(11,61,98,0.08)] border border-[#D1E4F8] overflow-hidden relative group cursor-pointer transition-shadow"
       >
         {/* 75% Height Video/GIF Display Area */}
-        <div className="h-[75%] flex-shrink-0 relative bg-[#0F0F0F] overflow-hidden">
-          <img 
+        <div className="h-[75%] flex-shrink-0 relative bg-[#0F0F0F] overflow-hidden flex items-center justify-center">
+          <video 
+            key={`${replayKey}-${activeVideoSrc}`}
             className="w-full h-full object-cover opacity-90 select-none pointer-events-none" 
-            alt="Sign Language Interpreter" 
-            src="https://lh3.googleusercontent.com/aida-public/AB6AXuCpvI_W2SPL-OtHaEIicxw-BK9HQ1YEQFdGKcgSrnaymQ-9hql5-IuLlOWtw9_5gh5h-7kkimmPy5VIZwvLGIHpqhsMc3nRwIPM8_hG2YBI3jql08IWBXosR6WUZAfCG-JJQvlfA9wNDmK31Me4tlgKzexrP5JvqQBrdetmf72eWbnjke2hk-DPB2yAEf3niuSykvDjj9XtApe3WXxkBu_VQ0PXzrECcWs-gD8_2-Bq7wMfjv3eMNz1"
+            autoPlay 
+            muted 
+            loop 
+            playsInline
+            src={activeVideoSrc}
           />
           
           {/* Subtle Hover Play Circle overlay */}

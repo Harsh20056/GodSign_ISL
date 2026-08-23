@@ -76,7 +76,7 @@ const SERVICES_DATA = [
         word: "Police",
         sign_key: "police_sign",
         media_type: "video",
-        media_url: "https://example.com/police.mp4",
+        media_url: "https://awfcnolsokkjbrclgiuf.supabase.co/storage/v1/object/public/videos/WhatsApp%20Video%202026-08-23%20at%2023.54.47.mp4",
         instruction_text: "Extend index finger at chin and sweep downward twice."
       }
     ]
@@ -85,25 +85,77 @@ const SERVICES_DATA = [
     id: "serv_2",
     department_id: "health",
     category: "Emergency",
-    title: "Hospital Admission",
+    title: "Hospital Admission / Medical Emergency",
     description: "ISL guide for emergency medical assistance.",
     vocabularies: [
       {
         id: "vocab_2",
-        word: "Doctor",
-        sign_key: "doctor_sign",
+        word: "Hospital / Medical Emergency",
+        sign_key: "hospital_sign",
         media_type: "video",
-        media_url: "https://example.com/doctor.mp4",
-        instruction_text: "Tap index and middle finger on wrist."
+        media_url: "https://awfcnolsokkjbrclgiuf.supabase.co/storage/v1/object/public/videos/hospital.mp4",
+        instruction_text: "Form cross on upper arm and gesture emergency assistance."
+      }
+    ]
+  },
+  {
+    id: "serv_3",
+    department_id: "transport",
+    category: "Licensing",
+    title: "Driving License & RC Renewal",
+    description: "ISL assistance for vehicle registration and driving license.",
+    vocabularies: [
+      {
+        id: "vocab_3",
+        word: "Driving License",
+        sign_key: "driving_license_sign",
+        media_type: "video",
+        media_url: "https://awfcnolsokkjbrclgiuf.supabase.co/storage/v1/object/public/videos/driving%20license.mp4",
+        instruction_text: "Imitate steering wheel grip and show card gesture."
+      }
+    ]
+  },
+  {
+    id: "serv_4",
+    department_id: "general",
+    category: "Courtesy",
+    title: "Thank You / Feedback",
+    description: "ISL sign gesture for expressing gratitude.",
+    vocabularies: [
+      {
+        id: "vocab_4",
+        word: "Thank You",
+        sign_key: "thank_you_sign",
+        media_type: "video",
+        media_url: "https://awfcnolsokkjbrclgiuf.supabase.co/storage/v1/object/public/videos/thank%20you.mp4",
+        instruction_text: "Touch lips with fingertips of open flat hand and move outward."
       }
     ]
   }
 ];
 
 const LESSONS_DATA = [
-  { id: 1, name: "Letter A", sign: "👍", instruction: "Make a closed fist with thumb pointing upwards." },
-  { id: 2, name: "Letter B", sign: "✋", instruction: "Open palm with fingers held tightly together." },
-  { id: 3, name: "Letter C", sign: "🤏", instruction: "Curved hand forming C shape." },
+  { 
+    id: 1, 
+    name: "Letter A", 
+    sign: "👍", 
+    instruction: "Make a closed fist with thumb pointing upwards.",
+    video_url: "https://awfcnolsokkjbrclgiuf.supabase.co/storage/v1/object/public/videos/WhatsApp%20Video%202026-08-23%20at%2023.56.19.mp4"
+  },
+  { 
+    id: 2, 
+    name: "Letter B", 
+    sign: "✋", 
+    instruction: "Open palm with fingers held tightly together.",
+    video_url: "https://awfcnolsokkjbrclgiuf.supabase.co/storage/v1/object/public/videos/WhatsApp%20Video%202026-08-23%20at%2023.57.56.mp4"
+  },
+  { 
+    id: 3, 
+    name: "Letter C", 
+    sign: "🤏", 
+    instruction: "Curved hand forming C shape.",
+    video_url: "https://awfcnolsokkjbrclgiuf.supabase.co/storage/v1/object/public/videos/WhatsApp%20Video%202026-08-23%20at%2023.54.52.mp4"
+  },
   { id: 4, name: "Letter D", sign: "☝️", instruction: "Point index finger straight up with thumb touching middle finger." },
   { id: 5, name: "Letter E", sign: "✊", instruction: "Curl all fingers tightly against the palm." }
 ];

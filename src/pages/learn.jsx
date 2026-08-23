@@ -5,11 +5,28 @@ import { ArrowLeft, CheckCircle2, Video, Sparkles, RefreshCw, Trophy } from "luc
 import { markLessonComplete, getProgress } from "../utils/progress";
 import confetti from "canvas-confetti";
 
-// Mock Lessons Data (Adjust IDs & Sign details according to your app)
 const LESSONS_DATA = [
-  { id: 1, name: "Letter A", sign: "👍", instruction: "Make a closed fist with thumb pointing upwards." },
-  { id: 2, name: "Letter B", sign: "✋", instruction: "Open palm with fingers held tightly together." },
-  { id: 3, name: "Letter C", sign: "🤏", instruction: "Curved hand forming C shape." },
+  { 
+    id: 1, 
+    name: "Letter A", 
+    sign: "👍", 
+    instruction: "Make a closed fist with thumb pointing upwards.",
+    video_url: "https://awfcnolsokkjbrclgiuf.supabase.co/storage/v1/object/public/videos/WhatsApp%20Video%202026-08-23%20at%2023.56.19.mp4"
+  },
+  { 
+    id: 2, 
+    name: "Letter B", 
+    sign: "✋", 
+    instruction: "Open palm with fingers held tightly together.",
+    video_url: "https://awfcnolsokkjbrclgiuf.supabase.co/storage/v1/object/public/videos/WhatsApp%20Video%202026-08-23%20at%2023.57.56.mp4"
+  },
+  { 
+    id: 3, 
+    name: "Letter C", 
+    sign: "🤏", 
+    instruction: "Curved hand forming C shape.",
+    video_url: "https://awfcnolsokkjbrclgiuf.supabase.co/storage/v1/object/public/videos/WhatsApp%20Video%202026-08-23%20at%2023.54.52.mp4"
+  },
   { id: 4, name: "Letter D", sign: "☝️", instruction: "Point index finger straight up with thumb touching middle finger." },
   { id: 5, name: "Letter E", sign: "✊", instruction: "Curl all fingers tightly against the palm." },
 ];
@@ -114,8 +131,20 @@ export default function Practice() {
               <p className="text-neutral-400 text-sm leading-relaxed">{currentLesson.instruction}</p>
             </div>
 
-            <div className="bg-neutral-950 border border-neutral-800 rounded-xl p-8 flex items-center justify-center">
-              <span className="text-8xl select-none animate-pulse">{currentLesson.sign}</span>
+            <div className="bg-neutral-950 border border-neutral-800 rounded-xl overflow-hidden aspect-video relative flex items-center justify-center">
+              {currentLesson.video_url ? (
+                <video 
+                  key={currentLesson.id}
+                  src={currentLesson.video_url}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <span className="text-8xl select-none animate-pulse">{currentLesson.sign}</span>
+              )}
             </div>
 
             {isCompleted ? (

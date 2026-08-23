@@ -491,41 +491,32 @@ export default function LearningPage() {
               
               <div className="p-lg flex-1 flex flex-col gap-lg overflow-y-auto">
                 {/* Sign Video Player demonstration */}
-                <div className="bg-surface-container-low rounded-xl border border-[#D1E4F8] aspect-video relative overflow-hidden flex items-center justify-center group select-none">
+                <div className="bg-surface-container-low rounded-xl border border-[#D1E4F8] aspect-video min-h-[280px] relative overflow-hidden flex items-center justify-center group select-none">
                   {isVideoPlaying ? (
                     <div className="absolute inset-0 bg-black flex items-center justify-center">
-                      {/* Simulating sign play feed */}
-                      <div 
-                        className="absolute inset-0 bg-cover bg-center"
-                        style={{ backgroundImage: "url('https://lh3.googleusercontent.com/aida-public/AB6AXuCQQGsUzs0YuVcWPgtRSGjL_Hf1OTapGlLbuuUBziBdGFPTp29iYUBmqN3CugeHGbPytleEDwS6PdY3_mQ70w26aM8g12Y3TwPgm4IDgEffRtnyQfwIP7oplZuQkMhReUUJYuM0Bb8XD6eRBhZn2VIFyuiMNVkiM1LKJ0YHIUOj9PZBTj547BcyUKBl1ZuGhEId_-DaGCQlE94ITHCwTvSwuuXB0pDwMxH6b_eWbMSUSD3SdHpYNWZY')" }}
+                      <video 
+                        src="https://awfcnolsokkjbrclgiuf.supabase.co/storage/v1/object/public/videos/WhatsApp%20Video%202026-08-23%20at%2023.54.47.mp4"
+                        controls
+                        autoPlay
+                        className="w-full h-full object-cover"
+                        onEnded={() => setIsVideoPlaying(false)}
                       />
-                      <button 
-                        onClick={() => setIsVideoPlaying(false)}
-                        className="bg-[#0B3D62]/80 hover:bg-[#0B3D62] text-white p-sm rounded-full backdrop-blur-sm transition-colors z-10 flex items-center justify-center w-12 h-12 shadow"
-                      >
-                        <span className="material-symbols-outlined text-[28px]">pause</span>
-                      </button>
-                      <div className="absolute bottom-sm right-sm bg-black/60 text-white px-2 py-1 rounded text-xs font-label-sm backdrop-blur-sm">
-                        0:08 / 0:12
-                      </div>
                     </div>
                   ) : (
                     <>
-                      <div 
-                        className="absolute inset-0 bg-cover bg-center transition-all duration-300 opacity-90 group-hover:scale-[1.02]"
-                        style={{ backgroundImage: "url('https://lh3.googleusercontent.com/aida-public/AB6AXuCQQGsUzs0YuVcWPgtRSGjL_Hf1OTapGlLbuuUBziBdGFPTp29iYUBmqN3CugeHGbPytleEDwS6PdY3_mQ70w26aM8g12Y3TwPgm4IDgEffRtnyQfwIP7oplZuQkMhReUUJYuM0Bb8XD6eRBhZn2VIFyuiMNVkiM1LKJ0YHIUOj9PZBTj547BcyUKBl1ZuGhEId_-DaGCQlE94ITHCwTvSwuuXB0pDwMxH6b_eWbMSUSD3SdHpYNWZY')" }}
+                      <video 
+                        src="https://awfcnolsokkjbrclgiuf.supabase.co/storage/v1/object/public/videos/WhatsApp%20Video%202026-08-23%20at%2023.54.47.mp4"
+                        className="w-full h-full object-cover transition-all duration-300 opacity-95 group-hover:scale-[1.02]"
+                        preload="metadata"
                       />
                       <button 
                         onClick={() => setIsVideoPlaying(true)}
-                        className="bg-[#0B3D62]/85 hover:bg-[#0B3D62] text-white p-sm rounded-full backdrop-blur-sm transition-all z-10 flex items-center justify-center w-12 h-12 shadow group-hover:scale-110 cursor-pointer"
+                        className="bg-[#0B3D62]/85 hover:bg-[#0B3D62] text-white p-sm rounded-full backdrop-blur-sm transition-all z-10 flex items-center justify-center w-14 h-14 shadow-lg group-hover:scale-110 cursor-pointer"
                       >
-                        <span className="material-symbols-outlined text-[28px]" style={{ fontVariationSettings: "'FILL' 1" }}>
+                        <span className="material-symbols-outlined text-[32px]" style={{ fontVariationSettings: "'FILL' 1" }}>
                           play_arrow
                         </span>
                       </button>
-                      <div className="absolute bottom-sm right-sm bg-black/60 text-white px-2 py-1 rounded text-xs font-label-sm backdrop-blur-sm">
-                        0:04 / 0:12
-                      </div>
                     </>
                   )}
                 </div>

@@ -211,13 +211,20 @@ export default function KioskFeedbackPage() {
       {/* Success Overlay / Transition Card State */}
       <div className={`absolute inset-0 flex items-center justify-center bg-[#EAF3FC] z-50 transition-opacity duration-300 ${submitted ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}>
         <div className="bg-white rounded-xl border border-[#D1E4F8] p-xl shadow-lg flex flex-col items-center justify-center gap-md max-w-[600px] w-[90%] text-center">
-          <span className="material-symbols-outlined text-[96px] text-[#138808] mb-sm select-none" style={{ fontVariationSettings: "'FILL' 1" }}>
-            check_circle
-          </span>
+          <div className="w-48 h-48 rounded-2xl overflow-hidden shadow-md border border-[#D1E4F8] bg-black my-xs flex items-center justify-center">
+            <video 
+              autoPlay 
+              loop 
+              muted 
+              playsInline 
+              src="https://awfcnolsokkjbrclgiuf.supabase.co/storage/v1/object/public/videos/thank%20you.mp4" 
+              className="w-full h-full object-cover" 
+            />
+          </div>
           <h2 className="font-headline-lg text-headline-lg text-navy font-bold">
             {t.thankYouTitle}
           </h2>
-          <div className="space-y-xs mt-sm text-on-surface font-body-lg text-body-lg font-medium">
+          <div className="space-y-xs mt-xs text-on-surface font-body-lg text-body-lg font-medium">
             <p>{t.thankYouMsg1}</p>
             <p>{t.thankYouMsg2}</p>
           </div>

@@ -319,8 +319,22 @@ export default function Practice() {
             </div>
 
             {/* Target Gesture Card */}
-            <div className="bg-white p-6 rounded-xl border border-slate-200 text-center space-y-3 shadow-sm">
-              <div className="text-6xl animate-pulse">{currentLesson.sign || "👍"}</div>
+            <div className="bg-white p-5 rounded-xl border border-slate-200 text-center space-y-3 shadow-sm overflow-hidden">
+              {currentLesson.video_url ? (
+                <div className="aspect-video w-full rounded-lg overflow-hidden bg-slate-950 relative flex items-center justify-center">
+                  <video 
+                    key={currentLesson.id}
+                    src={currentLesson.video_url}
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              ) : (
+                <div className="text-6xl animate-pulse">{currentLesson.sign || "👍"}</div>
+              )}
               <h3 className="font-bold text-slate-800 text-base">{currentLesson.name}</h3>
             </div>
 
