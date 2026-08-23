@@ -2,6 +2,7 @@ import React from "react";
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import LandingPage from "./pages/LandingPage";
 import LoginPage from "./pages/LoginPage";
+import SignupPage from "./pages/SignupPage";
 import DashboardPage from "./pages/DashboardPage";
 import LearningPage from "./pages/LearningPage";
 import LearningCompletePage from "./pages/LearningCompletePage";
@@ -25,69 +26,70 @@ export default function App() {
 
             {/* Real Login Route */}
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/signup" element={<SignupPage />} />
 
             {/* Protected Operator & Admin Routes */}
-            <Route 
-              path="/dashboard" 
+            <Route
+              path="/dashboard"
               element={
                 <ProtectedRoute allowedRoles={['admin', 'operator']}>
                   <DashboardPage />
                 </ProtectedRoute>
-              } 
+              }
             />
-            <Route 
-              path="/reports" 
+            <Route
+              path="/reports"
               element={
                 <ProtectedRoute allowedRoles={['admin', 'operator']}>
                   <ReportsPage />
                 </ProtectedRoute>
-              } 
+              }
             />
 
             {/* Protected General/Citizen/Operator Routes */}
-            <Route 
-              path="/learning" 
+            <Route
+              path="/learning"
               element={
                 <ProtectedRoute allowedRoles={['admin', 'operator', 'citizen']}>
                   <LearningPage />
                 </ProtectedRoute>
-              } 
+              }
             />
 
             {/* Practice / Interactive module */}
-            <Route 
-              path="/practice" 
+            <Route
+              path="/practice"
               element={
                 <ProtectedRoute allowedRoles={['admin', 'operator', 'citizen']}>
                   <Navigate to="/practice/1" replace />
                 </ProtectedRoute>
-              } 
+              }
             />
-            <Route 
-              path="/practice/:id" 
+            <Route
+              path="/practice/:id"
               element={
                 <ProtectedRoute allowedRoles={['admin', 'operator', 'citizen']}>
                   <Practice />
                 </ProtectedRoute>
-              } 
+              }
             />
 
             {/* Learning Complete Pages */}
-            <Route 
-              path="/learning-complete" 
+            <Route
+              path="/learning-complete"
               element={
                 <ProtectedRoute allowedRoles={['admin', 'operator', 'citizen']}>
                   <LearningCompletePage />
                 </ProtectedRoute>
-              } 
+              }
             />
-            <Route 
-              path="/complete" 
+            <Route
+              path="/complete"
               element={
                 <ProtectedRoute allowedRoles={['admin', 'operator', 'citizen']}>
                   <LearningCompletePage />
                 </ProtectedRoute>
-              } 
+              }
             />
 
             {/* Kiosk Mode / Device flows - Public Interfaces */}
