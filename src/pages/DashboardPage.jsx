@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 const translations = {
   en: {
@@ -155,17 +156,56 @@ const phrasesByRole = {
 };
 
 export default function DashboardPage() {
-  const currentRole = localStorage.getItem('userRole') || 'police';
-  const roleData = roleConfig[currentRole];
-  const phraseList = phrasesByRole[currentRole];
+  const { user, logout } = useAuth();
+  const currentRole = user?.department || 'police';
+  const phraseList = phrasesByRole[currentRole] || phrasesByRole.police;
   const [lang, setLang] = useState('en');
+  
   const [searchQuery, setSearchQuery] = useState('');
   const [toastMessage, setToastMessage] = useState(null); // String or null
   const [showNotifications, setShowNotifications] = useState(false);
   const [currentTime, setCurrentTime] = useState('');
+  const toastTimerRef = useRef(null);
 
   const navigate = useNavigate();
   const t = translations[lang];
+
+  const getDepartmentDisplay = () => {
+    if (!user) return t.officerDept;
+    if (user.role === 'admin') return lang === 'en' ? 'Administration' : 'प्रशासन';
+    
+    const depts = {
+      police: lang === 'en' ? 'Police — Kolar Road Station' : 'पुलिस — कोलार रोड थाना',
+      health: lang === 'en' ? 'Health — Bhopal General Hospital' : 'स्वास्थ्य — भोपाल जनरल अस्पताल',
+      revenue: lang === 'en' ? 'Revenue — City Office' : 'राजस्व — नगर कार्यालय',
+      transport: lang === 'en' ? 'Transport — RTO Office' : 'परिवहन — आरटीओ कार्यालय'
+    };
+    return depts[user.department] || user.department;
+  };
+
+  const getDepartmentGridTitle = () => {
+    if (!user) return t.gridTitle;
+    const titles = {
+      police: lang === 'en' ? 'Frequently Used — Police Counter' : 'अक्सर उपयोग किए जाने वाले — पुलिस काउंटर',
+      health: lang === 'en' ? 'Frequently Used — Health Counter' : 'अक्सर उपयोग किए जाने वाले — स्वास्थ्य काउंटर',
+      revenue: lang === 'en' ? 'Frequently Used — Revenue Counter' : 'अक्सर उपयोग किए जाने वाले — राजस्व काउंटर',
+      transport: lang === 'en' ? 'Frequently Used — Transport Counter' : 'अक्सर उपयोग किए जाने वाले — परिवहन काउंटर',
+      none: lang === 'en' ? 'Frequently Used — Admin Panel' : 'अक्सर उपयोग किए जाने वाले — एडमिन पैनल'
+    };
+    return titles[user.department] || t.gridTitle;
+  };
+
+  const getDepartmentIcon = () => {
+    if (!user) return 'local_police';
+    const icons = {
+      police: 'local_police',
+      health: 'medical_services',
+      revenue: 'payments',
+      transport: 'directions_car',
+      none: 'admin_panel_settings'
+    };
+    return icons[user.department] || 'local_police';
+  };
 
   // Format date and time
   useEffect(() => {
@@ -183,16 +223,23 @@ export default function DashboardPage() {
     };
     updateTime();
     const interval = setInterval(updateTime, 60000);
-    return () => clearInterval(interval);
+    return () => {
+      clearInterval(interval);
+      if (toastTimerRef.current) {
+        clearTimeout(toastTimerRef.current);
+      }
+    };
   }, [lang]);
 
   const handleSendToTablet = (phraseText) => {
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+    }
     setToastMessage(`'${phraseText}'`);
-    // Clear toast after 3 seconds
-    const timer = setTimeout(() => {
+    toastTimerRef.current = setTimeout(() => {
       setToastMessage(null);
+      toastTimerRef.current = null;
     }, 3000);
-    return () => clearTimeout(timer);
   };
 
   // Filter phrases based on search input
@@ -239,14 +286,16 @@ export default function DashboardPage() {
               />
             </div>
             <div>
-              <div className="font-label-md text-label-md font-bold text-navy">{roleData.name}</div>
-              <div className="font-label-sm text-label-sm text-on-surface-variant">{roleData.role}</div>  
+ <div className="font-label-md text-label-md font-bold text-navy">{user?.name || 'Ravi Kumar'}</div>
+              <div className="font-label-sm text-label-sm text-on-surface-variant">
+                {user?.role === 'admin' ? (lang === 'en' ? 'System Administrator' : 'सिस्टम प्रशासक') : t.officerRole}
+              </div>
             </div>
           </div>
           <div className="bg-surface-container py-1 px-2 rounded-lg flex items-center gap-1 text-xs border border-outline-variant/30">
             <span>🏛️</span>
             <span className="font-label-sm text-label-sm text-on-surface truncate font-medium">
-              {lang === 'en' ? roleData.dept : roleData.deptHi}
+ {getDepartmentDisplay()}
             </span>
           </div>
         </div>
@@ -295,7 +344,10 @@ export default function DashboardPage() {
           <div className="h-px bg-outline-variant my-sm mx-md"></div>
           
           <a 
-            onClick={() => navigate('/login')}
+            onClick={async () => {
+              await logout();
+              navigate('/login');
+            }}
             className="flex items-center gap-md px-md py-sm rounded-lg text-on-surface-variant hover:bg-error-container hover:text-error transition-colors mt-auto cursor-pointer"
           >
             <span className="material-symbols-outlined select-none">logout</span>
@@ -420,8 +472,8 @@ export default function DashboardPage() {
             {/* Interactive Grid Phrase section */}
             <section className="flex flex-col gap-md">
               <h2 className="font-headline-md text-headline-md text-navy flex items-center gap-sm select-none font-bold">
-                <span className="material-symbols-outlined select-none">{roleData.icon}</span>
-                {lang === 'en' ? roleData.gridTitle : roleData.gridTitleHi}   
+<span className="material-symbols-outlined select-none">{getDepartmentIcon()}</span>
+                {getDepartmentGridTitle()}
               </h2>
               
               {filteredPhrases.length > 0 ? (

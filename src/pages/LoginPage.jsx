@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 const translations = {
   en: {
@@ -67,20 +68,29 @@ export default function LoginPage() {
   const [showDemoBox, setShowDemoBox] = useState(false);
   const [alertError, setAlertError] = useState(false);
 
+  const { login } = useAuth();
   const navigate = useNavigate();
   const t = translations[lang];
 
-  const handleLoginSubmit = (e) => {
+  const handleLoginSubmit = async (e) => {
     e.preventDefault();
+    setAlertError(false);
 
-   // Find which department this email belongs to
-    const matchedOperator = demoOperators.find(op => op.email === email);
+  const handleLoginSubmit = async (e) => {
+    e.preventDefault();
+    setAlertError(false);
 
-    if (matchedOperator && password === 'password123') {
-      localStorage.setItem('userRole', matchedOperator.id); // <-- this is the missing piece
-      setAlertError(false);
-      navigate('/dashboard');
-    } else {
+    try {
+      const user = await login(email, password);
+      if (user.role === 'citizen') {
+        navigate('/learning');
+      } else {
+        navigate('/dashboard');
+      }
+    } catch (err) {
+      setAlertError(true);
+    }
+  };
       setAlertError(true);
     }
   };

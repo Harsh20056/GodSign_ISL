@@ -1,5 +1,18 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import useHandTracking from '../hooks/useHandTracking';
+import { normalizeLandmarks, normalizeReferenceVector, findBestMatch, getFeedbackText } from '../utils/scoring';
+import signRefsJson from '../signRefs.json';
+
+const HAND_CONNECTIONS = [
+  [0, 1], [1, 2], [2, 3], [3, 4],
+  [0, 5], [5, 6], [6, 7], [7, 8],
+  [5, 9], [9, 10], [10, 11], [11, 12],
+  [9, 13], [13, 14], [14, 15], [15, 16],
+  [13, 17], [17, 18], [18, 19], [19, 20],
+  [0, 17]
+];
 
 const translations = {
   en: {
@@ -79,16 +92,90 @@ const translations = {
 };
 
 export default function LearningPage() {
+  const { user, logout } = useAuth();
   const [lang, setLang] = useState('en');
-  const [cameraActive, setCameraActive] = useState(true);
   const [practiceTriggered, setPracticeTriggered] = useState(false);
   const [isVideoPlaying, setIsVideoPlaying] = useState(false);
   
   const navigate = useNavigate();
   const t = translations[lang];
 
+  // Initialize MediaPipe hand tracking when component mounts
+  const handTracking = useHandTracking();
+  const { cameraActive, error: cameraError, videoRef, canvasRef, startCamera, stopCamera } = handTracking;
+
+  // Start camera when component mounts
+  useEffect(() => {
+    startCamera();
+    return () => stopCamera();
+  }, [startCamera, stopCamera]);
+
+  // Load reference vectors from JSON (memoized)
+  const signReferenceData = useMemo(() => {
+    const vectors = [];
+    const labels = [];
+
+    Object.keys(signRefsJson.signRefs || {}).forEach((key) => {
+      const reference = signRefsJson.signRefs[key];
+      [reference.slice(0, 63), reference.slice(63, 126)].forEach((vector) => {
+        const normalizedReference = normalizeReferenceVector(vector);
+        if (normalizedReference) {
+          vectors.push(normalizedReference);
+          labels.push(signRefsJson.labels?.[Number(key)] || `Sign ${key}`);
+        }
+      });
+    });
+
+    return { vectors, labels };
+  }, []);
+  const signRefs = signReferenceData.vectors;
+
+  // Get landmarks from hand tracking hook
+  const landmarks = handTracking.landmarks;
+
+  // Compute recognition results
+  const hands = (landmarks || []).filter((hand) => hand && hand.length >= 21);
+  const handResults = hands
+    .map((hand) => {
+      const normalized = normalizeLandmarks(hand);
+      return normalized ? findBestMatch(normalized, signRefs) : null;
+    })
+    .filter(Boolean);
+  const results = handResults.length
+    ? handResults.reduce((best, current) => current.score > best.score ? current : best)
+    : null;
+  const feedbackText = results ? getFeedbackText(results.score) : t.feedbackNeutral;
+  const score = handResults.length
+    ? Math.round(handResults.reduce((total, result) => total + result.score, 0) / handResults.length)
+    : 0;
+  const matchedSign = results ? signReferenceData.labels[results.target] : null;
+
   const toggleLanguage = () => {
     setLang(prev => prev === 'en' ? 'hi' : 'en');
+  };
+
+  const getTopHeading = () => {
+    if (!user) return t.topHeading;
+    if (user.role === 'citizen') {
+      return lang === 'en' ? 'Citizen Learning Portal' : 'नागरिक शिक्षण पोर्टल';
+    }
+    return user.role === 'admin' 
+      ? (lang === 'en' ? 'Admin Learning Desk' : 'प्रशासक शिक्षण डेस्क')
+      : t.topHeading;
+  };
+
+  const getLessonTitle = () => {
+    if (user && user.role === 'citizen') {
+      return lang === 'en' ? 'Lesson 14 / 30 — General Vocabulary' : 'पाठ 14 / 30 — सामान्य शब्दावली';
+    }
+    return t.lessonTitle;
+  };
+
+  const getTodaysLessons = () => {
+    if (user && user.role === 'citizen') {
+      return lang === 'en' ? "Today's General ISL Lessons" : 'आज के सामान्य आईएसएल पाठ';
+    }
+    return t.todaysLessons;
   };
 
   return (
@@ -117,13 +204,15 @@ export default function LearningPage() {
 
         {/* Sidebar Links */}
         <div className="flex-1 py-md flex flex-col gap-xs px-sm overflow-y-auto">
-          <a 
-            onClick={() => navigate('/dashboard')}
-            className="flex items-center gap-md text-on-surface-variant px-md py-sm hover:bg-surface-container-highest rounded-xl font-label-md text-label-md transition-all cursor-pointer"
-          >
-            <span className="material-symbols-outlined select-none">home</span>
-            {t.navHome}
-          </a>
+          {user?.role !== 'citizen' && (
+            <a 
+              onClick={() => navigate('/dashboard')}
+              className="flex items-center gap-md text-on-surface-variant px-md py-sm hover:bg-surface-container-highest rounded-xl font-label-md text-label-md transition-all cursor-pointer"
+            >
+              <span className="material-symbols-outlined select-none">home</span>
+              {t.navHome}
+            </a>
+          )}
           
           <a className="flex items-center gap-md text-on-surface-variant px-md py-sm hover:bg-surface-container-highest rounded-xl font-label-md text-label-md transition-all cursor-not-allowed opacity-60">
             <span className="material-symbols-outlined select-none">translate</span>
@@ -137,13 +226,15 @@ export default function LearningPage() {
             {t.navLearning}
           </a>
           
-          <a 
-            onClick={() => navigate('/reports')}
-            className="flex items-center gap-md text-on-surface-variant px-md py-sm hover:bg-surface-container-highest rounded-xl font-label-md text-label-md transition-all cursor-pointer"
-          >
-            <span className="material-symbols-outlined select-none">analytics</span>
-            {t.navReports}
-          </a>
+          {user?.role !== 'citizen' && (
+            <a 
+              onClick={() => navigate('/reports')}
+              className="flex items-center gap-md text-on-surface-variant px-md py-sm hover:bg-surface-container-highest rounded-xl font-label-md text-label-md transition-all cursor-pointer"
+            >
+              <span className="material-symbols-outlined select-none">analytics</span>
+              {t.navReports}
+            </a>
+          )}
           
           <div className="mt-xl px-sm">
             <button className="w-full bg-primary text-on-primary font-label-md text-label-md py-sm rounded-xl hover:bg-primary-container active:scale-95 transition-all cursor-pointer font-semibold shadow-sm">
@@ -159,7 +250,10 @@ export default function LearningPage() {
             {t.navHelp}
           </a>
           <a 
-            onClick={() => navigate('/login')}
+            onClick={async () => {
+              await logout();
+              navigate('/login');
+            }}
             className="flex items-center gap-md text-on-surface-variant px-md py-sm hover:bg-error-container hover:text-error rounded-xl font-label-md text-label-md transition-all cursor-pointer"
           >
             <span className="material-symbols-outlined select-none">logout</span>
@@ -175,7 +269,7 @@ export default function LearningPage() {
         <header className="bg-surface border-b border-outline-variant flex justify-between items-center w-full px-lg h-16 z-40 shrink-0 select-none">
           <div className="font-headline-md text-headline-md font-bold text-on-surface flex items-center gap-sm">
             <span className="text-on-surface-variant font-label-md text-label-md font-normal">
-              {t.topHeading}
+              {getTopHeading()}
             </span>
           </div>
 
@@ -222,7 +316,10 @@ export default function LearningPage() {
                 </span>
               </div>
               <div className="h-2 bg-surface-container-high rounded-full overflow-hidden">
-                <div className="h-full bg-[#2C7BE5] w-[40%] rounded-full transition-all duration-500"></div>
+                <div 
+                  className="h-full bg-[#2C7BE5] rounded-full transition-all duration-500"
+                  style={{ width: `${score}%` }}
+                />
               </div>
             </div>
 
@@ -264,30 +361,69 @@ export default function LearningPage() {
                   </span>
                 </div>
 
-                {/* Webcam Image Panel Feed Placeholder */}
+                {/* Webcam Feed & Processing */}
                 <div className="flex-1 relative bg-black/60 flex items-center justify-center">
-                  {cameraActive ? (
-                    <div 
-                      className="absolute inset-0 bg-cover bg-center opacity-85 transition-opacity duration-300"
-                      style={{ backgroundImage: "url('https://lh3.googleusercontent.com/aida-public/AB6AXuDpeQiHlBiMjmAwv0Gk7MVmQVPYPjLGcWhfgQ2URt4Vl--iCQBXi8t8tmCTGv1VbGFnAK0QiO2TTuXm0J1W68bKkfB1ooWmoQWyG9p7psdOwyzTDly-51boZVN6Olg8MIkjr7xOHnJGS6sUg2zefUQz6iEKHBEAbIphNlbekHpzo2DkQigL5uwSBllpWKLZItOf_-L7mIECg1f7ECK4tXrscrj8GgjDInhsYsw-IYnnVLuKqXiXoIFp')" }}
-                      alt="Practice Feed"
-                    />
-                  ) : (
+                  <video
+                    ref={videoRef}
+                    autoPlay
+                    muted
+                    playsInline
+                    className={`absolute inset-0 h-full w-full object-cover -scale-x-100 ${cameraActive ? '' : 'hidden'}`}
+                    aria-label="Live camera feed"
+                  />
+                  {!cameraActive && (
                     <div className="flex flex-col items-center gap-sm text-white/50 select-none">
                       <span className="material-symbols-outlined text-[64px]">videocam_off</span>
-                      <p className="font-label-md text-label-md font-semibold">Camera is offline</p>
+                      <p className="font-label-md text-label-md font-semibold">{cameraError || 'Camera is offline'}</p>
                     </div>
                   )}
-                  {cameraActive && (
-                    <div className="absolute inset-0 border-2 border-dashed border-white/20 m-lg rounded-lg pointer-events-none"></div>
+
+                  <canvas ref={canvasRef} className="hidden" aria-hidden="true" />
+
+                  {/* Hand tracking overlay */}
+                  {cameraActive && hands.length > 0 && (
+                    <svg
+                      className="absolute inset-0 h-full w-full -scale-x-100 pointer-events-none z-10"
+                      viewBox="0 0 1 1"
+                      preserveAspectRatio="none"
+                      aria-label="Detected hand landmarks"
+                    >
+                      {hands.map((hand, handIndex) => (
+                        <g key={handIndex}>
+                          {HAND_CONNECTIONS.map(([start, end]) => (
+                            <line
+                              key={`${handIndex}-${start}-${end}`}
+                              x1={hand[start].x}
+                              y1={hand[start].y}
+                              x2={hand[end].x}
+                              y2={hand[end].y}
+                              stroke="#39ff88"
+                              strokeWidth="0.006"
+                              strokeLinecap="round"
+                            />
+                          ))}
+                          {hand.map((landmark, index) => (
+                            <circle
+                              key={`${handIndex}-${index}`}
+                              cx={landmark.x}
+                              cy={landmark.y}
+                              r="0.014"
+                              fill="#39ff88"
+                              stroke="#073b22"
+                              strokeWidth="0.005"
+                            />
+                          ))}
+                        </g>
+                      ))}
+                    </svg>
                   )}
                 </div>
 
                 {/* Feedback status strip */}
-                {cameraActive && (
+                {cameraActive ? (
                   <div className="bg-[#111122] p-md border-t border-white/10 flex items-center justify-between gap-md select-none">
+                    {/* Score Overview */}
                     <div className="flex items-center gap-md">
-                      {/* Circular Progress Gauge */}
                       <div className="relative w-12 h-12 flex items-center justify-center flex-shrink-0">
                         <svg className="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
                           <path className="text-white/20" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" strokeWidth="3"></path>
@@ -296,38 +432,34 @@ export default function LearningPage() {
                             d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" 
                             fill="none" 
                             stroke="currentColor" 
-                            strokeDasharray={practiceTriggered ? "95, 100" : "78, 100"} 
+                            strokeDasharray={`${score}, 100`} 
                             strokeWidth="3"
-                          ></path>
+                          />
                         </svg>
                         <span className="absolute text-white font-label-sm text-label-sm text-[10px] font-bold">
-                          {practiceTriggered ? "95%" : "78%"}
+                          {score}%
                         </span>
                       </div>
-                      <div className="text-white">
-                        <p className="font-label-sm text-label-sm text-white/50">{t.feedbackLabel}</p>
+                      <div className="text-white flex-1">
+                        <div className="flex items-center justify-between gap-sm">
+                          <p className="font-label-sm text-label-sm text-white/50">{t.feedbackLabel}</p>
+                          <span className="font-label-sm text-label-sm text-[#39ff88] font-bold">
+                            {handResults.length > 1 ? `Hands: ${handResults.map((result) => `${result.score}%`).join(' / ')}` : `Score: ${score}%`}
+                          </span>
+                        </div>
                         <p className="font-label-md text-label-md text-sm font-semibold transition-colors duration-300">
-                          {practiceTriggered ? t.feedbackSuccess : t.feedbackActive}
+                          {matchedSign ? `${matchedSign} - ` : ''}{feedbackText}
                         </p>
                       </div>
                     </div>
-                    
-                    <div className="flex gap-sm">
-                      <span className="bg-[#138808]/20 text-[#138808] border border-[#138808]/30 px-sm py-1 rounded-md font-label-sm text-label-sm flex items-center gap-1 font-semibold">
-                        <span className="material-symbols-outlined text-[14px]">check_circle</span> L
-                      </span>
-                      <span className={`px-sm py-1 rounded-md font-label-sm text-label-sm flex items-center gap-1 border font-semibold transition-all ${practiceTriggered ? 'bg-[#138808]/20 text-[#138808] border-[#138808]/30' : 'bg-error/20 text-error border-error/30'}`}>
-                        <span className="material-symbols-outlined text-[14px]">{practiceTriggered ? 'check_circle' : 'cancel'}</span> R
-                      </span>
-                    </div>
                   </div>
-                )}
+                ) : null}
               </div>
 
               {/* Webcam Control buttons */}
               <div className="flex justify-center gap-md">
                 <button 
-                  onClick={() => setCameraActive(false)}
+                  onClick={() => handTracking.stopCamera()}
                   disabled={!cameraActive}
                   className="bg-[#BA1A1A] hover:bg-red-800 disabled:opacity-40 disabled:hover:bg-[#BA1A1A] text-white px-lg py-sm rounded-lg font-label-md text-label-md flex items-center gap-sm transition-all shadow-sm cursor-pointer"
                 >
@@ -335,7 +467,7 @@ export default function LearningPage() {
                   {t.btnStopCamera}
                 </button>
                 <button 
-                  onClick={() => setCameraActive(true)}
+                  onClick={() => handTracking.startCamera()}
                   disabled={cameraActive}
                   className="bg-white hover:bg-surface-container-low disabled:opacity-40 disabled:hover:bg-white text-on-surface border border-outline-variant px-lg py-sm rounded-lg font-label-md text-label-md flex items-center gap-sm transition-all shadow-sm cursor-pointer"
                 >
@@ -352,8 +484,8 @@ export default function LearningPage() {
                 <span className="font-label-sm text-label-sm text-white/80 uppercase tracking-wider font-semibold">
                   {t.lessonTitle}
                 </span>
-                <h2 className="font-headline-md text-headline-md font-bold mt-xs">
-                  {t.signTitle}
+                <h2 className="font-headline-md text-headline-md text-navy font-bold leading-snug">
+                  {getLessonTitle()}
                 </h2>
               </div>
               
@@ -409,14 +541,18 @@ export default function LearningPage() {
                   </p>
                 </div>
 
-                {/* Try It Now Trigger */}
+                {/* Try It Now Trigger with score-based feedback */}
                 {cameraActive && (
                   <div className="flex items-center justify-center my-md">
                     <button 
                       onClick={() => setPracticeTriggered(prev => !prev)}
-                      className={`font-label-md text-label-md px-lg py-sm rounded-full border flex items-center gap-sm active:scale-95 transition-all shadow-sm cursor-pointer font-bold ${practiceTriggered ? 'bg-[#138808]/10 border-[#138808]/20 text-[#138808]' : 'bg-primary-fixed border-[#2C7BE5]/20 text-[#2C7BE5] animate-pulse'}`}
+                      className={`font-label-md text-label-md px-lg py-sm rounded-full border flex items-center gap-sm active:scale-95 transition-all shadow-sm cursor-pointer font-bold ${practiceTriggered 
+                        ? (score >= 80 
+                          ? 'bg-[#138808]/10 border-[#138808]/20 text-[#138808]' 
+                          : 'bg-error/20 text-error border-error/30') 
+                        : 'bg-primary-fixed border-[#2C7BE5]/20 text-[#2C7BE5] animate-pulse'}`}
                     >
-                      {t.tryItNow} {practiceTriggered ? "✓" : "👋"}
+                      {practiceTriggered ? "✓" : "👋"}
                     </button>
                   </div>
                 )}
@@ -445,7 +581,7 @@ export default function LearningPage() {
           {/* Bottom Lesson list Selector section */}
           <section className="bg-white rounded-xl border border-[#D1E4F8] p-md shadow-sm select-none">
             <h4 className="font-label-sm text-label-sm text-on-surface-variant mb-sm uppercase tracking-wider font-bold">
-              {t.todaysLessons}
+              {getTodaysLessons()}
             </h4>
             <div className="flex gap-sm overflow-x-auto pb-xs scrollbar-hide">
               <button className="whitespace-nowrap bg-surface-container-low hover:bg-surface-container border border-outline-variant text-on-surface font-label-md text-label-md px-md py-sm rounded-full transition-colors flex items-center gap-sm cursor-pointer">

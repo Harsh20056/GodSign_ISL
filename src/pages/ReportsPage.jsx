@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 const translations = {
   en: {
@@ -96,12 +97,26 @@ const monthlyData = [
 ];
 
 export default function ReportsPage() {
+  const { user, logout } = useAuth();
   const [lang, setLang] = useState('en');
   const [auditRequested, setAuditRequested] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   
   const navigate = useNavigate();
   const t = translations[lang];
+
+  const getDepartmentStation = () => {
+    if (!user) return t.headerStation;
+    if (user.role === 'admin') return lang === 'en' ? 'Central GovTech Command' : 'केंद्रीय गॉवटेक कमांड';
+    
+    const stations = {
+      police: lang === 'en' ? 'Kolar Road Police Station' : 'कोलार रोड पुलिस थाना',
+      health: lang === 'en' ? 'Bhopal General Hospital' : 'भोपाल जनरल अस्पताल',
+      revenue: lang === 'en' ? 'City Revenue Office' : 'नगर राजस्व कार्यालय',
+      transport: lang === 'en' ? 'Bhopal RTO Office' : 'भोपाल आरटीओ कार्यालय'
+    };
+    return stations[user.department] || user.department;
+  };
 
   // Filter staff by search term
   const filteredStaff = staffRoster.filter(member => 
@@ -180,7 +195,10 @@ export default function ReportsPage() {
             {t.navHelp}
           </a>
           <a 
-            onClick={() => navigate('/login')}
+            onClick={async () => {
+              await logout();
+              navigate('/login');
+            }}
             className="flex items-center gap-md text-on-surface-variant px-md py-sm hover:bg-error-container hover:text-error rounded-xl font-label-md text-label-md transition-all cursor-pointer"
           >
             <span className="material-symbols-outlined select-none">logout</span>
@@ -196,7 +214,7 @@ export default function ReportsPage() {
         <header className="bg-surface border-b border-outline-variant flex justify-between items-center w-full px-lg h-16 z-40 shrink-0 select-none">
           <div>
             <h2 className="font-headline-md text-headline-md font-bold text-[#0B3D62] leading-tight">
-              {t.headerStation}
+              {getDepartmentStation()}
             </h2>
             <p className="font-label-sm text-label-sm text-on-surface-variant mt-[2px]">
               {t.headerSub}
@@ -254,7 +272,7 @@ export default function ReportsPage() {
                       {t.certTitle}
                     </h3>
                     <p className="font-body-md text-body-md text-on-surface-variant mt-1">
-                      {t.certSub}
+                      {getDepartmentStation()} {lang === 'en' ? 'Progress' : 'प्रगति'}
                     </p>
                   </div>
                   <div className="inline-flex items-center gap-2 border border-[#138808]/30 bg-[#138808]/5 text-[#138808] px-3 py-1.5 rounded-full font-label-sm text-label-sm font-bold">
