@@ -333,13 +333,39 @@ app.get('/api/reports/summary', async (req, res) => {
   const baseInteractions = 342;
   const totalInteractions = baseInteractions + totalFeedbackCount;
 
-  let staffRoster = [
-    { name: "Rajesh Kumar", role: "Inspector", lessons: "30/30", lastActive: "Today", status: "certified" },
-    { name: "Anita Singh", role: "Sub-Inspector", lessons: "24/30", lastActive: "Yesterday", status: "progress" },
-    { name: "Amit Patel", role: "Constable", lessons: "12/30", lastActive: "3 days ago", status: "progress" },
-    { name: "Priya Verma", role: "Desk Officer", lessons: "2/30", lastActive: "1 week ago", status: "progress" },
-    { name: "Suresh Rao", role: "Assistant", lessons: "0/30", lastActive: "Never", status: "not_started" }
-  ];
+  const departmentRosters = {
+    police: [
+      { name: "Rajesh Kumar", role: "Inspector", lessons: "30/30", lastActive: "Today", status: "certified" },
+      { name: "Anita Singh", role: "Sub-Inspector", lessons: "24/30", lastActive: "Yesterday", status: "progress" },
+      { name: "Amit Patel", role: "Constable", lessons: "12/30", lastActive: "3 days ago", status: "progress" },
+      { name: "Priya Verma", role: "Desk Officer", lessons: "2/30", lastActive: "1 week ago", status: "progress" },
+      { name: "Suresh Rao", role: "Assistant", lessons: "0/30", lastActive: "Never", status: "not_started" }
+    ],
+    health: [
+      { name: "Dr. Sunita Sharma", role: "Chief Medical Officer", lessons: "30/30", lastActive: "Today", status: "certified" },
+      { name: "Dr. Vikram Adani", role: "Senior Resident Doctor", lessons: "26/30", lastActive: "Today", status: "progress" },
+      { name: "Meena Kumari", role: "Head Nurse", lessons: "18/30", lastActive: "Yesterday", status: "progress" },
+      { name: "Alok Verma", role: "Triage Officer", lessons: "5/30", lastActive: "4 days ago", status: "progress" },
+      { name: "Sunita Roy", role: "Ward Assistant", lessons: "0/30", lastActive: "Never", status: "not_started" }
+    ],
+    revenue: [
+      { name: "Rajesh Patel", role: "Tehsildar", lessons: "30/30", lastActive: "Today", status: "certified" },
+      { name: "Sunita Sharma", role: "Naib Tehsildar", lessons: "22/30", lastActive: "Yesterday", status: "progress" },
+      { name: "Sanjay Gupta", role: "Revenue Inspector", lessons: "14/30", lastActive: "2 days ago", status: "progress" },
+      { name: "Kavita Joshi", role: "Patwari / Desk Officer", lessons: "4/30", lastActive: "5 days ago", status: "progress" },
+      { name: "Ramesh Chand", role: "Record Assistant", lessons: "0/30", lastActive: "Never", status: "not_started" }
+    ],
+    transport: [
+      { name: "Vikram Singh", role: "RTO Inspector", lessons: "30/30", lastActive: "Today", status: "certified" },
+      { name: "Pooja Sharma", role: "Assistant RTO", lessons: "25/30", lastActive: "Today", status: "progress" },
+      { name: "Manoj Verma", role: "Licensing Officer", lessons: "15/30", lastActive: "Yesterday", status: "progress" },
+      { name: "Deepa Nair", role: "Vehicle Inspector", lessons: "3/30", lastActive: "1 week ago", status: "progress" },
+      { name: "Rahul Saxena", role: "Counter Assistant", lessons: "0/30", lastActive: "Never", status: "not_started" }
+    ]
+  };
+
+  const reqDept = req.query.department || 'police';
+  let staffRoster = departmentRosters[reqDept] || departmentRosters.police;
 
   try {
     const { data: staffData, error: staffErr } = await supabaseAdmin.from('staff_roster').select('*');

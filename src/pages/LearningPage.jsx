@@ -291,12 +291,10 @@ export default function LearningPage() {
             </div>
 
             {/* Profile Avatar */}
-            <div className="h-8 w-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center overflow-hidden border border-outline-variant">
-              <img 
-                alt="Government Operator Profile" 
-                className="w-full h-full object-cover" 
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuBhS5oSzTeqRActHdSMDwEbxWa17IaDPLeMemAMLxWubk1vF4fsCcLuobeg9ErDEJIzq_s448lJkspfZ5kk-Ltzn0qXdfVqcpEsPhiBJg3lp72djL6pAYKj6Ie9n2uIvepLOwX5IiR5jucd7X4jqnqpw6HRipaP81S9d2Mw5GrY6xeFPS1sdpq4K5b1BeWjSnQzX4S9ynhI3RcVOwLWKKKxQL_rvvKtXeqjBL_d0oRH6p7j3R4Ho-R8"
-              />
+            <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center border border-outline-variant shrink-0">
+              <span className="font-bold text-primary text-xs select-none">
+                {(user?.name || 'R K').split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
+              </span>
             </div>
           </div>
         </header>

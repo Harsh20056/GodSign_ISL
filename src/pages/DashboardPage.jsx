@@ -308,12 +308,10 @@ export default function DashboardPage() {
         {/* Profile Card */}
         <div className="p-md flex flex-col gap-sm border-b border-outline-variant bg-surface-container-low/40">
           <div className="flex items-center gap-sm">
-            <div className="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center overflow-hidden border border-outline-variant">
-              <img 
-                className="w-full h-full object-cover" 
-                alt="Ravi Kumar Portrait" 
-                src="https://lh3.googleusercontent.com/aida-public/AB6AXuBw6btZlnk9l_UgqQN7wJv_WzBE07GBybjjiof33L0TQ6RTzaCzboco22bDNQTmrP97SaoNACsPM8OJjBB04PanCUMe4al2DE_Y4OS7nGEv4YAuaTsq48fRKojUkFs31PXWu7cPw5lRtru0cBwCOBJpq8xx_AIrRA2NKHLBpjy-4Fv1KnPrv2tWdoZ95LD_GJANkfRFXyeabEuUUINS_KQW_54ieMZdLVz_ig-2IgzIYCff17MYT1RM"
-              />
+            <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center border border-outline-variant shrink-0">
+              <span className="font-bold text-primary text-sm select-none">
+                {(user?.name || 'R K').split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
+              </span>
             </div>
             <div>
  <div className="font-label-md text-label-md font-bold text-navy">{user?.name || 'Ravi Kumar'}</div>

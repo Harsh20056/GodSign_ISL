@@ -79,13 +79,88 @@ const translations = {
   }
 };
 
-const staffRoster = [
-  { name: "Rajesh Kumar", role: "Inspector", lessons: "30/30", lastActive: "Today", status: "certified" },
-  { name: "Anita Singh", role: "Sub-Inspector", lessons: "24/30", lastActive: "Yesterday", status: "progress" },
-  { name: "Amit Patel", role: "Constable", lessons: "12/30", lastActive: "3 days ago", status: "progress" },
-  { name: "Priya Verma", role: "Desk Officer", lessons: "2/30", lastActive: "1 week ago", status: "progress" },
-  { name: "Suresh Rao", role: "Assistant", lessons: "0/30", lastActive: "Never", status: "not_started" }
-];
+const staffRostersByDepartment = {
+  police: {
+    en: [
+      { name: "Rajesh Kumar", role: "Inspector", lessons: "30/30", lastActive: "Today", status: "certified" },
+      { name: "Anita Singh", role: "Sub-Inspector", lessons: "24/30", lastActive: "Yesterday", status: "progress" },
+      { name: "Amit Patel", role: "Constable", lessons: "12/30", lastActive: "3 days ago", status: "progress" },
+      { name: "Priya Verma", role: "Desk Officer", lessons: "2/30", lastActive: "1 week ago", status: "progress" },
+      { name: "Suresh Rao", role: "Assistant", lessons: "0/30", lastActive: "Never", status: "not_started" }
+    ],
+    hi: [
+      { name: "राजेश कुमार", role: "निरीक्षक (Inspector)", lessons: "30/30", lastActive: "आज", status: "certified" },
+      { name: "अनिता सिंह", role: "उप-निरीक्षक (Sub-Inspector)", lessons: "24/30", lastActive: "कल", status: "progress" },
+      { name: "अमित पटेल", role: "कांस्टेबल (Constable)", lessons: "12/30", lastActive: "3 दिन पहले", status: "progress" },
+      { name: "प्रिया वर्मा", role: "डेस्क अधिकारी (Desk Officer)", lessons: "2/30", lastActive: "1 सप्ताह पहले", status: "progress" },
+      { name: "सुरेश राव", role: "सहायक (Assistant)", lessons: "0/30", lastActive: "कभी नहीं", status: "not_started" }
+    ]
+  },
+  health: {
+    en: [
+      { name: "Dr. Sunita Sharma", role: "Chief Medical Officer", lessons: "30/30", lastActive: "Today", status: "certified" },
+      { name: "Dr. Vikram Adani", role: "Senior Resident Doctor", lessons: "26/30", lastActive: "Today", status: "progress" },
+      { name: "Meena Kumari", role: "Head Nurse", lessons: "18/30", lastActive: "Yesterday", status: "progress" },
+      { name: "Alok Verma", role: "Triage Officer", lessons: "5/30", lastActive: "4 days ago", status: "progress" },
+      { name: "Sunita Roy", role: "Ward Assistant", lessons: "0/30", lastActive: "Never", status: "not_started" }
+    ],
+    hi: [
+      { name: "डॉ. सुनिता शर्मा", role: "मुख्य चिकित्सा अधिकारी", lessons: "30/30", lastActive: "आज", status: "certified" },
+      { name: "डॉ. विक्रम अडानी", role: "वरिष्ठ रेजिडेंट डॉक्टर", lessons: "26/30", lastActive: "आज", status: "progress" },
+      { name: "मीना कुमारी", role: "हेड नर्स", lessons: "18/30", lastActive: "कल", status: "progress" },
+      { name: "आलोक वर्मा", role: "ट्राइएज अधिकारी", lessons: "5/30", lastActive: "4 दिन पहले", status: "progress" },
+      { name: "सुनीता रॉय", role: "वॉर्ड सहायक", lessons: "0/30", lastActive: "कभी नहीं", status: "not_started" }
+    ]
+  },
+  revenue: {
+    en: [
+      { name: "Rajesh Patel", role: "Tehsildar", lessons: "30/30", lastActive: "Today", status: "certified" },
+      { name: "Sunita Sharma", role: "Naib Tehsildar", lessons: "22/30", lastActive: "Yesterday", status: "progress" },
+      { name: "Sanjay Gupta", role: "Revenue Inspector", lessons: "14/30", lastActive: "2 days ago", status: "progress" },
+      { name: "Kavita Joshi", role: "Patwari / Desk Officer", lessons: "4/30", lastActive: "5 days ago", status: "progress" },
+      { name: "Ramesh Chand", role: "Record Assistant", lessons: "0/30", lastActive: "Never", status: "not_started" }
+    ],
+    hi: [
+      { name: "राजेश पटेल", role: "तहसीलदार", lessons: "30/30", lastActive: "आज", status: "certified" },
+      { name: "सुनीता शर्मा", role: "नायब तहसीलदार", lessons: "22/30", lastActive: "कल", status: "progress" },
+      { name: "संजय गुप्ता", role: "राजस्व निरीक्षक", lessons: "14/30", lastActive: "2 दिन पहले", status: "progress" },
+      { name: "कविता जोशी", role: "पटवारी / डेस्क अधिकारी", lessons: "4/30", lastActive: "5 दिन पहले", status: "progress" },
+      { name: "रमेश चंद", role: "रिकॉर्ड सहायक", lessons: "0/30", lastActive: "कभी नहीं", status: "not_started" }
+    ]
+  },
+  transport: {
+    en: [
+      { name: "Vikram Singh", role: "RTO Inspector", lessons: "30/30", lastActive: "Today", status: "certified" },
+      { name: "Pooja Sharma", role: "Assistant RTO", lessons: "25/30", lastActive: "Today", status: "progress" },
+      { name: "Manoj Verma", role: "Licensing Officer", lessons: "15/30", lastActive: "Yesterday", status: "progress" },
+      { name: "Deepa Nair", role: "Vehicle Inspector", lessons: "3/30", lastActive: "1 week ago", status: "progress" },
+      { name: "Rahul Saxena", role: "Counter Assistant", lessons: "0/30", lastActive: "Never", status: "not_started" }
+    ],
+    hi: [
+      { name: "विक्रम सिंह", role: "आरटीओ निरीक्षक", lessons: "30/30", lastActive: "आज", status: "certified" },
+      { name: "पूजा शर्मा", role: "सहायक आरटीओ", lessons: "25/30", lastActive: "आज", status: "progress" },
+      { name: "मनोज वर्मा", role: "लाइसेंसिंग अधिकारी", lessons: "15/30", lastActive: "कल", status: "progress" },
+      { name: "दीपा नायर", role: "वाहन निरीक्षक", lessons: "3/30", lastActive: "1 सप्ताह पहले", status: "progress" },
+      { name: "राहुल सक्सेना", role: "काउंटर सहायक", lessons: "0/30", lastActive: "कभी नहीं", status: "not_started" }
+    ]
+  },
+  admin: {
+    en: [
+      { name: "Admin Officer", role: "System Administrator", lessons: "30/30", lastActive: "Today", status: "certified" },
+      { name: "Ravi Kumar", role: "Police Dept Lead", lessons: "30/30", lastActive: "Today", status: "certified" },
+      { name: "Dr. Sunita Sharma", role: "Health Dept Lead", lessons: "26/30", lastActive: "Yesterday", status: "progress" },
+      { name: "Rajesh Patel", role: "Revenue Dept Lead", lessons: "22/30", lastActive: "2 days ago", status: "progress" },
+      { name: "Vikram Singh", role: "Transport Dept Lead", lessons: "15/30", lastActive: "3 days ago", status: "progress" }
+    ],
+    hi: [
+      { name: "एडमिन अधिकारी", role: "सिस्टम प्रशासक", lessons: "30/30", lastActive: "आज", status: "certified" },
+      { name: "रवि कुमार", role: "पुलिस विभाग प्रमुख", lessons: "30/30", lastActive: "आज", status: "certified" },
+      { name: "डॉ. सुनिता शर्मा", role: "स्वास्थ्य विभाग प्रमुख", lessons: "26/30", lastActive: "कल", status: "progress" },
+      { name: "राजेश पटेल", role: "राजस्व विभाग प्रमुख", lessons: "22/30", lastActive: "2 दिन पहले", status: "progress" },
+      { name: "विक्रम सिंह", role: "परिवहन विभाग प्रमुख", lessons: "15/30", lastActive: "3 दिन पहले", status: "progress" }
+    ]
+  }
+};
 
 const monthlyData = [
   { month: "Jul", value: 120, height: "h-[40%]" },
@@ -118,8 +193,14 @@ export default function ReportsPage() {
     return stations[user.department] || user.department;
   };
 
+  const getStaffRoster = () => {
+    const deptKey = user?.role === 'admin' ? 'admin' : (user?.department || 'police');
+    const rosterObj = staffRostersByDepartment[deptKey] || staffRostersByDepartment.police;
+    return rosterObj[lang] || rosterObj.en;
+  };
+
   // Filter staff by search term
-  const filteredStaff = staffRoster.filter(member =>
+  const filteredStaff = getStaffRoster().filter(member =>
     member.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     member.role.toLowerCase().includes(searchTerm.toLowerCase())
   );
