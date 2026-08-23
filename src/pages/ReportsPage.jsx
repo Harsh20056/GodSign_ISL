@@ -101,14 +101,14 @@ export default function ReportsPage() {
   const [lang, setLang] = useState('en');
   const [auditRequested, setAuditRequested] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
-  
+
   const navigate = useNavigate();
   const t = translations[lang];
 
   const getDepartmentStation = () => {
     if (!user) return t.headerStation;
     if (user.role === 'admin') return lang === 'en' ? 'Central GovTech Command' : 'केंद्रीय गॉवटेक कमांड';
-    
+
     const stations = {
       police: lang === 'en' ? 'Kolar Road Police Station' : 'कोलार रोड पुलिस थाना',
       health: lang === 'en' ? 'Bhopal General Hospital' : 'भोपाल जनरल अस्पताल',
@@ -119,19 +119,19 @@ export default function ReportsPage() {
   };
 
   // Filter staff by search term
-  const filteredStaff = staffRoster.filter(member => 
+  const filteredStaff = staffRoster.filter(member =>
     member.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     member.role.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   return (
     <div className="bg-surface font-body-md text-on-surface h-screen flex overflow-hidden transition-colors duration-300">
-      
+
       {/* Sidebar Navigation */}
       <nav className="bg-surface-container-low border-r border-outline-variant fixed left-0 top-0 h-full flex flex-col z-50 w-64 select-none">
-        
+
         {/* Sidebar Brand Header */}
-        <div 
+        <div
           onClick={() => navigate('/')}
           className="p-lg border-b border-outline-variant flex items-center gap-sm cursor-pointer hover:opacity-90"
         >
@@ -150,36 +150,36 @@ export default function ReportsPage() {
 
         {/* Sidebar Links */}
         <div className="flex-1 py-md flex flex-col gap-xs px-sm overflow-y-auto">
-          <a 
+          <a
             onClick={() => navigate('/dashboard')}
             className="flex items-center gap-md text-on-surface-variant px-md py-sm hover:bg-surface-container-highest rounded-xl font-label-md text-label-md transition-all cursor-pointer"
           >
             <span className="material-symbols-outlined select-none">home</span>
             {t.navHome}
           </a>
-          
+
           <a className="flex items-center gap-md text-on-surface-variant px-md py-sm hover:bg-surface-container-highest rounded-xl font-label-md text-label-md transition-all cursor-not-allowed opacity-60">
             <span className="material-symbols-outlined select-none">translate</span>
             {t.navTranslation}
           </a>
-          
-          <a 
+
+          <a
             onClick={() => navigate('/learning')}
             className="flex items-center gap-md text-on-surface-variant px-md py-sm hover:bg-surface-container-highest rounded-xl font-label-md text-label-md transition-all cursor-pointer"
           >
             <span className="material-symbols-outlined select-none">school</span>
             {t.navLearning}
           </a>
-          
+
           <a className="flex items-center gap-md bg-secondary-container text-on-secondary-container rounded-xl px-md py-sm font-label-md text-label-md font-bold scale-95 transition-all select-none">
             <span className="material-symbols-outlined select-none" style={{ fontVariationSettings: "'FILL' 1" }}>
               analytics
             </span>
             {t.navReports}
           </a>
-          
+
           <div className="mt-xl px-sm">
-            <button 
+            <button
               onClick={() => navigate('/learning')}
               className="w-full bg-primary text-on-primary font-label-md text-label-md py-sm rounded-xl hover:bg-primary-container active:scale-95 transition-all cursor-pointer font-semibold shadow-sm"
             >
@@ -194,7 +194,7 @@ export default function ReportsPage() {
             <span className="material-symbols-outlined select-none">help</span>
             {t.navHelp}
           </a>
-          <a 
+          <a
             onClick={async () => {
               await logout();
               navigate('/login');
@@ -209,7 +209,7 @@ export default function ReportsPage() {
 
       {/* Main Content Area */}
       <main className="ml-64 flex-1 flex flex-col h-full bg-[#EAF3FC] overflow-y-auto">
-        
+
         {/* Top App Bar Header */}
         <header className="bg-surface border-b border-outline-variant flex justify-between items-center w-full px-lg h-16 z-40 shrink-0 select-none">
           <div>
@@ -227,24 +227,24 @@ export default function ReportsPage() {
               <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[20px] select-none">
                 search
               </span>
-              <input 
+              <input
                 value={searchTerm}
                 onChange={e => setSearchTerm(e.target.value)}
-                className="pl-10 pr-4 py-2 bg-[#F8FAFC] border border-[#D1E4F8] rounded-lg focus:outline-none focus:border-[#2C7BE5] focus:ring-1 focus:ring-[#2C7BE5] text-sm transition-colors w-64 text-on-surface font-sans" 
-                placeholder={t.searchPlaceholder} 
+                className="pl-10 pr-4 py-2 bg-[#F8FAFC] border border-[#D1E4F8] rounded-lg focus:outline-none focus:border-[#2C7BE5] focus:ring-1 focus:ring-[#2C7BE5] text-sm transition-colors w-64 text-on-surface font-sans"
+                placeholder={t.searchPlaceholder}
                 type="text"
               />
             </div>
 
             {/* Language Switcher */}
             <div className="flex items-center bg-surface-container-high rounded-full p-1 border border-outline-variant/30">
-              <button 
+              <button
                 onClick={() => setLang('en')}
                 className={`px-3 py-1 rounded-full font-label-sm text-label-sm font-semibold transition-all ${lang === 'en' ? 'bg-[#0B3D62] text-white shadow-sm' : 'text-on-surface-variant hover:text-on-surface'}`}
               >
                 EN
               </button>
-              <button 
+              <button
                 onClick={() => setLang('hi')}
                 className={`px-3 py-1 rounded-full font-label-sm text-label-sm font-semibold transition-all ${lang === 'hi' ? 'bg-[#0B3D62] text-white shadow-sm' : 'text-on-surface-variant hover:text-on-surface'}`}
               >
@@ -257,15 +257,15 @@ export default function ReportsPage() {
         {/* Reports Canvas */}
         <div className="flex-1 p-lg max-w-[1200px] mx-auto w-full">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-lg">
-            
+
             {/* Left Column (Wide) */}
             <div className="lg:col-span-8 flex flex-col gap-lg">
-              
+
               {/* Certification Progress Card */}
               <section className="bg-white rounded-xl border border-[#D1E4F8] p-lg shadow-sm relative overflow-hidden">
                 {/* Background subtle visual element */}
                 <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-bl from-[#cfe5ff] to-transparent opacity-25 rounded-bl-full pointer-events-none"></div>
-                
+
                 <div className="relative z-10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-md mb-lg select-none">
                   <div>
                     <h3 className="font-headline-md text-headline-md font-bold text-[#0B3D62]">
@@ -286,11 +286,11 @@ export default function ReportsPage() {
                 {/* Progress markers visual scale tracks */}
                 <div className="relative pt-6 pb-12 z-10 select-none">
                   <div className="h-4 bg-surface-container-highest rounded-full w-full relative">
-                    <div 
-                      className="absolute top-0 left-0 h-full bg-[#2C7BE5] rounded-full transition-all duration-1000 ease-out" 
+                    <div
+                      className="absolute top-0 left-0 h-full bg-[#2C7BE5] rounded-full transition-all duration-1000 ease-out"
                       style={{ width: "62%" }}
                     ></div>
-                    
+
                     {/* Markers */}
                     <div className="absolute top-1/2 left-[33%] -translate-y-1/2 -translate-x-1/2 flex flex-col items-center">
                       <div className="w-6 h-6 rounded-full bg-white border-4 border-[#2C7BE5] z-20 shadow-sm flex items-center justify-center">
@@ -300,14 +300,14 @@ export default function ReportsPage() {
                         Bronze (33%)
                       </span>
                     </div>
-                    
+
                     <div className="absolute top-1/2 left-[66%] -translate-y-1/2 -translate-x-1/2 flex flex-col items-center">
                       <div className="w-6 h-6 rounded-full bg-white border-4 border-outline-variant z-20 shadow-sm flex items-center justify-center"></div>
                       <span className="absolute top-8 font-label-sm text-label-sm text-outline-variant whitespace-nowrap font-medium">
                         Silver (66%)
                       </span>
                     </div>
-                    
+
                     <div className="absolute top-1/2 right-0 -translate-y-1/2 translate-x-1/2 flex flex-col items-center">
                       <div className="w-8 h-8 rounded-full bg-white border-4 border-outline-variant z-20 shadow-sm flex items-center justify-center">
                         <span className="material-symbols-outlined text-[16px] text-outline-variant select-none">
@@ -323,7 +323,7 @@ export default function ReportsPage() {
 
                 {/* Audit trigger buttons */}
                 <div className="flex justify-end mt-md z-10 relative select-none">
-                  <button 
+                  <button
                     onClick={() => setAuditRequested(prev => !prev)}
                     className={`px-lg py-sm rounded-lg font-label-md text-label-md flex items-center gap-2 active:scale-95 transition-all shadow-sm cursor-pointer font-bold ${auditRequested ? 'bg-[#138808] text-white' : 'bg-[#2C7BE5] hover:bg-[#1A5BB5] text-white'}`}
                   >
@@ -345,13 +345,13 @@ export default function ReportsPage() {
                     {t.staffTitle}
                   </h3>
                   <button className="text-[#2C7BE5] font-label-md text-label-md hover:underline flex items-center gap-1 cursor-pointer font-bold">
-                    {t.rosterLink} 
+                    {t.rosterLink}
                     <span className="material-symbols-outlined text-[16px] select-none">
                       open_in_new
                     </span>
                   </button>
                 </div>
-                
+
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse font-sans">
                     <thead>
@@ -365,8 +365,8 @@ export default function ReportsPage() {
                     </thead>
                     <tbody className="divide-y divide-[#D1E4F8]/50">
                       {filteredStaff.map((member, i) => (
-                        <tr 
-                          key={i} 
+                        <tr
+                          key={i}
                           className={`hover:bg-[#EAF3FC]/20 transition-all ${member.status === 'not_started' ? 'bg-[#ffdad6]/10' : ''}`}
                         >
                           <td className="px-md py-3 font-label-md text-label-md text-on-surface font-semibold">{member.name}</td>
@@ -406,7 +406,7 @@ export default function ReportsPage() {
 
             {/* Right Column (Narrow) */}
             <div className="lg:col-span-4 flex flex-col gap-lg select-none">
-              
+
               {/* Monthly Counter Interactions chart */}
               <section className="bg-white rounded-xl border border-[#D1E4F8] p-lg shadow-sm">
                 <h3 className="font-headline-md text-headline-md font-bold text-[#0B3D62] mb-lg flex items-center gap-2">
@@ -415,13 +415,13 @@ export default function ReportsPage() {
                   </span>
                   {t.chartTitle}
                 </h3>
-                
+
                 {/* CSS Bar Chart Layout */}
                 <div className="h-48 flex items-end justify-between gap-2 pt-4 relative border-b border-[#D1E4F8] pb-2 font-sans">
                   {/* Grid background markers */}
                   <div className="absolute left-0 w-full top-0 h-px bg-[#D1E4F8]/50"></div>
                   <div className="absolute left-0 w-full top-1/2 h-px bg-[#D1E4F8]/50"></div>
-                  
+
                   {monthlyData.map((data, idx) => (
                     <div key={idx} className="w-full flex flex-col items-center gap-2 group relative z-10">
                       <div className={`w-full rounded-t-md transition-all cursor-pointer relative ${data.highlight ? 'bg-[#2C7BE5] shadow-[0_0_8px_rgba(44,123,229,0.4)]' : 'bg-primary-fixed-dim hover:bg-[#2C7BE5]'} ${data.height}`}>
@@ -439,7 +439,7 @@ export default function ReportsPage() {
 
               {/* KPI Metrics Cards */}
               <section className="flex flex-col gap-md">
-                
+
                 {/* Total Interactions */}
                 <div className="bg-white rounded-xl border border-[#D1E4F8] p-md flex items-center gap-md shadow-sm border-l-4 border-l-[#2C7BE5]">
                   <div className="w-12 h-12 rounded-full bg-[#EAF3FC] flex items-center justify-center text-[#2C7BE5] shrink-0">
@@ -505,7 +505,7 @@ export default function ReportsPage() {
                         {t.phraseUsage}
                       </span>
                       <button className="text-primary-fixed-dim hover:text-white font-label-sm text-label-sm ml-auto flex items-center gap-1 transition-all cursor-pointer font-semibold">
-                        {t.phraseLink} 
+                        {t.phraseLink}
                         <span className="material-symbols-outlined text-[14px] select-none">
                           arrow_forward
                         </span>
