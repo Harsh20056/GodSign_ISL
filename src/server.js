@@ -21,16 +21,16 @@ const io = new Server(httpServer, {
 app.use(cors());
 app.use(express.json());
 
-// Ensure Uploads Directory Exists
-const uploadDir = path.join(__dirname, 'uploads');
+// 📍 Fix Path: Uploads directory at Project Root (1 level up from src/)
+const uploadDir = path.join(__dirname, '../uploads');
 if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
 }
 
-// Serve Uploaded Media Files Statically
+// Serve static uploaded media files
 app.use('/uploads', express.static(uploadDir));
 
-// Multer Storage Setup for Media Uploads
+// Multer Storage Configuration
 const storage = multer.diskStorage({
   destination: (req, file, cb) => cb(null, uploadDir),
   filename: (req, file, cb) => {
@@ -45,6 +45,7 @@ const upload = multer({ storage });
 app.get('/', (req, res) => {
   res.json({ 
     message: "GodSign ISL Backend API & WebSocket Server Active!",
+    location: "src/server.js",
     endpoints: [
       "/api/lessons",
       "/api/services",
@@ -57,7 +58,7 @@ app.get('/', (req, res) => {
 });
 
 // =========================================
-// IN-MEMORY STORES
+// IN-MEMORY DATA STORES
 // =========================================
 
 let usersStore = [
@@ -94,15 +95,12 @@ let userProgressStore = { xp: 120, streakCount: 3, completedLessons: [1] };
 let feedbackStore = [];
 
 // =========================================
-// 1. ADMIN / USER MANAGEMENT ENDPOINTS
+// REST API ROUTES
 // =========================================
 
-// GET /api/users - List all users
-app.get('/api/users', (req, res) => {
-  res.json(usersStore);
-});
+// User Management
+app.get('/api/users', (req, res) => res.json(usersStore));
 
-// POST /api/users - Create new user
 app.post('/api/users', (req, res) => {
   const { name, email, role = "Operator" } = req.body;
   const newUser = {
@@ -116,30 +114,19 @@ app.post('/api/users', (req, res) => {
   res.status(201).json({ message: "User created successfully", user: newUser });
 });
 
-// PATCH /api/users/:id - Update user status/role
 app.patch('/api/users/:id', (req, res) => {
   const { id } = req.params;
   const { role, status } = req.body;
-  
   const user = usersStore.find(u => u.id === id);
   if (!user) return res.status(404).json({ error: "User not found" });
-
   if (role) user.role = role;
   if (status) user.status = status;
-
   res.json({ message: "User updated successfully", user });
 });
 
-// =========================================
-// 2. FILE / MEDIA MANAGEMENT ENDPOINTS
-// =========================================
-
-// POST /api/upload - Single File Upload for ISL Videos / Images
+// File Upload
 app.post('/api/upload', upload.single('media'), (req, res) => {
-  if (!req.file) {
-    return res.status(400).json({ error: "No file uploaded" });
-  }
-
+  if (!req.file) return res.status(400).json({ error: "No file uploaded" });
   const fileUrl = `${req.protocol}://${req.get('host')}/uploads/${req.file.filename}`;
   res.status(201).json({
     message: "File uploaded successfully",
@@ -149,10 +136,7 @@ app.post('/api/upload', upload.single('media'), (req, res) => {
   });
 });
 
-// =========================================
-// EXISTING REST & SOCKET ENDPOINTS
-// =========================================
-
+// Services, Lessons & Progress
 app.get('/api/services', (req, res) => res.json(SERVICES_DATA));
 app.get('/api/lessons', (req, res) => res.json(LESSONS_DATA));
 app.get('/api/progress', (req, res) => res.json(userProgressStore));
@@ -166,6 +150,7 @@ app.post('/api/progress/complete-lesson', (req, res) => {
   res.json({ message: "Progress updated", progress: userProgressStore });
 });
 
+// Feedback System
 app.post('/api/feedback', (req, res) => {
   const { rating, comments, kioskId, department } = req.body;
   const newFeedback = {
@@ -183,6 +168,7 @@ app.post('/api/feedback', (req, res) => {
 
 app.get('/api/feedback', (req, res) => res.json(feedbackStore));
 
+// WebSocket Events
 io.on('connection', (socket) => {
   console.log(`⚡ Client connected: ${socket.id}`);
   socket.on('kiosk_session_start', (data) => {
@@ -193,8 +179,8 @@ io.on('connection', (socket) => {
       timestamp: new Date()
     });
   });
-  socket.on('disconnect', () => console.log(`🔥 Disconnected: ${socket.id}`));
+  socket.on('disconnect', () => console.log(`🔥 Client disconnected: ${socket.id}`));
 });
 
 const PORT = 5000;
-httpServer.listen(PORT, () => console.log(`🚀 GodSign Server running on http://localhost:${PORT}`));
+httpServer.listen(PORT, () => console.log(`🚀 Server running on http://localhost:${PORT}`));
