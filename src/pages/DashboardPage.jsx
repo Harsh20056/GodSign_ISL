@@ -413,7 +413,7 @@ export default function DashboardPage() {
                 type="text"
               />
               <div className="absolute right-sm top-1/2 -translate-y-1/2 flex items-center gap-1 bg-surface-container px-2 py-1 rounded border border-outline-variant/30 select-none">
-                <span className="font-label-sm text-label-sm text-on-surface-variant font-mono">⌘K</span>
+                <span className="text-label-sm text-on-surface-variant font-mono">⌘K</span>
               </div>
             </div>
 
