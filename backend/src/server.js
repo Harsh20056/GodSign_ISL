@@ -1,8 +1,7 @@
-import dotenv from 'dotenv';
-import app from './app.js';
+// Validate environment variables first before anything else runs
+import './config/env.js';
 
-// Load environment variables
-dotenv.config();
+import app from './app.js';
 
 const PORT = process.env.PORT || 5000;
 

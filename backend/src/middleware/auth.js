@@ -14,10 +14,10 @@ export const protect = async (req, res, next) => {
 
   // Make sure token exists
   if (!token) {
-    return res.status(401).json({
-      success: false,
-      message: 'Not authorized to access this route, token missing',
-    });
+    const error = new Error('Not authorized to access this route, token missing');
+    error.statusCode = 401;
+    error.code = 'UNAUTHORIZED';
+    return next(error);
   }
 
   try {
@@ -25,10 +25,10 @@ export const protect = async (req, res, next) => {
     const { data: { user }, error: authError } = await supabaseAdmin.auth.getUser(token);
 
     if (authError || !user) {
-      return res.status(401).json({
-        success: false,
-        message: 'Not authorized to access this route, invalid session',
-      });
+      const error = new Error('Not authorized to access this route, invalid session');
+      error.statusCode = 401;
+      error.code = 'UNAUTHORIZED';
+      return next(error);
     }
 
     // Query profiles table in Postgres to retrieve user RBAC role/department
@@ -39,10 +39,17 @@ export const protect = async (req, res, next) => {
       .single();
 
     if (dbError || !profile) {
-      return res.status(403).json({
-        success: false,
-        message: 'User profile does not exist',
-      });
+      const error = new Error('User profile does not exist');
+      error.statusCode = 403;
+      error.code = 'FORBIDDEN';
+      return next(error);
+    }
+
+    if (!profile.is_active) {
+      const error = new Error('User account is deactivated');
+      error.statusCode = 403;
+      error.code = 'FORBIDDEN';
+      return next(error);
     }
 
     // Attach user profile to req.user (mapping DB null values to frontend 'none')
@@ -56,11 +63,11 @@ export const protect = async (req, res, next) => {
     };
 
     next();
-  } catch (error) {
-    return res.status(401).json({
-      success: false,
-      message: 'Not authorized to access this route',
-    });
+  } catch (err) {
+    const error = new Error('Not authorized to access this route');
+    error.statusCode = 401;
+    error.code = 'UNAUTHORIZED';
+    return next(error);
   }
 };
 
@@ -68,10 +75,10 @@ export const protect = async (req, res, next) => {
 export const authorize = (...roles) => {
   return (req, res, next) => {
     if (!req.user || !roles.includes(req.user.role)) {
-      return res.status(403).json({
-        success: false,
-        message: `User role '${req.user?.role || 'none'}' is not authorized to access this route`,
-      });
+      const error = new Error(`User role '${req.user?.role || 'none'}' is not authorized to access this route`);
+      error.statusCode = 403;
+      error.code = 'FORBIDDEN';
+      return next(error);
     }
     next();
   };
