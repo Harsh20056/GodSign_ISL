@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { 
@@ -10,27 +10,50 @@ import {
   LogOut, 
   ChevronRight, 
   ChevronLeft, 
-  Play, 
   Camera as CameraIcon, 
   StopCircle 
 } from "lucide-react";
 import confetti from "canvas-confetti";
 
+import useHandTracking from "../hooks/useHandTracking";
+
+const HAND_CONNECTIONS = [
+  [0, 1], [1, 2], [2, 3], [3, 4],
+  [0, 5], [5, 6], [6, 7], [7, 8],
+  [5, 9], [9, 10], [10, 11], [11, 12],
+  [9, 13], [13, 14], [14, 15], [15, 16],
+  [13, 17], [17, 18], [18, 19], [19, 20],
+  [0, 17]
+];
+
 export default function Practice() {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
-  const videoRef = useRef(null);
-  const canvasRef = useRef(null);
+
+  const {
+    cameraActive,
+    landmarks,
+    error: cameraError,
+    videoRef,
+    canvasRef,
+    startCamera,
+    stopCamera
+  } = useHandTracking();
 
   // Dynamic States from Backend API
   const [lessons, setLessons] = useState([]);
   const [currentLessonIndex, setCurrentLessonIndex] = useState(0);
   const [userProgress, setUserProgress] = useState({ xp: 0, streakCount: 0, completedLessons: [] });
 
-  const [isCameraActive, setIsCameraActive] = useState(true);
-  const [confidence, setConfidence] = useState(84);
-  const [handsDetected, setHandsDetected] = useState("84% | 33%");
+  const [confidence, setConfidence] = useState(0);
+  const [handsDetected, setHandsDetected] = useState("No Hand");
   const [feedbackMsg, setFeedbackMsg] = useState("Align hand inside frame to begin...");
+
+  // Start Camera on mount, stop on unmount
+  useEffect(() => {
+    startCamera();
+    return () => stopCamera();
+  }, [startCamera, stopCamera]);
 
   // 1. Fetch Lessons & Initial Progress from Backend API
   useEffect(() => {
@@ -59,84 +82,21 @@ export default function Practice() {
     instruction: "Fetching lesson details from server..."
   };
 
-  // 2. Camera Feed & Mesh Canvas Overlay Effect
+  // Extract detected hand landmarks array
+  const hands = (landmarks || []).filter((hand) => hand && hand.length >= 21);
+
+  // Update status feedback when hand detection changes
   useEffect(() => {
-    let animationFrameId;
-    let stream;
-
-    async function startWebcam() {
-      if (!isCameraActive) return;
-
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: true });
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-          videoRef.current.play();
-        }
-
-        const drawGreenMesh = () => {
-          const canvas = canvasRef.current;
-          const video = videoRef.current;
-
-          if (canvas && video && video.readyState === 4) {
-            const ctx = canvas.getContext("2d");
-            canvas.width = video.videoWidth || 640;
-            canvas.height = video.videoHeight || 480;
-
-            ctx.save();
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-            const handPoints = [
-              { x: 0.35, y: 0.55 }, { x: 0.38, y: 0.45 }, { x: 0.40, y: 0.38 }, { x: 0.42, y: 0.32 },
-              { x: 0.45, y: 0.50 }, { x: 0.46, y: 0.40 }, { x: 0.47, y: 0.32 }, { x: 0.48, y: 0.25 },
-              { x: 0.52, y: 0.51 }, { x: 0.53, y: 0.42 }, { x: 0.54, y: 0.35 }, { x: 0.55, y: 0.28 },
-              { x: 0.58, y: 0.54 }, { x: 0.59, y: 0.46 }, { x: 0.60, y: 0.40 }, { x: 0.61, y: 0.34 },
-              { x: 0.64, y: 0.58 }, { x: 0.65, y: 0.52 }, { x: 0.66, y: 0.47 }, { x: 0.67, y: 0.42 },
-            ];
-
-            const w = canvas.width;
-            const h = canvas.height;
-
-            ctx.strokeStyle = "#22c55e";
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            handPoints.forEach((pt, idx) => {
-              if (idx % 4 !== 0) {
-                ctx.moveTo(handPoints[idx - 1].x * w, handPoints[idx - 1].y * h);
-                ctx.lineTo(pt.x * w, pt.y * h);
-              }
-            });
-            ctx.stroke();
-
-            handPoints.forEach((pt) => {
-              ctx.beginPath();
-              ctx.arc(pt.x * w, pt.y * h, 5, 0, 2 * Math.PI);
-              ctx.fillStyle = "#22c55e";
-              ctx.fill();
-              ctx.lineWidth = 1.5;
-              ctx.strokeStyle = "#ffffff";
-              ctx.stroke();
-            });
-
-            ctx.restore();
-          }
-
-          animationFrameId = requestAnimationFrame(drawGreenMesh);
-        };
-
-        drawGreenMesh();
-      } catch (err) {
-        console.error("Camera access error:", err);
-      }
+    if (cameraActive && hands.length > 0) {
+      setHandsDetected(`${hands.length} Hand Detected`);
+      setConfidence(88);
+      setFeedbackMsg("Hand detected! Perform the gesture clearly.");
+    } else {
+      setHandsDetected("No Hand");
+      setConfidence(0);
+      setFeedbackMsg(cameraActive ? "Align hand inside frame to begin..." : "Camera is offline");
     }
-
-    startWebcam();
-
-    return () => {
-      if (animationFrameId) cancelAnimationFrame(animationFrameId);
-      if (stream) stream.getTracks().forEach((track) => track.stop());
-    };
-  }, [isCameraActive]);
+  }, [cameraActive, hands.length]);
 
   // 3. Post Progress Completion to Backend API
   const syncProgressToBackend = async (lessonId) => {
@@ -254,21 +214,66 @@ export default function Practice() {
         <div className="flex-1 flex flex-col justify-between space-y-3">
           <div className="relative w-full flex-1 bg-black rounded-xl overflow-hidden shadow-sm flex items-center justify-center">
             
-            <div className="absolute top-3 right-3 z-10 bg-emerald-600/90 text-white text-[11px] font-medium px-2.5 py-1 rounded flex items-center gap-1.5 shadow">
-              <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
-              Camera Active
+            <div className={`absolute top-3 right-3 z-10 text-white text-[11px] font-medium px-2.5 py-1 rounded flex items-center gap-1.5 shadow ${cameraActive ? 'bg-emerald-600/90' : 'bg-red-600/90'}`}>
+              <span className={`w-1.5 h-1.5 rounded-full bg-white ${cameraActive ? 'animate-pulse' : ''}`}></span>
+              {cameraActive ? 'Camera Active' : 'Camera Offline'}
             </div>
 
             <video 
               ref={videoRef} 
               playsInline 
               muted 
-              className="absolute inset-0 w-full h-full object-cover transform -scale-x-100" 
+              className={`absolute inset-0 w-full h-full object-cover transform -scale-x-100 ${cameraActive ? '' : 'hidden'}`} 
             />
+            {!cameraActive && (
+              <div className="flex flex-col items-center gap-2 text-white/50 select-none">
+                <Video className="w-12 h-12 opacity-50" />
+                <p className="text-xs font-semibold">{cameraError || 'Camera is offline'}</p>
+              </div>
+            )}
             <canvas 
               ref={canvasRef} 
-              className="absolute inset-0 w-full h-full object-cover transform -scale-x-100 pointer-events-none" 
+              className="hidden" 
+              aria-hidden="true" 
             />
+
+            {/* Dynamic Hand Tracking SVG Overlay */}
+            {cameraActive && hands.length > 0 && (
+              <svg
+                className="absolute inset-0 h-full w-full -scale-x-100 pointer-events-none z-10"
+                viewBox="0 0 1 1"
+                preserveAspectRatio="none"
+                aria-label="Detected hand landmarks"
+              >
+                {hands.map((hand, handIndex) => (
+                  <g key={handIndex}>
+                    {HAND_CONNECTIONS.map(([start, end]) => (
+                      <line
+                        key={`${handIndex}-${start}-${end}`}
+                        x1={hand[start].x}
+                        y1={hand[start].y}
+                        x2={hand[end].x}
+                        y2={hand[end].y}
+                        stroke="#22c55e"
+                        strokeWidth="0.006"
+                        strokeLinecap="round"
+                      />
+                    ))}
+                    {hand.map((landmark, index) => (
+                      <circle
+                        key={`${handIndex}-${index}`}
+                        cx={landmark.x}
+                        cy={landmark.y}
+                        r="0.014"
+                        fill="#22c55e"
+                        stroke="#ffffff"
+                        strokeWidth="0.003"
+                      />
+                    ))}
+                  </g>
+                ))}
+              </svg>
+            )}
 
             {/* Bottom Floating Bar */}
             <div className="absolute bottom-4 left-4 right-4 bg-slate-950/90 text-white rounded-lg p-3 backdrop-blur-md flex items-center justify-between border border-slate-800 shadow-xl">
@@ -290,14 +295,14 @@ export default function Practice() {
           {/* Controls */}
           <div className="flex items-center justify-center gap-3 pt-1">
             <button 
-              onClick={() => setIsCameraActive(false)}
-              className="flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-semibold shadow-sm transition"
+              onClick={() => stopCamera()}
+              className="flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-semibold shadow-sm transition cursor-pointer active:scale-95"
             >
               <StopCircle className="w-4 h-4" /> Stop Camera
             </button>
             <button 
-              onClick={() => setIsCameraActive(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-lg text-xs font-semibold shadow-sm transition"
+              onClick={() => startCamera()}
+              className="flex items-center gap-2 px-4 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-lg text-xs font-semibold shadow-sm transition cursor-pointer active:scale-95"
             >
               <CameraIcon className="w-4 h-4 text-slate-500" /> Start Camera
             </button>
