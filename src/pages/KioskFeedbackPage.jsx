@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
 const translations = {
   en: {
     stationLabel: "Kolar Road Police Station — Counter 2",
@@ -10,7 +12,8 @@ const translations = {
     thankYouTitle: "Thank You!",
     thankYouMsg1: "Your feedback has been recorded.",
     thankYouMsg2: "आपकी प्रतिक्रिया दर्ज कर ली गई है।",
-    returnBtn: "Return Home"
+    returnBtn: "Return Home",
+    errorMsg: "Unable to record feedback right now. Please try again."
   },
   hi: {
     stationLabel: "कोलार रोड पुलिस थाना — काउंटर 2",
@@ -20,22 +23,26 @@ const translations = {
     thankYouTitle: "धन्यवाद!",
     thankYouMsg1: "Your feedback has been recorded.",
     thankYouMsg2: "आपकी प्रतिक्रिया दर्ज कर ली गई है।",
-    returnBtn: "मुख्यपृष्ठ पर जाएं"
+    returnBtn: "मुख्यपृष्ठ पर जाएं",
+    errorMsg: "प्रतिक्रिया दर्ज करने में असमर्थ। कृपया पुन: प्रयास करें।"
   }
 };
 
 const ratings = [
-  { id: 'very_dissatisfied', icon: 'sentiment_very_dissatisfied', label: 'Very Dissatisfied' },
-  { id: 'dissatisfied', icon: 'sentiment_dissatisfied', label: 'Dissatisfied' },
-  { id: 'neutral', icon: 'sentiment_neutral', label: 'Neutral' },
-  { id: 'satisfied', icon: 'sentiment_satisfied', label: 'Satisfied' },
-  { id: 'very_satisfied', icon: 'sentiment_very_satisfied', label: 'Very Satisfied' }
+  { id: 'very_dissatisfied', icon: 'sentiment_very_dissatisfied', label: 'Very Dissatisfied', score: 1 },
+  { id: 'dissatisfied', icon: 'sentiment_dissatisfied', label: 'Dissatisfied', score: 2 },
+  { id: 'neutral', icon: 'sentiment_neutral', label: 'Neutral', score: 3 },
+  { id: 'satisfied', icon: 'sentiment_satisfied', label: 'Satisfied', score: 4 },
+  { id: 'very_satisfied', icon: 'sentiment_very_satisfied', label: 'Very Satisfied', score: 5 }
 ];
 
 export default function KioskFeedbackPage() {
   const location = useLocation();
   const [lang, setLang] = useState(location.state?.selectedLang === 'hi' ? 'hi' : 'en');
   const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState(null);
+  const [selectedRatingId, setSelectedRatingId] = useState(null);
   const navigate = useNavigate();
   const timeoutRef = useRef(null);
   
@@ -55,8 +62,49 @@ export default function KioskFeedbackPage() {
     };
   }, [submitted, navigate]);
 
-  const handleSubmit = () => {
-    setSubmitted(true);
+  const handleSubmit = async (rating) => {
+    if (isSubmitting || submitted) return;
+
+    setErrorMessage(null);
+    setSelectedRatingId(rating.id);
+    setIsSubmitting(true);
+
+    const payload = {
+      rating: rating.score,
+      comments: `Citizen rating: ${rating.label}`,
+      kioskId: "kiosk_01",
+      department: "police"
+    };
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/feedback`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data?.error?.message || data?.message || t.errorMsg);
+      }
+
+      setSubmitted(true);
+    } catch (err) {
+      console.error("Feedback submission error:", err);
+      setErrorMessage(err.message || t.errorMsg);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleSkip = () => {
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+    }
+    navigate('/kiosk-idle');
   };
 
   const handleReturnImmediate = () => {
@@ -116,14 +164,25 @@ export default function KioskFeedbackPage() {
             </h2>
           </div>
 
+          {/* User-friendly Error Alert if any */}
+          {errorMessage && (
+            <div className="w-full max-w-[600px] bg-red-50 text-red-600 border border-red-200 px-md py-sm rounded-lg text-center font-medium text-body-md flex items-center justify-center gap-xs">
+              <span className="material-symbols-outlined text-[20px]">error</span>
+              <span>{errorMessage}</span>
+            </div>
+          )}
+
           {/* Emoji row grid */}
           <div className="flex flex-row justify-center items-center gap-md sm:gap-lg w-full py-lg select-none">
             {ratings.map(rating => (
               <button 
                 key={rating.id}
-                onClick={handleSubmit}
+                onClick={() => handleSubmit(rating)}
+                disabled={isSubmitting}
                 aria-label={rating.label}
-                className="feedback-icon-btn text-primary hover:text-navy hover:bg-[#F0F6FC] hover:scale-105 active:scale-95 transition-all p-sm rounded-full cursor-pointer flex items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                className={`feedback-icon-btn text-primary hover:text-navy hover:bg-[#F0F6FC] transition-all p-sm rounded-full cursor-pointer flex items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
+                  isSubmitting ? 'opacity-50 cursor-not-allowed' : 'hover:scale-105 active:scale-95'
+                } ${selectedRatingId === rating.id && isSubmitting ? 'bg-[#F0F6FC] ring-2 ring-primary animate-pulse' : ''}`}
               >
                 <span className="material-symbols-outlined text-[72px] hover-fill select-none">
                   {rating.icon}
@@ -135,8 +194,9 @@ export default function KioskFeedbackPage() {
           {/* Bottom actions row */}
           <div className="w-full flex justify-end mt-md pt-lg border-t border-[#D1E4F8] select-none">
             <button 
-              onClick={handleSubmit}
-              className="font-label-md text-label-md text-on-surface-variant hover:text-navy px-lg py-sm flex items-center gap-xs transition-colors rounded-lg hover:bg-surface-container cursor-pointer font-semibold"
+              onClick={handleSkip}
+              disabled={isSubmitting}
+              className="font-label-md text-label-md text-on-surface-variant hover:text-navy px-lg py-sm flex items-center gap-xs transition-colors rounded-lg hover:bg-surface-container cursor-pointer font-semibold disabled:opacity-50"
             >
               {t.skipBtn}
               <span className="material-symbols-outlined text-[18px] select-none">
