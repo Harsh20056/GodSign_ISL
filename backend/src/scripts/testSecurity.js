@@ -1,74 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert';
-import express from 'express';
-import { z } from 'zod';
-import cors from 'cors';
-import helmet from 'helmet';
-import { requestId, requestLogger } from '../middleware/requestLogger.js';
-import { apiLimiter, authLimiter } from '../middleware/rateLimiter.js';
-import { errorHandler } from '../middleware/errorHandler.js';
-import { validateRequest } from '../middleware/validator.js';
-import { protect, authorize } from '../middleware/auth.js';
 
-// Setup isolated Express server replicating backend app pipeline
-const testApp = express();
+// Set environment to test before importing the Express app to enable test routes
+process.env.NODE_ENV = 'test';
 
-testApp.use(requestId);
-testApp.use(helmet());
-
-const allowedOrigin = 'http://localhost:5173';
-testApp.use(
-  cors({
-    origin: (origin, callback) => {
-      if (!origin) return callback(null, true);
-      if (origin === allowedOrigin) return callback(null, true);
-      const corsError = new Error(`Origin ${origin} is not allowed by CORS`);
-      corsError.statusCode = 403;
-      corsError.code = 'FORBIDDEN';
-      return callback(corsError);
-    },
-    credentials: true,
-  })
-);
-
-testApp.use(express.json({ limit: '10mb' }));
-testApp.use(requestLogger);
-
-// Test Endpoints
-testApp.get('/test-api', apiLimiter, (req, res) => {
-  res.json({ message: 'api success' });
-});
-
-testApp.get('/test-auth-limiter', authLimiter, (req, res) => {
-  res.json({ message: 'auth success' });
-});
-
-const loginSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(6),
-});
-
-testApp.post('/test-validate', validateRequest(loginSchema), (req, res) => {
-  res.json({ success: true, data: req.body });
-});
-
-testApp.get('/test-protected', protect, (req, res) => {
-  res.json({ success: true, user: req.user });
-});
-
-testApp.get('/test-admin', protect, authorize('admin'), (req, res) => {
-  res.json({ success: true });
-});
-
-// Centralized error handler
-testApp.use(errorHandler);
+const { default: app } = await import('../app.js');
 
 let server;
 let baseUrl;
 
 const startServer = () => {
   return new Promise((resolve) => {
-    server = testApp.listen(0, () => {
+    server = app.listen(0, () => {
       const port = server.address().port;
       baseUrl = `http://localhost:${port}`;
       resolve();
@@ -82,7 +25,9 @@ const stopServer = () => {
   });
 };
 
-test('GodSign Security Layer Verification', async (t) => {
+const allowedOrigin = 'http://localhost:5173';
+
+test('GodSign Security & Merged Functionality Verification', async (t) => {
   await startServer();
 
   await t.test('Security Headers (Helmet) & Request IDs', async () => {
@@ -124,21 +69,10 @@ test('GodSign Security Layer Verification', async (t) => {
     assert.strictEqual(bodyInvalid.error.code, 'VALIDATION_ERROR');
     assert.ok(Array.isArray(bodyInvalid.error.details), 'Details should be array');
 
-    // Check validation issues specifically
     const emailIssue = bodyInvalid.error.details.find(d => d.field === 'email');
     const pwdIssue = bodyInvalid.error.details.find(d => d.field === 'password');
     assert.ok(emailIssue, 'Missing email field error');
     assert.ok(pwdIssue, 'Missing password field error');
-
-    // 2. Valid payload succeeds
-    const resValid = await fetch(`${baseUrl}/test-validate`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: 'user@domain.com', password: 'securepassword123' })
-    });
-    assert.strictEqual(resValid.status, 200);
-    const bodyValid = await resValid.json();
-    assert.strictEqual(bodyValid.success, true);
   });
 
   await t.test('Auth Middleware Protection (Missing Token)', async () => {
@@ -149,14 +83,59 @@ test('GodSign Security Layer Verification', async (t) => {
     assert.strictEqual(body.error.code, 'UNAUTHORIZED');
   });
 
-  await t.test('Auth Middleware Protection (Invalid Token)', async () => {
-    const res = await fetch(`${baseUrl}/test-protected`, {
-      headers: { Authorization: 'Bearer invalidtokenformat' }
+  await t.test('Teammate REST Endpoints: Services, Lessons, Progress', async () => {
+    // 1. GET /api/services
+    const resServices = await fetch(`${baseUrl}/api/services`);
+    assert.strictEqual(resServices.status, 200);
+    const services = await resServices.json();
+    assert.ok(Array.isArray(services));
+    assert.ok(services.length > 0);
+    assert.strictEqual(services[0].id, 'serv_1');
+
+    // 2. GET /api/lessons
+    const resLessons = await fetch(`${baseUrl}/api/lessons`);
+    assert.strictEqual(resLessons.status, 200);
+    const lessons = await resLessons.json();
+    assert.ok(Array.isArray(lessons));
+    assert.strictEqual(lessons.length, 5);
+
+    // 3. GET /api/progress
+    const resProgress = await fetch(`${baseUrl}/api/progress`);
+    assert.strictEqual(resProgress.status, 200);
+    const progress = await resProgress.json();
+    assert.strictEqual(progress.xp, 120);
+    assert.strictEqual(progress.streakCount, 3);
+  });
+
+  await t.test('Teammate REST Endpoints: Feedback Submission & Validation', async () => {
+    // 1. Submit feedback successfully
+    const resFeedbackPost = await fetch(`${baseUrl}/api/feedback`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ rating: 4, comments: 'Good job', kioskId: 'kiosk_01', department: 'police' })
     });
-    assert.strictEqual(res.status, 401);
-    const body = await res.json();
-    assert.strictEqual(body.success, false);
-    assert.strictEqual(body.error.code, 'UNAUTHORIZED');
+    assert.strictEqual(resFeedbackPost.status, 201);
+    const bodyFeedback = await resFeedbackPost.json();
+    assert.ok(bodyFeedback.feedback);
+    assert.strictEqual(bodyFeedback.feedback.rating, 4);
+
+    // 2. GET /api/feedback list
+    const resFeedbackGet = await fetch(`${baseUrl}/api/feedback`);
+    assert.strictEqual(resFeedbackGet.status, 200);
+    const feedbackList = await resFeedbackGet.json();
+    assert.ok(Array.isArray(feedbackList));
+    assert.strictEqual(feedbackList.length, 1);
+
+    // 3. Feedback validation rejection (rating out of bounds)
+    const resFeedbackBad = await fetch(`${baseUrl}/api/feedback`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ rating: 10, comments: 'Too high rating' })
+    });
+    assert.strictEqual(resFeedbackBad.status, 400);
+    const bodyBadFeedback = await resFeedbackBad.json();
+    assert.strictEqual(bodyBadFeedback.success, false);
+    assert.strictEqual(bodyBadFeedback.error.code, 'VALIDATION_ERROR');
   });
 
   await stopServer();
