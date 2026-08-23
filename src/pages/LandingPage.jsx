@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Shield, Heart, Landmark, Car, Building2, HelpCircle } from "lucide-react";
 
 const translations = {
   en: {
@@ -357,7 +358,7 @@ export default function LandingPage() {
             <div className="bg-white border border-[#D1E4F8] rounded-2xl p-xl space-y-md hover:shadow-lg transition-all duration-300 transform hover:-translate-y-0.5">
               <div className="w-12 h-12 rounded-xl bg-[#EAF3FC] flex items-center justify-center text-[#2C7BE5]">
                 <span className="material-symbols-outlined text-[28px]" style={{ fontVariationSettings: "'FILL' 1" }}>
-                  movie_clip
+                  video_library
                 </span>
               </div>
               <h3 className="font-headline-md text-headline-md font-bold text-[#0B3D62]">{t.cap2Title}</h3>
@@ -448,7 +449,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Integrated Departments badges */}
+      {/* Integrated Departments badges
       <section id="departments" className="py-xl select-none">
         <div className="w-full max-w-container-max mx-auto px-lg">
           
@@ -489,7 +490,51 @@ export default function LandingPage() {
           </div>
 
         </div>
-      </section>
+      </section> */}
+      {/* Integrated Departments badges */}
+
+{/* then in JSX: */}
+<section id="departments" className="py-xl select-none">
+  <div className="w-full max-w-container-max mx-auto px-lg">
+
+    <div className="text-center max-w-3xl mx-auto space-y-sm mb-16">
+      <h2 className="text-[44px] font-black text-[#0B3D62] tracking-tight leading-none">
+        {t.deptTitle}
+      </h2>
+      <p className="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">
+        {t.deptSub}
+      </p>
+    </div>
+
+    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-md max-w-5xl mx-auto">
+      <div className="bg-white border border-[#D1E4F8] rounded-xl py-md px-lg text-center flex flex-col items-center gap-xs hover:shadow-sm transition-shadow">
+        <Shield size={28} className="text-[#1D6FA4]" />
+        <span className="font-label-md text-label-md text-[#0B3D62] font-black">{t.dept1}</span>
+      </div>
+      <div className="bg-white border border-[#D1E4F8] rounded-xl py-md px-lg text-center flex flex-col items-center gap-xs hover:shadow-sm transition-shadow">
+        <Heart size={28} className="text-[#1D6FA4]" />
+        <span className="font-label-md text-label-md text-[#0B3D62] font-black">{t.dept2}</span>
+      </div>
+      <div className="bg-white border border-[#D1E4F8] rounded-xl py-md px-lg text-center flex flex-col items-center gap-xs hover:shadow-sm transition-shadow">
+        <Landmark size={28} className="text-[#1D6FA4]" />
+        <span className="font-label-md text-label-md text-[#0B3D62] font-black">{t.dept3}</span>
+      </div>
+      <div className="bg-white border border-[#D1E4F8] rounded-xl py-md px-lg text-center flex flex-col items-center gap-xs hover:shadow-sm transition-shadow">
+        <Car size={28} className="text-[#1D6FA4]" />
+        <span className="font-label-md text-label-md text-[#0B3D62] font-black">{t.dept4}</span>
+      </div>
+      <div className="bg-white border border-[#D1E4F8] rounded-xl py-md px-lg text-center flex flex-col items-center gap-xs hover:shadow-sm transition-shadow">
+        <Building2 size={28} className="text-[#1D6FA4]" />
+        <span className="font-label-md text-label-md text-[#0B3D62] font-black">{t.dept5}</span>
+      </div>
+      <div className="bg-white border border-[#D1E4F8] rounded-xl py-md px-lg text-center flex flex-col items-center gap-xs hover:shadow-sm transition-shadow">
+        <HelpCircle size={28} className="text-[#1D6FA4]" />
+        <span className="font-label-md text-label-md text-[#0B3D62] font-black">{t.dept6}</span>
+      </div>
+    </div>
+
+  </div>
+</section>
 
       {/* Empowering sections / Bento */}
       <section className="py-xl bg-[#EAF3FC]/30 border-t border-[#D1E4F8] select-none">

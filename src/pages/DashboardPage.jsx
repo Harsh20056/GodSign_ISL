@@ -49,18 +49,118 @@ const translations = {
   }
 };
 
-const phraseList = [
-  { id: 'help', en: "How can I help you?", hi: "मैं आपकी क्या मदद कर सकता हूँ?", icon: 'help_center' },
-  { id: 'complaint', en: "File a Complaint", hi: "शिकायत दर्ज करें", icon: 'assignment' },
-  { id: 'lost', en: "Lost and Found", hi: "खोया और पाया", icon: 'find_in_page' },
-  { id: 'verify', en: "Verify Document", hi: "दस्तावेज़ सत्यापित करें", icon: 'verified_user' },
-  { id: 'emergency', en: "Emergency Assistance", hi: "आपातकालीन सहायता", icon: 'warning' },
-  { id: 'feedback', en: "Submit Feedback", hi: "प्रतिक्रिया दें", icon: 'thumbs_up_down' }
-];
+
+
+const roleConfig = {
+  police: {
+    name: "Ravi Kumar",
+    role: "Desk Officer",
+    dept: "Police — Kolar Road Station",
+    deptHi: "पुलिस — कोलार रोड थाना",
+    icon: "local_police",
+    gridTitle: "Frequently Used — Police Counter",
+    gridTitleHi: "अक्सर उपयोग किए जाने वाले — पुलिस काउंटर",
+  },
+  health: {
+    name: "Priya Sharma",
+    role: "Reception Nurse",
+    dept: "Health — District Hospital",
+    deptHi: "स्वास्थ्य — जिला अस्पताल",
+    icon: "local_hospital",
+    gridTitle: "Frequently Used — Hospital Counter",
+    gridTitleHi: "अक्सर उपयोग किए जाने वाले — अस्पताल काउंटर",
+  },
+  revenue: {
+    name: "Anil Verma",
+    role: "Revenue Clerk",
+    dept: "Revenue — Tehsil Office",
+    deptHi: "राजस्व — तहसील कार्यालय",
+    icon: "receipt_long",
+    gridTitle: "Frequently Used — Revenue Counter",
+    gridTitleHi: "अक्सर उपयोग किए जाने वाले — राजस्व काउंटर",
+  },
+  transport: {
+    name: "Suman Yadav",
+    role: "RTO Officer",
+    dept: "Transport — RTO Bhopal",
+    deptHi: "परिवहन — RTO भोपाल",
+    icon: "directions_bus",
+    gridTitle: "Frequently Used — Transport Counter",
+    gridTitleHi: "अक्सर उपयोग किए जाने वाले — परिवहन काउंटर",
+  },
+  admin: {
+    name: "Admin User",
+    role: "Administrator",
+    dept: "Administration Desk",
+    deptHi: "प्रशासन डेस्क",
+    icon: "admin_panel_settings",
+    gridTitle: "Frequently Used — Admin Desk",
+    gridTitleHi: "अक्सर उपयोग किए जाने वाले — प्रशासन डेस्क",
+  },
+  citizen: {
+    name: "Citizen Kiosk",
+    role: "Self-Service",
+    dept: "Citizen Services",
+    deptHi: "नागरिक सेवाएं",
+    icon: "person",
+    gridTitle: "Frequently Used — Citizen Services",
+    gridTitleHi: "अक्सर उपयोग किए जाने वाले — नागरिक सेवाएं",
+  },
+};
+
+const phrasesByRole = {
+  police: [
+    { id: 'help', en: "How can I help you?", hi: "मैं आपकी क्या मदद कर सकता हूँ?", icon: 'help_center' },
+    { id: 'complaint', en: "File a Complaint", hi: "शिकायत दर्ज करें", icon: 'assignment' },
+    { id: 'lost', en: "Lost and Found", hi: "खोया और पाया", icon: 'find_in_page' },
+    { id: 'verify', en: "Verify Document", hi: "दस्तावेज़ सत्यापित करें", icon: 'verified_user' },
+    { id: 'emergency', en: "Emergency Assistance", hi: "आपातकालीन सहायता", icon: 'warning' },
+    { id: 'feedback', en: "Submit Feedback", hi: "प्रतिक्रिया दें", icon: 'thumbs_up_down' }
+  ],
+  health: [
+    { id: 'help', en: "How can I help you?", hi: "मैं आपकी क्या मदद कर सकता हूँ?", icon: 'help_center' },
+    { id: 'symptoms', en: "Describe Your Symptoms", hi: "अपने लक्षण बताएं", icon: 'stethoscope' },
+    { id: 'appointment', en: "Book Appointment", hi: "अपॉइंटमेंट बुक करें", icon: 'calendar_month' },
+    { id: 'wait', en: "Please Wait", hi: "कृपया प्रतीक्षा करें", icon: 'schedule' },
+    { id: 'emergency', en: "Emergency Assistance", hi: "आपातकालीन सहायता", icon: 'warning' },
+    { id: 'feedback', en: "Submit Feedback", hi: "प्रतिक्रिया दें", icon: 'thumbs_up_down' }
+  ],
+  revenue: [
+    { id: 'help', en: "How can I help you?", hi: "मैं आपकी क्या मदद कर सकता हूँ?", icon: 'help_center' },
+    { id: 'certificate', en: "Apply for Certificate", hi: "प्रमाण पत्र के लिए आवेदन करें", icon: 'description' },
+    { id: 'land', en: "Land Record Query", hi: "भूमि रिकॉर्ड पूछताछ", icon: 'landscape' },
+    { id: 'token', en: "Take This Token", hi: "यह टोकन लें", icon: 'confirmation_number' },
+    { id: 'wait', en: "Please Wait", hi: "कृपया प्रतीक्षा करें", icon: 'schedule' },
+    { id: 'feedback', en: "Submit Feedback", hi: "प्रतिक्रिया दें", icon: 'thumbs_up_down' }
+  ],
+  transport: [
+    { id: 'help', en: "How can I help you?", hi: "मैं आपकी क्या मदद कर सकता हूँ?", icon: 'help_center' },
+    { id: 'license', en: "License Application", hi: "लाइसेंस आवेदन", icon: 'badge' },
+    { id: 'registration', en: "Vehicle Registration", hi: "वाहन पंजीकरण", icon: 'directions_car' },
+    { id: 'token', en: "Take This Token", hi: "यह टोकन लें", icon: 'confirmation_number' },
+    { id: 'wait', en: "Please Wait", hi: "कृपया प्रतीक्षा करें", icon: 'schedule' },
+    { id: 'feedback', en: "Submit Feedback", hi: "प्रतिक्रिया दें", icon: 'thumbs_up_down' }
+  ],
+  admin: [
+    { id: 'help', en: "How can I help you?", hi: "मैं आपकी क्या मदद कर सकता हूँ?", icon: 'help_center' },
+    { id: 'idverify', en: "Verify Document", hi: "दस्तावेज़ सत्यापित करें", icon: 'verified_user' },
+    { id: 'wait', en: "Please Wait", hi: "कृपया प्रतीक्षा करें", icon: 'schedule' },
+    { id: 'feedback', en: "Submit Feedback", hi: "प्रतिक्रिया दें", icon: 'thumbs_up_down' }
+  ],
+  citizen: [
+    { id: 'help', en: "How can I help you?", hi: "मैं आपकी क्या मदद कर सकता हूँ?", icon: 'help_center' },
+    { id: 'directions', en: "Where Do I Go?", hi: "मुझे कहाँ जाना है?", icon: 'directions' },
+    { id: 'wait', en: "Please Wait", hi: "कृपया प्रतीक्षा करें", icon: 'schedule' },
+    { id: 'feedback', en: "Submit Feedback", hi: "प्रतिक्रिया दें", icon: 'thumbs_up_down' }
+  ],
+};
 
 export default function DashboardPage() {
   const { user, logout } = useAuth();
+  const currentRole = user?.department || 'police';
+  const phraseList = phrasesByRole[currentRole] || phrasesByRole.police;
   const [lang, setLang] = useState('en');
+  
   const [searchQuery, setSearchQuery] = useState('');
   const [toastMessage, setToastMessage] = useState(null); // String or null
   const [showNotifications, setShowNotifications] = useState(false);
@@ -186,7 +286,7 @@ export default function DashboardPage() {
               />
             </div>
             <div>
-              <div className="font-label-md text-label-md font-bold text-navy">{user?.name || 'Ravi Kumar'}</div>
+ <div className="font-label-md text-label-md font-bold text-navy">{user?.name || 'Ravi Kumar'}</div>
               <div className="font-label-sm text-label-sm text-on-surface-variant">
                 {user?.role === 'admin' ? (lang === 'en' ? 'System Administrator' : 'सिस्टम प्रशासक') : t.officerRole}
               </div>
@@ -195,7 +295,7 @@ export default function DashboardPage() {
           <div className="bg-surface-container py-1 px-2 rounded-lg flex items-center gap-1 text-xs border border-outline-variant/30">
             <span>🏛️</span>
             <span className="font-label-sm text-label-sm text-on-surface truncate font-medium">
-              {getDepartmentDisplay()}
+ {getDepartmentDisplay()}
             </span>
           </div>
         </div>
@@ -365,14 +465,14 @@ export default function DashboardPage() {
                 type="text"
               />
               <div className="absolute right-sm top-1/2 -translate-y-1/2 flex items-center gap-1 bg-surface-container px-2 py-1 rounded border border-outline-variant/30 select-none">
-                <span className="font-label-sm text-label-sm text-on-surface-variant font-mono">⌘K</span>
+                <span className="text-label-sm text-on-surface-variant font-mono">⌘K</span>
               </div>
             </div>
 
             {/* Interactive Grid Phrase section */}
             <section className="flex flex-col gap-md">
               <h2 className="font-headline-md text-headline-md text-navy flex items-center gap-sm select-none font-bold">
-                <span className="material-symbols-outlined select-none">{getDepartmentIcon()}</span>
+<span className="material-symbols-outlined select-none">{getDepartmentIcon()}</span>
                 {getDepartmentGridTitle()}
               </h2>
               
