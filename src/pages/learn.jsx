@@ -1,7 +1,7 @@
-import { markLessonComplete, getProgress } from "../utils/progress";
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, CheckCircle2, Video, Sparkles, RefreshCw, Trophy } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
 import { markLessonComplete, getProgress } from "../utils/progress";
 import confetti from "canvas-confetti";
 
@@ -33,6 +33,8 @@ const LESSONS_DATA = [
 
 export default function Practice() {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const userId = user?.email || user?.id || user?.department;
   const { id } = useParams(); // URL se lesson ID read karne ke liye
   const lessonId = parseInt(id, 10) || 1;
 
@@ -77,7 +79,7 @@ export default function Practice() {
       setIsCompleted(true);
       
       // Save progress to LocalStorage via helper
-      markLessonComplete(currentLesson.id);
+      markLessonComplete(currentLesson.id, userId);
       
       // Trigger Confetti Celebration
       confetti({ particleCount: 80, spread: 60, origin: { y: 0.6 } });
@@ -85,7 +87,7 @@ export default function Practice() {
   };
 
   const handleNext = () => {
-    const progress = getProgress();
+    const progress = getProgress(userId);
 
     // Agar saare lessons complete ho chuke hain -> Redirection to Complete Page
     if (progress.isCourseComplete || lessonId >= LESSONS_DATA.length) {
