@@ -95,6 +95,7 @@ export default function LearningCompletePage() {
 
   const getDepartmentDisplay = () => {
     if (!user) return 'Police — Kolar Road Station';
+    if (user.role === 'citizen') return lang === 'en' ? '🇮🇳 Public Citizen' : '🇮🇳 आम नागरिक';
     if (user.role === 'admin') return lang === 'en' ? 'Administration' : 'प्रशासन';
 
     const depts = {
@@ -104,6 +105,12 @@ export default function LearningCompletePage() {
       transport: lang === 'en' ? 'Transport — RTO Office' : 'परिवहन — आरटीओ कार्यालय'
     };
     return depts[user.department] || user.department;
+  };
+
+  const getUserRoleDisplay = () => {
+    if (user?.role === 'citizen') return lang === 'en' ? 'Citizen Learner' : 'नागरिक शिक्षार्थी';
+    if (user?.role === 'admin') return lang === 'en' ? 'System Administrator' : 'सिस्टम प्रशासक';
+    return t.officerRole;
   };
 
   const handleDownloadPDF = async () => {
@@ -172,13 +179,13 @@ export default function LearningCompletePage() {
           <div className="flex items-center gap-sm">
             <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center border border-outline-variant shrink-0">
               <span className="font-bold text-primary text-sm select-none">
-                {(user?.name || 'R K').split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
+                {(user?.name || 'A M').split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
               </span>
             </div>
             <div className="min-w-0 flex-1">
-              <div className="font-label-md text-label-md font-bold text-navy truncate">{user?.name || 'Ravi Kumar'}</div>
+              <div className="font-label-md text-label-md font-bold text-navy truncate">{user?.name || 'Aarav Mehta'}</div>
               <div className="font-label-sm text-label-sm text-on-surface-variant truncate">
-                {user?.role === 'admin' ? (lang === 'en' ? 'System Administrator' : 'सिस्टम प्रशासक') : t.officerRole}
+                {getUserRoleDisplay()}
               </div>
             </div>
           </div>
@@ -192,45 +199,67 @@ export default function LearningCompletePage() {
 
         {/* Navigation Menu */}
         <nav className="flex-1 p-sm flex flex-col gap-unit overflow-y-auto mt-sm">
-          <a 
-            onClick={() => navigate('/dashboard')}
-            className="flex items-center gap-md px-md py-sm rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors cursor-pointer"
-          >
-            <span className="material-symbols-outlined select-none">dashboard</span>
-            <span className="font-label-md text-label-md">{t.navDashboard}</span>
-          </a>
-          
-          <a 
-            onClick={() => navigate('/kiosk-idle')}
-            className="flex items-center gap-md px-md py-sm rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors cursor-pointer"
-          >
-            <span className="material-symbols-outlined select-none">send_to_mobile</span>
-            <span className="font-label-md text-label-md">{t.navSendTablet}</span>
-          </a>
-          
-          <a 
-            onClick={() => navigate('/learning')}
-            className="flex items-center gap-md px-md py-sm rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors cursor-pointer"
-          >
-            <span className="material-symbols-outlined select-none">school</span>
-            <span className="font-label-md text-label-md">{t.navLearning}</span>
-          </a>
-          
-          <a 
-            onClick={() => navigate('/learning-complete')}
-            className="flex items-center gap-md px-md py-sm rounded-lg bg-primary/10 text-primary font-bold transition-colors cursor-pointer"
-          >
-            <span className="material-symbols-outlined select-none" style={{ fontVariationSettings: "'FILL' 1" }}>workspace_premium</span>
-            <span className="font-label-md text-label-md">{t.navCert}</span>
-          </a>
-          
-          <a 
-            onClick={() => navigate('/reports')}
-            className="flex items-center gap-md px-md py-sm rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors cursor-pointer"
-          >
-            <span className="material-symbols-outlined select-none">bar_chart</span>
-            <span className="font-label-md text-label-md">{t.navReports}</span>
-          </a>
+          {user?.role === 'citizen' ? (
+            <>
+              <a 
+                onClick={() => navigate('/learning')}
+                className="flex items-center gap-md px-md py-sm rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors cursor-pointer"
+              >
+                <span className="material-symbols-outlined select-none">school</span>
+                <span className="font-label-md text-label-md">{lang === 'en' ? 'ISL Learning' : 'आईएसएल शिक्षण'}</span>
+              </a>
+              
+              <a 
+                onClick={() => navigate('/learning-complete')}
+                className="flex items-center gap-md px-md py-sm rounded-lg bg-primary/10 text-primary font-bold transition-colors cursor-pointer"
+              >
+                <span className="material-symbols-outlined select-none" style={{ fontVariationSettings: "'FILL' 1" }}>workspace_premium</span>
+                <span className="font-label-md text-label-md">{lang === 'en' ? 'My Certificate' : 'मेरा प्रमाण पत्र'}</span>
+              </a>
+            </>
+          ) : (
+            <>
+              <a 
+                onClick={() => navigate('/dashboard')}
+                className="flex items-center gap-md px-md py-sm rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors cursor-pointer"
+              >
+                <span className="material-symbols-outlined select-none">dashboard</span>
+                <span className="font-label-md text-label-md">{t.navDashboard}</span>
+              </a>
+              
+              <a 
+                onClick={() => navigate('/kiosk-idle')}
+                className="flex items-center gap-md px-md py-sm rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors cursor-pointer"
+              >
+                <span className="material-symbols-outlined select-none">send_to_mobile</span>
+                <span className="font-label-md text-label-md">{t.navSendTablet}</span>
+              </a>
+              
+              <a 
+                onClick={() => navigate('/learning')}
+                className="flex items-center gap-md px-md py-sm rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors cursor-pointer"
+              >
+                <span className="material-symbols-outlined select-none">school</span>
+                <span className="font-label-md text-label-md">{t.navLearning}</span>
+              </a>
+              
+              <a 
+                onClick={() => navigate('/learning-complete')}
+                className="flex items-center gap-md px-md py-sm rounded-lg bg-primary/10 text-primary font-bold transition-colors cursor-pointer"
+              >
+                <span className="material-symbols-outlined select-none" style={{ fontVariationSettings: "'FILL' 1" }}>workspace_premium</span>
+                <span className="font-label-md text-label-md">{t.navCert}</span>
+              </a>
+              
+              <a 
+                onClick={() => navigate('/reports')}
+                className="flex items-center gap-md px-md py-sm rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors cursor-pointer"
+              >
+                <span className="material-symbols-outlined select-none">bar_chart</span>
+                <span className="font-label-md text-label-md">{t.navReports}</span>
+              </a>
+            </>
+          )}
           
           <div className="h-px bg-outline-variant my-sm mx-md"></div>
           
@@ -246,15 +275,17 @@ export default function LearningCompletePage() {
           </a>
         </nav>
 
-        {/* Tablet Status bottom */}
-        <div className="p-md border-t border-outline-variant bg-surface-container-lowest select-none">
-          <div className="flex items-center gap-2">
-            <div className="w-2 h-2 rounded-full bg-[#138808] animate-pulse"></div>
-            <div className="font-label-sm text-label-sm text-on-surface-variant font-medium">
-              {t.tabletStatusConnected}
+        {/* Tablet Status bottom (Only for Operator/Admin) */}
+        {user?.role !== 'citizen' && (
+          <div className="p-md border-t border-outline-variant bg-surface-container-lowest select-none">
+            <div className="flex items-center gap-2">
+              <div className="w-2 h-2 rounded-full bg-[#138808] animate-pulse"></div>
+              <div className="font-label-sm text-label-sm text-on-surface-variant font-medium">
+                {t.tabletStatusConnected}
+              </div>
             </div>
           </div>
-        </div>
+        )}
       </aside>
 
       {/* Main Content Area */}

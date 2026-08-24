@@ -226,6 +226,14 @@ export default function LearningPage() {
             {t.navLearning}
           </a>
           
+          <a 
+            onClick={() => navigate('/learning-complete')}
+            className="flex items-center gap-md text-on-surface-variant px-md py-sm hover:bg-surface-container-highest rounded-xl font-label-md text-label-md transition-all cursor-pointer"
+          >
+            <span className="material-symbols-outlined select-none">workspace_premium</span>
+            {lang === 'en' ? 'My Certificate' : 'मेरा प्रमाण पत्र'}
+          </a>
+          
           {user?.role !== 'citizen' && (
             <a 
               onClick={() => navigate('/reports')}
@@ -237,7 +245,10 @@ export default function LearningPage() {
           )}
           
           <div className="mt-xl px-sm">
-            <button className="w-full bg-primary text-on-primary font-label-md text-label-md py-sm rounded-xl hover:bg-primary-container active:scale-95 transition-all cursor-pointer font-semibold shadow-sm">
+            <button 
+              onClick={() => navigate('/learning-complete')}
+              className="w-full bg-primary text-on-primary font-label-md text-label-md py-sm rounded-xl hover:bg-primary-container active:scale-95 transition-all cursor-pointer font-semibold shadow-sm"
+            >
               {t.btnStartCert}
             </button>
           </div>
