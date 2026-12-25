@@ -214,6 +214,14 @@ export default function DashboardPage() {
             <span className="font-label-md text-label-md">{t.navReports}</span>
           </a>
           
+          <a 
+            onClick={() => navigate('/profile')}
+            className="flex items-center gap-md px-md py-sm rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors cursor-pointer"
+          >
+            <span className="material-symbols-outlined select-none">account_circle</span>
+            <span className="font-label-md text-label-md">{lang === 'en' ? 'Profile' : 'प्रोफ़ाइल'}</span>
+          </a>
+
           <div className="h-px bg-outline-variant my-sm mx-md"></div>
           
           <a 

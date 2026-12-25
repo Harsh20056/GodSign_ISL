@@ -1,35 +1,109 @@
+<div align="center">
+
 # 👐 GodSign ISL
 
-GodSign helps government counters and deaf visitors understand each other in **Indian Sign Language (ISL)**. An officer picks a message on a dashboard and a tablet at the counter shows it as an ISL video. Staff can also learn the ISL alphabet with their webcam.
+**Helping government counters and deaf visitors understand each other in Indian Sign Language**
 
-Made for the Yuva 6.0 hackathon.
+[**Live website**](https://god-sign-isl-eight.vercel.app) · [Try the demo](#try-the-demo) · [How it works](#how-it-works) · [Run it yourself](#run-it-on-your-computer)
 
-## What it does
+![React](https://img.shields.io/badge/React_19-0B3D62?logo=react)
+![Node.js](https://img.shields.io/badge/Node.js-0B3D62?logo=nodedotjs)
+![Express](https://img.shields.io/badge/Express-0B3D62?logo=express)
+![Socket.IO](https://img.shields.io/badge/Socket.IO-0B3D62?logo=socketdotio)
+![Supabase](https://img.shields.io/badge/Supabase-0B3D62?logo=supabase)
 
-- **Counter tablet (kiosk):** a visitor chooses a request, sees it fingerspelled in ISL with English or Hindi captions, and rates the visit. No login needed.
-- **Staff dashboard:** each department has six ready messages. One click sends a message to that department's tablet.
-- **Learning:** practise all 26 ISL letters. MediaPipe finds the hand points in the browser and they are compared with real ISL examples. Camera video is never uploaded.
-- **Certificate:** passing all 26 letters and watching six message videos unlocks a PDF certificate of completion.
-- **Reports:** messages sent, visitor ratings and staff progress, from the database. Officers see their own department and admins see all.
-- **Demo and real data are separate:** demo logins see only sample data, and real accounts see only real data.
+<img src="docs/screenshots/home.jpg" alt="GodSign home page with an Indian Sign Language video" width="800">
 
-### Limits
+</div>
 
-- The ISL videos fingerspell one key word per message. They are not full ISL sentences and have not been checked by an ISL interpreter.
-- Letter recognition compares still hand shapes. Some similar letters are confused, and it is less accurate in poor light.
-- Progress is reported by the learner's browser, so the certificate shows completion of the course. It is not an official qualification.
+## The problem
+
+A deaf person at a police station, hospital or government office often finds that nobody at the counter knows sign language. Simple requests become difficult for both sides.
+
+GodSign gives the officer a dashboard and the visitor a tablet. The officer clicks a message, and the tablet shows it straight away as an **Indian Sign Language (ISL)** video with English and Hindi text. Staff can also learn the ISL alphabet using their webcam.
+
+It started as a project for the **Yuva 6.0 hackathon**.
+
+## Features
+
+- **Live counter tablet:** one click on the dashboard shows an ISL video on that counter's tablet.
+- **Visitor kiosk:** visitors choose what they need, see it in ISL and rate their visit, without a login.
+- **Four departments:** Police, Health, Revenue and Transport each have their own six messages.
+- **ISL practice:** the webcam checks all 26 letters. Camera video never leaves the browser.
+- **Certificate:** finishing all the letters and videos unlocks a PDF certificate.
+- **Reports:** messages sent, visitor ratings and staff training progress.
+- **Profile:** each user sees their own details, role and learning progress.
+- **English and Hindi** on the main screens.
+
+## Screenshots
+
+| Staff dashboard | Visitor kiosk |
+| :---: | :---: |
+| <img src="docs/screenshots/dashboard.jpg" alt="Staff dashboard with six police messages"> | <img src="docs/screenshots/kiosk.jpg" alt="Kiosk screen where a visitor chooses a service in Hindi"> |
+| **Learning** | **Reports** |
+| <img src="docs/screenshots/learning.jpg" alt="Learning page with an ISL video and lesson list"> | <img src="docs/screenshots/reports.jpg" alt="Reports page with sample data"> |
+
+## Try the demo
+
+Open the [live website](https://god-sign-isl-eight.vercel.app), choose **Sign In**, and use the **Demo Credentials** button. The password for every demo account is `password123`.
+
+| Email | What you see |
+| :--- | :--- |
+| `police@godsign.gov.in` | Police dashboard |
+| `health@godsign.gov.in` | Health dashboard |
+| `revenue@godsign.gov.in` | Revenue dashboard |
+| `transport@godsign.gov.in` | Transport dashboard |
+| `admin@godsign.gov.in` | Dashboard, and reports for all departments |
+| `citizen@godsign.gov.in` | Learning and practice |
+
+These accounts exist only in this project and show sample data. Real accounts never see it.
+
+**See the live tablet:** sign in as the police officer, click **Open the kiosk screen** at the bottom of the side menu, and drag that tab into its own window so you can see both. Then click a message on the dashboard.
+
+> The backend uses free hosting that sleeps when nobody is using it. The first visit can take about a minute to connect.
+
+## How it works
+
+```mermaid
+flowchart LR
+    O[Officer dashboard] <-->|Live messages| B[Express + Socket.IO backend]
+    B <-->|Live messages| T[Counter tablet]
+    O -->|Login and own profile| S[(Supabase)]
+    B -->|Progress, ratings, reports| S
+    S -->|ISL videos| T
+```
+
+**Sending a message.** The officer's browser sends only a message id. The server checks who the officer is and decides which tablet gets it, so an officer cannot send to another department.
+
+**Recognising a letter**
+
+1. MediaPipe Hands finds 21 points on each hand, inside the browser.
+2. The points are adjusted, so distance from the camera and position in the picture do not matter.
+3. They are compared with real ISL examples, using both hands because most ISL letters need two.
+4. The closest letter is accepted only if it is a good match and clearly better than the others.
+
+This method is called *nearest neighbour*. No model was trained for this project.
 
 ## Tech stack
 
-| Part | Used |
-| :--- | :--- |
-| Frontend | React 19, Vite, Tailwind CSS, MediaPipe Hands, jsPDF |
-| Backend | Node.js, Express, Socket.IO, Zod |
-| Database, login, video storage | Supabase (PostgreSQL) |
+| Part | Used | Hosted on |
+| :--- | :--- | :--- |
+| Frontend | React 19, Vite, Tailwind CSS, MediaPipe Hands, jsPDF | Vercel |
+| Backend | Node.js, Express, Socket.IO, Zod | Render |
+| Database, login, videos | Supabase (PostgreSQL) | Supabase |
+
+## Security
+
+- **Roles:** everyone who signs up is a citizen. Only an administrator can make someone an officer.
+- **Row Level Security:** database rules stop users from reading or changing other people's data.
+- **Server checks:** the backend checks login, role and department itself and never trusts the browser.
+- **Signed tablet links:** a real counter's tablet needs a signed code that only signed-in staff can get.
+- **Safe input:** Zod checks input, and request size and rate are limited.
+- **Browser protection:** a content security policy and other security headers are set in `vercel.json`.
 
 ## Run it on your computer
 
-You need Node.js 22 or newer and a free [Supabase](https://supabase.com) project.
+You need **Node.js 22 or newer** and a free [Supabase](https://supabase.com) project.
 
 **1. Get the code**
 
@@ -37,39 +111,56 @@ You need Node.js 22 or newer and a free [Supabase](https://supabase.com) project
 git clone https://github.com/Harsh20056/GodSign_ISL.git
 cd GodSign_ISL
 npm install
-cd backend
-npm install
+npm install --prefix backend
 ```
 
-**2. Add your keys.** Copy `.env.example` to `.env`, and `backend/.env.example` to `backend/.env`. Fill in the values from your Supabase project settings. The secret key belongs only in `backend/.env`.
+**2. Add your keys**
 
-**3. Create the database.** Run all of `supabase/setup.sql` in the Supabase SQL editor. If you set it up earlier, run only the newer files in `supabase/migrations`.
+Copy `.env.example` to `.env`, and `backend/.env.example` to `backend/.env`. Fill in the values from your Supabase project settings.
+
+> The Supabase **secret key** belongs only in `backend/.env`. Never put it in the frontend or on GitHub.
+
+**3. Create the database**
+
+Run all of [`supabase/setup.sql`](supabase/setup.sql) in the Supabase SQL editor.
 
 **4. Add the demo accounts and videos**
 
-- Demo accounts: `npm run seed` in `backend`. This deletes and recreates the six demo accounts and their data.
-- Videos: follow [tools/sign-videos](tools/sign-videos/README.md).
+```bash
+npm run seed --prefix backend
+```
 
-**5. Start it.** Run `npm run dev` in `backend`, and again in the main folder in a second terminal. Open http://localhost:5173.
+This deletes and recreates the six demo accounts and their sample data. For the videos, follow [tools/sign-videos](tools/sign-videos/README.md).
 
-## Demo accounts
+**5. Start it**
 
-The password for all of them is `password123`. The **Demo Credentials** button on the login page fills it in.
+Run each command in its own terminal:
 
-| Email | Opens |
-| :--- | :--- |
-| `police@godsign.gov.in` | Police dashboard |
-| `health@godsign.gov.in` | Health dashboard |
-| `revenue@godsign.gov.in` | Revenue dashboard |
-| `transport@godsign.gov.in` | Transport dashboard |
-| `admin@godsign.gov.in` | Reports for all departments |
-| `citizen@godsign.gov.in` | Learning |
+```bash
+npm run dev --prefix backend
+```
 
-These addresses exist only inside this project.
+```bash
+npm run dev
+```
 
-**Adding real staff:** everyone who signs up is a citizen. To make someone an officer, set their `role` to `operator` and their `department` in the `profiles` table in Supabase.
+Then open http://localhost:5173.
 
-## How the code is organised
+**Adding an officer:** after they sign up, open the `profiles` table in Supabase. Set their `role` to `operator` and their `department` to `police`, `health`, `revenue` or `transport`.
+
+## Tests
+
+```bash
+npm test
+```
+
+```bash
+npm run test:security --prefix backend
+```
+
+The first tests letter recognition, progress and the tablet rules. The second tests access control and needs `backend/.env`.
+
+## Project structure
 
 ```text
 src/                  Frontend
@@ -90,7 +181,8 @@ supabase/             Database tables, rules and report functions
 tools/                Scripts that made the ISL examples and videos
 ```
 
-## API
+<details>
+<summary><b>API reference</b></summary>
 
 | Request | Who may use it | Purpose |
 | :--- | :--- | :--- |
@@ -105,34 +197,28 @@ tools/                Scripts that made the ISL examples and videos
 | Live message | From | Purpose |
 | :--- | :--- | :--- |
 | `kiosk_join` | Tablet | Connects a tablet to its counter |
-| `staff_join` | Dashboard | Proves who the officer is; the server decides their tablet |
+| `staff_join` | Dashboard | Proves who the officer is |
 | `send_to_tablet` | Dashboard | Sends a message by its id |
 | `receive_phrase` | Server | Shows the message on the tablet |
-| `tablet_status` | Server | Tells the dashboard whether a tablet is connected |
+| `tablet_status` | Server | Says whether a tablet is connected |
 
-## Security
+</details>
 
-- The backend checks the login, role and department on every request. The browser cannot choose whose data it gets.
-- Database row level security stops the browser's key from reading or changing other people's data.
-- A real counter's tablet needs a signed code, which only signed-in staff get in their tablet link.
-- Input is checked with Zod, request size and rate are limited, and error details are hidden outside development.
-- The website sends a content security policy and other security headers (`vercel.json`).
+## Known limits
 
-## Tests
+- The videos **fingerspell one key word** per message. They are not full ISL sentences and have not been checked by an ISL interpreter.
+- Only still hand shapes are recognised. Similar letters can be confused, especially in poor light.
+- The certificate shows that the course was completed. It is not an official qualification.
 
-```bash
-npm test
-```
+## What could come next
 
-The security tests need `backend/.env`. Run them in `backend`:
+- Full ISL sentences, recorded and checked by an ISL interpreter
+- An admin page to approve officers
+- More departments and Indian languages
 
-```bash
-npm run test:security
-```
+## Credits
 
-## Credit
-
-The ISL letter examples are hand points extracted from, and the 26 letter photos in `public/signs` are cropped and resized from, *A Multimodal Indian Sign Language Dataset for English and Marathi Alphabet Signs and Numerical Digits with Pose and Skin Segmentation Representations* by Hambir et al., Mendeley Data, V3, [doi:10.17632/2tj6c7pzfk.3](https://data.mendeley.com/datasets/2tj6c7pzfk/3), licensed under CC BY 4.0. See [tools/isl-references](tools/isl-references/README.md) for how they were made.
+The hand examples and the 26 letter photos in `public/signs` (cropped and resized) come from *A Multimodal Indian Sign Language Dataset for English and Marathi Alphabet Signs and Numerical Digits with Pose and Skin Segmentation Representations* by Hambir et al., Mendeley Data, V3, [doi:10.17632/2tj6c7pzfk.3](https://data.mendeley.com/datasets/2tj6c7pzfk/3), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [how they were made](tools/isl-references/README.md).
 
 ## License
 

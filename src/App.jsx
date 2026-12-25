@@ -11,6 +11,7 @@ import KioskInteractivePage from "./pages/KioskInteractivePage";
 import KioskSelectionPage from "./pages/KioskSelectionPage";
 import KioskFeedbackPage from "./pages/KioskFeedbackPage";
 import ReportsPage from "./pages/ReportsPage";
+import ProfilePage from "./pages/ProfilePage";
 import Practice from "./pages/Practice";
 import LiveTranslationPage from "./pages/LiveTranslationPage";
 import MySignsPage from "./pages/MySignsPage";
@@ -76,6 +77,15 @@ export default function App() {
               element={
                 <ProtectedRoute allowedRoles={['admin', 'operator', 'citizen']}>
                   <MySignsPage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/profile"
+              element={
+                <ProtectedRoute allowedRoles={['admin', 'operator', 'citizen']}>
+                  <ProfilePage />
                 </ProtectedRoute>
               }
             />

@@ -24,7 +24,12 @@ const translations = {
     btnSignUp: "Sign Up",
     haveAccountText: "Already have an account?",
     signInLinkText: "Sign In",
-    errorInvalid: "Failed to create account. Please try again.",
+    errors: {
+      over_email_send_rate_limit: "Too many sign-ups right now, so we could not send the confirmation email. Please try again in an hour.",
+      weak_password: "This password is too weak. Please choose a longer one.",
+      user_already_exists: "This email already has an account. Please sign in.",
+      other: "Failed to create account. Please try again.",
+    },
     confirmEmail: "Almost done! Check your email and click the link, then sign in."
   },
   hi: {
@@ -48,7 +53,12 @@ const translations = {
     btnSignUp: "साइन अप करें",
     haveAccountText: "क्या आपके पास पहले से खाता है?",
     signInLinkText: "साइन इन करें",
-    errorInvalid: "खाता बनाने में विफल। कृपया पुन: प्रयास करें।",
+    errors: {
+      over_email_send_rate_limit: "अभी बहुत सारे साइन अप हो रहे हैं, इसलिए पुष्टि ईमेल नहीं भेजा जा सका। कृपया एक घंटे बाद फिर प्रयास करें।",
+      weak_password: "यह पासवर्ड कमज़ोर है। कृपया लंबा पासवर्ड चुनें।",
+      user_already_exists: "इस ईमेल से खाता पहले से बना है। कृपया साइन इन करें।",
+      other: "खाता बनाने में विफल। कृपया पुन: प्रयास करें।",
+    },
     confirmEmail: "लगभग हो गया! अपना ईमेल देखें, लिंक पर क्लिक करें, फिर साइन इन करें।"
   }
 };
@@ -59,7 +69,7 @@ export default function SignupPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [alertError, setAlertError] = useState(false);
+  const [errorCode, setErrorCode] = useState(null);
   const [confirmNotice, setConfirmNotice] = useState(false);
 
   const { signup } = useAuth();
@@ -68,7 +78,7 @@ export default function SignupPage() {
 
   const handleSignupSubmit = async (e) => {
     e.preventDefault();
-    setAlertError(false);
+    setErrorCode(null);
     setConfirmNotice(false);
 
     try {
@@ -78,8 +88,8 @@ export default function SignupPage() {
         return;
       }
       navigate('/learning');
-    } catch (err) {
-      setAlertError(true);
+    } catch (error) {
+      setErrorCode(error.code in t.errors ? error.code : 'other');
     }
   };
 
@@ -197,11 +207,11 @@ export default function SignupPage() {
             </div>
           )}
 
-          {alertError && (
+          {errorCode && (
             <div className="bg-[#ffdad6] border border-[#ba1a1a]/20 p-md rounded-xl text-[#ba1a1a] flex items-start gap-sm select-none">
               <span className="material-symbols-outlined text-[20px] select-none shrink-0 mt-[2px]">error</span>
               <p className="font-label-sm text-label-sm font-bold leading-normal">
-                {t.errorInvalid}
+                {t.errors[errorCode]}
               </p>
             </div>
           )}
@@ -221,7 +231,7 @@ export default function SignupPage() {
                 <input 
                   type="text" 
                   value={name}
-                  onChange={e => { setName(e.target.value); setAlertError(false); }}
+                  onChange={e => { setName(e.target.value); setErrorCode(null); }}
                   placeholder={t.namePlaceholder}
                   required
                   className="w-full pl-10 pr-4 py-3 bg-white border border-[#D1E4F8] rounded-xl focus:outline-none focus:border-[#2C7BE5] focus:ring-1 focus:ring-[#2C7BE5] text-sm text-on-surface font-sans"
@@ -241,7 +251,7 @@ export default function SignupPage() {
                 <input 
                   type="email" 
                   value={email}
-                  onChange={e => { setEmail(e.target.value); setAlertError(false); }}
+                  onChange={e => { setEmail(e.target.value); setErrorCode(null); }}
                   placeholder={t.emailPlaceholder}
                   required
                   className="w-full pl-10 pr-4 py-3 bg-white border border-[#D1E4F8] rounded-xl focus:outline-none focus:border-[#2C7BE5] focus:ring-1 focus:ring-[#2C7BE5] text-sm text-on-surface font-sans"
@@ -261,7 +271,7 @@ export default function SignupPage() {
                 <input 
                   type={showPassword ? 'text' : 'password'} 
                   value={password}
-                  onChange={e => { setPassword(e.target.value); setAlertError(false); }}
+                  onChange={e => { setPassword(e.target.value); setErrorCode(null); }}
                   placeholder={t.passwordPlaceholder}
                   required
                   className="w-full pl-10 pr-10 py-3 bg-white border border-[#D1E4F8] rounded-xl focus:outline-none focus:border-[#2C7BE5] focus:ring-1 focus:ring-[#2C7BE5] text-sm text-on-surface font-sans"

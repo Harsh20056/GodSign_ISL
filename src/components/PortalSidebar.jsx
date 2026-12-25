@@ -11,6 +11,7 @@ const LINKS = [
   { id: 'practice', to: '/practice/1', icon: 'sign_language', en: 'Practice', hi: 'अभ्यास', roles: EVERYONE },
   { id: 'certificate', to: '/learning-complete', icon: 'workspace_premium', en: 'My Certificate', hi: 'मेरा प्रमाण पत्र', roles: EVERYONE },
   { id: 'reports', to: '/reports', icon: 'analytics', en: 'Reports', hi: 'रिपोर्ट', roles: STAFF },
+  { id: 'profile', to: '/profile', icon: 'account_circle', en: 'Profile', hi: 'प्रोफ़ाइल', roles: EVERYONE },
 ];
 
 const itemClass =
