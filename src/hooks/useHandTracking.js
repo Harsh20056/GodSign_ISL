@@ -1,201 +1,173 @@
-"use strict";
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { cameraError, toCameraErrorCode } from '../utils/cameraErrors';
 
 /**
- * React hook for MediaPipe Hands real-time hand tracking.
- * Provides webcam capture, hand landmark detection, and cleanup.
- */
-
-import { useState, useRef, useEffect, useCallback } from 'react';
-
-/**
- * MediaPipe Hands custom hook for real-time hand gesture recognition.
+ * Runs the webcam through MediaPipe Hands, entirely in the browser.
+ * Video frames are never uploaded.
  *
- * @returns {object} Hand tracking state and controls
- * @property {boolean} cameraActive - Whether camera is active
- * @property {Array} landmarks - Detected hand landmarks (or null if not detected)
- * @property {string} error - Error message (or null if no error)
- * @property {Function} startCamera - Function to start camera
- * @property {Function} stopCamera - Function to stop camera
+ * Give the returned videoRef to a visible <video> and canvasRef to a hidden <canvas>.
+ * error is a key of CAMERA_ERROR_MESSAGES, so pages can show it in any language.
+ * onHands (optional) is called after every frame with the detected hands and the
+ * picture's width / height.
  */
 
-const useHandTracking = () => {
-  const [cameraActive, setCameraActive] = useState(false);
-  const [landmarks, setLandmarks] = useState(null);
-  const [error, setError] = useState(null);
+const MEDIAPIPE_URL = 'https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240';
 
-  // Store MediaPipe instance and stream reference in closure
-  const handsRef = useRef(null);
+let scriptPromise = null;
+
+const loadMediaPipe = () => {
+  if (window.Hands) return Promise.resolve();
+  if (!scriptPromise) {
+    scriptPromise = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = `${MEDIAPIPE_URL}/hands.js`;
+      script.onload = resolve;
+      script.onerror = () => {
+        scriptPromise = null; // allow another attempt
+        script.remove();
+        reject(cameraError('modelFailed'));
+      };
+      document.head.appendChild(script);
+    });
+  }
+  return scriptPromise;
+};
+
+const createHandModel = async (onResults) => {
+  await loadMediaPipe();
+  const model = new window.Hands({ locateFile: (file) => `${MEDIAPIPE_URL}/${file}` });
+  model.setOptions({
+    maxNumHands: 2,
+    modelComplexity: 1,
+    minDetectionConfidence: 0.3, // below the usual 0.5, to find the second hand more often
+    minTrackingConfidence: 0.5,
+  });
+  model.onResults(onResults);
+  await model.initialize();
+  return model;
+};
+
+export default function useHandTracking({ onHands } = {}) {
+  const [cameraActive, setCameraActive] = useState(false);
+  const [cameraLoading, setCameraLoading] = useState(false);
+  const [hands, setHands] = useState([]);
+  const [error, setError] = useState(null);
+  const [videoSize, setVideoSize] = useState({ width: 640, height: 480 });
+
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
   const streamRef = useRef(null);
-  const cameraActiveRef = useRef(false);
-  const startingRef = useRef(false);
-  const frameRequestRef = useRef(null);
+  const modelRef = useRef(null);
+  const onHandsRef = useRef(onHands);
 
-  /**
-   * Initialize MediaPipe Hands with optimal configuration
-   */
-  const initializeMediaPipe = useCallback(async () => {
-    if (!window.Hands) {
-      await new Promise((resolve, reject) => {
-        const script = document.createElement('script');
-        script.src = 'https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js';
-        script.onload = resolve;
-        script.onerror = () => reject(new Error('Hand tracking model could not be loaded'));
-        document.head.appendChild(script);
-      });
-    }
+  // Every start or stop gets a new number. Slow steps compare it to know
+  // whether the camera was stopped while they were still waiting.
+  const sessionRef = useRef(0);
 
-    const hands = new window.Hands({
-      locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/${file}`
-    });
+  useEffect(() => {
+    onHandsRef.current = onHands;
+  }, [onHands]);
 
-    hands.setOptions({
-      maxNumHands: 2,
-      modelComplexity: 0,
-      minDetectionConfidence: 0.5,
-      minTrackingConfidence: 0.5
-    });
-
-    hands.onResults((results) => {
-      if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
-        const formattedHands = results.multiHandLandmarks.map((hand) => (
-          hand.map((landmark) => ({
-            x: landmark.x,
-            y: landmark.y,
-            z: landmark.z
-          }))
-        ));
-        setLandmarks(formattedHands);
-      } else {
-        setLandmarks(null);
-      }
-    });
-
-    await hands.initialize();
-
-    return hands;
+  const stopCamera = useCallback(() => {
+    sessionRef.current += 1;
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    streamRef.current = null;
+    if (videoRef.current) videoRef.current.srcObject = null;
+    modelRef.current?.close();
+    modelRef.current = null;
+    setCameraActive(false);
+    setCameraLoading(false);
+    setHands([]);
+    onHandsRef.current?.([], 1);
   }, []);
 
-  /**
-   * Start the camera and initialize MediaPipe
-   */
   const startCamera = useCallback(async () => {
-    if (startingRef.current || cameraActiveRef.current) {
-      return;
-    }
+    stopCamera();
+    const session = sessionRef.current;
+    const isCurrent = () => sessionRef.current === session;
 
-    startingRef.current = true;
+    setError(null);
+    setCameraLoading(true);
+
     try {
-      // Request camera access
-      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        streamRef.current = stream;
+      if (!navigator.mediaDevices?.getUserMedia) {
+        throw cameraError('unsupported');
       }
 
-      // Wait for video to be ready
-      await new Promise((resolve) => {
-        if (videoRef.current && videoRef.current.readyState >= 1) {
-          resolve();
-        } else if (videoRef.current) {
-          videoRef.current.onloadedmetadata = () => resolve();
-        } else {
-          resolve();
-        }
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { width: { ideal: 640 }, height: { ideal: 480 } },
+      });
+      if (!isCurrent()) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
+
+      streamRef.current = stream;
+      stream.getVideoTracks()[0].addEventListener('ended', () => {
+        if (!isCurrent()) return;
+        stopCamera();
+        setError('disconnected');
       });
 
-      await videoRef.current?.play();
+      const video = videoRef.current;
+      video.srcObject = stream;
+      await video.play();
+      if (!isCurrent()) return;
+      setVideoSize({ width: video.videoWidth || 640, height: video.videoHeight || 480 });
       setCameraActive(true);
-      cameraActiveRef.current = true;
-      setError(null);
 
-      // Camera access is useful even if the optional hand model is unavailable.
-      try {
-        if (!handsRef.current) {
-          handsRef.current = await initializeMediaPipe();
-        }
-      } catch (modelError) {
-        console.error('Error loading hand tracking:', modelError);
-        setError(`Hand tracking unavailable: ${modelError.message}`);
+      const model = await createHandModel((results) => {
+        if (!isCurrent()) return;
+        const detected = results.multiHandLandmarks ?? [];
+        setHands(detected);
+        onHandsRef.current?.(detected, video.videoWidth / video.videoHeight);
+      });
+      if (!isCurrent()) {
+        model.close();
+        return;
       }
+      modelRef.current = model;
+      setCameraLoading(false);
 
       const processFrame = async () => {
-        if (videoRef.current && canvasRef.current && handsRef.current && cameraActiveRef.current) {
-          const canvas = canvasRef.current;
-          const context = canvas.getContext('2d');
-          canvas.width = videoRef.current.videoWidth;
-          canvas.height = videoRef.current.videoHeight;
-          context.drawImage(videoRef.current, 0, 0, canvas.width, canvas.height);
-
+        if (!isCurrent()) return;
+        const canvas = canvasRef.current;
+        if (canvas && video.readyState >= 2 && video.videoWidth > 0) {
+          canvas.width = video.videoWidth;
+          canvas.height = video.videoHeight;
+          canvas.getContext('2d').drawImage(video, 0, 0);
           try {
-            await handsRef.current.send({ image: canvas });
+            await model.send({ image: canvas });
           } catch (inferenceError) {
-            console.error('MediaPipe inference failed:', inferenceError);
-            setError(`Hand detection unavailable: ${inferenceError.message}`);
-          }
-
-          if (cameraActiveRef.current) {
-            frameRequestRef.current = requestAnimationFrame(processFrame);
+            if (!isCurrent()) return;
+            console.error('Hand tracking failed:', inferenceError);
+            stopCamera();
+            setError('trackingFailed');
+            return;
           }
         }
+        if (isCurrent()) requestAnimationFrame(processFrame);
       };
-
       processFrame();
-    } catch (err) {
-      console.error('Error accessing camera:', err);
-      setError(`Camera access denied: ${err.message}`);
-      setCameraActive(false);
-    } finally {
-      startingRef.current = false;
-    }
-  }, [initializeMediaPipe]);
-
-  /**
-   * Stop camera and clean up resources
-   */
-  const stopCamera = useCallback(() => {
-    if (frameRequestRef.current) {
-      cancelAnimationFrame(frameRequestRef.current);
-      frameRequestRef.current = null;
-    }
-
-    if (streamRef.current) {
-      const tracks = streamRef.current.getTracks();
-      tracks.forEach((track) => track.stop());
-      streamRef.current = null;
-    }
-
-    if (videoRef.current) {
-      videoRef.current.srcObject = null;
-    }
-
-    setCameraActive(false);
-    cameraActiveRef.current = false;
-    setLandmarks(null);
-  }, []);
-
-  // Cleanup on unmount
-  useEffect(() => {
-    return () => {
+    } catch (startError) {
+      if (!isCurrent()) return;
+      console.error('Could not start the camera:', startError);
       stopCamera();
-      if (handsRef.current) {
-        handsRef.current.close();
-        handsRef.current = null;
-      }
-    };
+      setError(toCameraErrorCode(startError));
+    }
   }, [stopCamera]);
+
+  useEffect(() => stopCamera, [stopCamera]);
 
   return {
     cameraActive,
-    landmarks,
+    cameraLoading,
+    hands,
     error,
+    videoSize,
+    videoRef,
+    canvasRef,
     startCamera,
     stopCamera,
-    videoRef,
-    canvasRef
   };
-};
-
-export default useHandTracking;
+}

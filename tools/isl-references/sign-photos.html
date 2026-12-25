@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <title>ISL sign photos</title>
+  <body>
+    <h1>Saving one photo per letter</h1>
+    <p id="status">Starting…</p>
+    <script type="module">
+      const SIZE = 480;
+      const canvas = Object.assign(document.createElement('canvas'), { width: SIZE, height: SIZE });
+      const context = canvas.getContext('2d');
+      context.imageSmoothingQuality = 'high';
+
+      const signs = await (await fetch('/sign-photo-list')).json();
+      for (const { letter, file, crop } of signs) {
+        const url = `/photo?letter=${letter}&file=${encodeURIComponent(file)}`;
+        const image = await createImageBitmap(await (await fetch(url)).blob());
+        const side = crop.size * image.width; // the dataset's photos are square
+        context.drawImage(image, crop.x * image.width, crop.y * image.height, side, side, 0, 0, SIZE, SIZE);
+
+        const photo = await new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', 0.82));
+        await fetch(`/sign-photo?letter=${letter}`, { method: 'POST', body: photo });
+      }
+      document.querySelector('#status').textContent = `Done. Saved ${signs.length} photos.`;
+    </script>
+  </body>
+</html>

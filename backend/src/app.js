@@ -370,7 +370,7 @@ app.get('/api/reports/summary', async (req, res) => {
   try {
     const { data: staffData, error: staffErr } = await supabaseAdmin.from('staff_roster').select('*');
     if (!staffErr && staffData && staffData.length > 0) {
-      staffRoster = staffData;
+      staffRoster = staffData.map(({ last_active, ...staff }) => ({ ...staff, lastActive: last_active }));
     }
   } catch (err) {
     console.warn("Supabase staff roster fetch note:", err.message);

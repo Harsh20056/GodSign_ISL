@@ -5,6 +5,8 @@ import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
 import confetti from "canvas-confetti";
 import { getProgress, markLessonComplete, resetProgress } from "../utils/progress";
+import { LETTERS } from "../data/letters";
+import LetterPicker from "../components/LetterPicker";
 
 const translations = {
   en: {
@@ -21,8 +23,10 @@ const translations = {
     headerTitle: "Course Completion & Certification",
     subtitle: "Track your progress and unlock your official ISL proficiency certificate.",
     progressTitle: "Your Progress",
+    progressCount: (done, total) => `Completed ${done} of ${total} letters. Choose a letter to practise it.`,
+    letters: "Letters",
     certLockedTitle: "Certificate Locked",
-    certLockedDesc: "Complete all lessons in the Practice/Learning page to unlock your PDF Certificate. The certificate will verify your proficiency in basic ISL communication for government service delivery.",
+    certLockedDesc: "Pass all 26 letters, A to Z, in Practice to unlock your PDF Certificate. The certificate will verify your proficiency in basic ISL communication for government service delivery.",
     certUnlockedTitle: "Certificate Unlocked 🎉",
     certUnlockedDesc: "Congratulations! You have successfully completed all ISL training modules. Enter your name below to generate your official PDF Certificate.",
     inputNamePlaceholder: "Enter your full name for certificate",
@@ -50,8 +54,10 @@ const translations = {
     headerTitle: "पाठ्यक्रम पूर्णता एवं प्रमाणन",
     subtitle: "अपनी प्रगति को ट्रैक करें और अपना आधिकारिक आईएसएल प्रवीणता प्रमाणपत्र अनलॉक करें।",
     progressTitle: "आपकी प्रगति",
+    progressCount: (done, total) => `${total} में से ${done} अक्षर पूरे हुए। अभ्यास के लिए कोई अक्षर चुनें।`,
+    letters: "अक्षर",
     certLockedTitle: "प्रमाणपत्र लॉक है",
-    certLockedDesc: "अपना पीडीएफ प्रमाणपत्र अनलॉक करने के लिए अभ्यास/शिक्षण पृष्ठ में सभी पाठ पूरे करें। प्रमाणपत्र सरकारी सेवा वितरण के लिए बुनियादी आईएसएल संचार में आपकी प्रवीणता को सत्यापित करेगा।",
+    certLockedDesc: "अपना पीडीएफ प्रमाणपत्र अनलॉक करने के लिए अभ्यास में A से Z तक सभी 26 अक्षर पास करें। प्रमाणपत्र सरकारी सेवा वितरण के लिए बुनियादी आईएसएल संचार में आपकी प्रवीणता को सत्यापित करेगा।",
     certUnlockedTitle: "प्रमाणपत्र अनलॉक हो गया 🎉",
     certUnlockedDesc: "बधाई हो! आपने सभी आईएसएल प्रशिक्षण मॉड्यूल सफलतापूर्वक पूरे कर लिए हैं। अपना आधिकारिक पीडीएफ प्रमाणपत्र बनाने के लिए नीचे अपना नाम दर्ज करें।",
     inputNamePlaceholder: "प्रमाणपत्र के लिए अपना पूरा नाम दर्ज करें",
@@ -79,6 +85,8 @@ export default function LearningCompletePage() {
   const certRef = useRef(null);
 
   const t = translations[lang];
+  const completedLetters = new Set(progressState.completedIds.map((id) => LETTERS[id - 1]));
+  const nextLessonId = LETTERS.findIndex((letter) => !completedLetters.has(letter)) + 1 || 1;
 
   useEffect(() => {
     if (user?.name && !userName) {
@@ -139,9 +147,7 @@ export default function LearningCompletePage() {
   };
 
   const handleUnlockDemo = () => {
-    for (let i = 1; i <= 5; i++) {
-      markLessonComplete(i, userId);
-    }
+    LETTERS.forEach((_, index) => markLessonComplete(index + 1, userId));
     setProgressState(getProgress(userId));
   };
 
@@ -362,7 +368,7 @@ export default function LearningCompletePage() {
                 <div>
                   <h3 className="font-headline-md text-headline-md font-bold text-navy">{t.progressTitle}</h3>
                   <p className="font-body-md text-body-md text-on-surface-variant mt-xs">
-                    Completed {progressState.completedCount} of {progressState.totalLessons} Lessons
+                    {t.progressCount(progressState.completedCount, progressState.totalLessons)}
                   </p>
                 </div>
                 <div className="font-display-md text-display-md font-black text-primary">
@@ -370,19 +376,22 @@ export default function LearningCompletePage() {
                 </div>
               </div>
 
-              {/* Segmented Progress Bar */}
-              <div className="grid grid-cols-5 gap-sm pt-xs">
-                {[1, 2, 3, 4, 5].map((idx) => (
-                  <div
-                    key={idx}
-                    className={`h-3 rounded-full transition-all duration-500 ${
-                      idx <= progressState.completedCount
-                        ? 'bg-primary shadow-xs'
-                        : 'bg-surface-container-high border border-outline-variant/40'
-                    }`}
-                  />
-                ))}
+              <div
+                role="progressbar"
+                aria-label={t.progressTitle}
+                aria-valuenow={progressState.percentage}
+                className="h-3 rounded-full bg-surface-container-high overflow-hidden"
+              >
+                <div
+                  className="h-full bg-primary transition-all duration-500"
+                  style={{ width: `${progressState.percentage}%` }}
+                />
               </div>
+              <LetterPicker
+                done={completedLetters}
+                onSelect={(letter) => navigate(`/practice/${LETTERS.indexOf(letter) + 1}`)}
+                label={t.letters}
+              />
             </div>
 
             {/* Card 2: Certificate Status */}
@@ -465,7 +474,7 @@ export default function LearningCompletePage() {
               </button>
 
               <button
-                onClick={() => navigate('/practice/1')}
+                onClick={() => navigate(`/practice/${nextLessonId}`)}
                 className="px-lg py-sm bg-primary hover:bg-primary/90 text-white font-bold rounded-xl shadow-xs transition flex items-center gap-xs cursor-pointer active:scale-95"
               >
                 <span className="material-symbols-outlined text-[20px]">school</span>

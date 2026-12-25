@@ -346,6 +346,14 @@ export default function DashboardPage() {
           </a>
           
           <a 
+            onClick={() => navigate('/live-translation')}
+            className="flex items-center gap-md px-md py-sm rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors cursor-pointer"
+          >
+            <span className="material-symbols-outlined select-none">translate</span>
+            <span className="font-label-md text-label-md">{lang === 'en' ? 'Live Translation' : 'लाइव अनुवाद'}</span>
+          </a>
+
+          <a 
             onClick={() => navigate('/learning')}
             className="flex items-center gap-md px-md py-sm rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors cursor-pointer"
           >

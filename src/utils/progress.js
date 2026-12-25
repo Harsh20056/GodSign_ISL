@@ -1,20 +1,7 @@
-const TOTAL_LESSONS = 5;
+import { LETTERS } from '../data/letters.js';
 
-// Default demo progress mappings by department/account (60% to 80% for police/health/revenue/transport)
-const defaultCompletedByAccount = {
-  'police@godsign.gov.in': [1, 2, 3, 4],   // 80% (4 of 5)
-  'police': [1, 2, 3, 4],
-  'health@godsign.gov.in': [1, 2, 3],      // 60% (3 of 5)
-  'health': [1, 2, 3],
-  'revenue@godsign.gov.in': [1, 2, 3, 4],  // 80% (4 of 5)
-  'revenue': [1, 2, 3, 4],
-  'transport@godsign.gov.in': [1, 2, 3],   // 60% (3 of 5)
-  'transport': [1, 2, 3],
-  'admin@godsign.gov.in': [1, 2, 3, 4, 5], // 100% (5 of 5)
-  'admin': [1, 2, 3, 4, 5],
-  'citizen@godsign.gov.in': [1, 2],        // 40% (2 of 5)
-  'citizen': [1, 2]
-};
+// The certificate needs every lesson, one for each letter A-Z.
+const TOTAL_LESSONS = LETTERS.length;
 
 // Helper to determine the storage key scoped to the specific user account
 const getUserKeyAndId = (userIdentifier) => {
@@ -51,41 +38,26 @@ const getUserKeyAndId = (userIdentifier) => {
   };
 };
 
-export const markLessonComplete = (lessonId, userIdentifier) => {
-  const { key, sanitizedId } = getUserKeyAndId(userIdentifier);
-  const raw = localStorage.getItem(key);
-  let completed;
-  if (raw !== null) {
-    completed = JSON.parse(raw);
-  } else {
-    const defaultList = defaultCompletedByAccount[sanitizedId] || [1, 2, 3, 4];
-    completed = [...defaultList];
-  }
+const readCompletedIds = (key) => {
+  const saved = JSON.parse(localStorage.getItem(key) ?? '[]');
+  return [...new Set(saved)].filter((lessonId) => lessonId >= 1 && lessonId <= TOTAL_LESSONS);
+};
 
-  if (!completed.includes(lessonId)) {
-    completed.push(lessonId);
-  }
-  localStorage.setItem(key, JSON.stringify(completed));
+export const markLessonComplete = (lessonId, userIdentifier) => {
+  const { key } = getUserKeyAndId(userIdentifier);
+  localStorage.setItem(key, JSON.stringify([...new Set([...readCompletedIds(key), lessonId])]));
 };
 
 export const getProgress = (userIdentifier) => {
-  const { key, sanitizedId } = getUserKeyAndId(userIdentifier);
-  const raw = localStorage.getItem(key);
-  let completed;
+  const { key } = getUserKeyAndId(userIdentifier);
+  const completedIds = readCompletedIds(key);
 
-  if (raw !== null) {
-    completed = JSON.parse(raw);
-  } else {
-    // If no custom local edits exist yet, load default account modules (e.g. 80% for police, 60% for health, etc.)
-    completed = defaultCompletedByAccount[sanitizedId] || [1, 2, 3, 4];
-  }
-
-  const percentage = Math.round((completed.length / TOTAL_LESSONS) * 100);
   return {
-    completedCount: completed.length,
+    completedIds,
+    completedCount: completedIds.length,
     totalLessons: TOTAL_LESSONS,
-    percentage: Math.min(percentage, 100),
-    isCourseComplete: completed.length >= TOTAL_LESSONS
+    percentage: Math.floor((completedIds.length / TOTAL_LESSONS) * 100),
+    isCourseComplete: completedIds.length === TOTAL_LESSONS
   };
 };
 

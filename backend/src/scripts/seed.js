@@ -163,11 +163,11 @@ const lessonsToSeed = [
 ];
 
 const staffRosterToSeed = [
-  { name: "Rajesh Kumar", role: "Inspector", lessons: "30/30", lastActive: "Today", status: "certified" },
-  { name: "Anita Singh", role: "Sub-Inspector", lessons: "24/30", lastActive: "Yesterday", status: "progress" },
-  { name: "Amit Patel", role: "Constable", lessons: "12/30", lastActive: "3 days ago", status: "progress" },
-  { name: "Priya Verma", role: "Desk Officer", lessons: "2/30", lastActive: "1 week ago", status: "progress" },
-  { name: "Suresh Rao", role: "Assistant", lessons: "0/30", lastActive: "Never", status: "not_started" }
+  { id: 1, name: "Rajesh Kumar", role: "Inspector", lessons: "30/30", last_active: "Today", status: "certified" },
+  { id: 2, name: "Anita Singh", role: "Sub-Inspector", lessons: "24/30", last_active: "Yesterday", status: "progress" },
+  { id: 3, name: "Amit Patel", role: "Constable", lessons: "12/30", last_active: "3 days ago", status: "progress" },
+  { id: 4, name: "Priya Verma", role: "Desk Officer", lessons: "2/30", last_active: "1 week ago", status: "progress" },
+  { id: 5, name: "Suresh Rao", role: "Assistant", lessons: "0/30", last_active: "Never", status: "not_started" }
 ];
 
 const seedDB = async () => {
@@ -200,7 +200,7 @@ const seedDB = async () => {
         continue;
       }
 
-      await supabaseAdmin
+      const { error: profileError } = await supabaseAdmin
         .from('profiles')
         .upsert({
           id: authUser.user.id,
@@ -208,6 +208,10 @@ const seedDB = async () => {
           role: u.role,
           department: u.department,
         });
+      if (profileError) {
+        console.warn(`Profile creation issue for ${u.email}:`, profileError.message);
+        continue;
+      }
       console.log(`Successfully seeded user: ${u.email}`);
     }
 

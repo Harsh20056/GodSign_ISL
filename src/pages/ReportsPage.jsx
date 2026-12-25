@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import PortalSidebar from '../components/PortalSidebar';
 
 const translations = {
   en: {
@@ -172,12 +172,11 @@ const monthlyData = [
 ];
 
 export default function ReportsPage() {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const [lang, setLang] = useState('en');
   const [auditRequested, setAuditRequested] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
-  const navigate = useNavigate();
   const t = translations[lang];
 
   const getDepartmentStation = () => {
@@ -209,87 +208,10 @@ export default function ReportsPage() {
     <div className="bg-surface font-body-md text-on-surface h-screen flex overflow-hidden transition-colors duration-300">
 
       {/* Sidebar Navigation */}
-      <nav className="bg-surface-container-low border-r border-outline-variant fixed left-0 top-0 h-full flex flex-col z-50 w-64 select-none">
-
-        {/* Sidebar Brand Header */}
-        <div
-          onClick={() => navigate('/')}
-          className="p-lg border-b border-outline-variant flex items-center gap-sm cursor-pointer hover:opacity-90"
-        >
-          <span className="material-symbols-outlined text-primary text-3xl select-none" style={{ fontVariationSettings: "'FILL' 1" }}>
-            sign_language
-          </span>
-          <div>
-            <h1 className="font-headline-md text-headline-md font-black text-on-surface leading-tight">
-              {t.brandName}
-            </h1>
-            <p className="font-label-sm text-label-sm text-on-surface-variant">
-              {t.brandSub}
-            </p>
-          </div>
-        </div>
-
-        {/* Sidebar Links */}
-        <div className="flex-1 py-md flex flex-col gap-xs px-sm overflow-y-auto">
-          <a
-            onClick={() => navigate('/dashboard')}
-            className="flex items-center gap-md text-on-surface-variant px-md py-sm hover:bg-surface-container-highest rounded-xl font-label-md text-label-md transition-all cursor-pointer"
-          >
-            <span className="material-symbols-outlined select-none">home</span>
-            {t.navHome}
-          </a>
-
-          <a className="flex items-center gap-md text-on-surface-variant px-md py-sm hover:bg-surface-container-highest rounded-xl font-label-md text-label-md transition-all cursor-not-allowed opacity-60">
-            <span className="material-symbols-outlined select-none">translate</span>
-            {t.navTranslation}
-          </a>
-
-          <a
-            onClick={() => navigate('/learning')}
-            className="flex items-center gap-md text-on-surface-variant px-md py-sm hover:bg-surface-container-highest rounded-xl font-label-md text-label-md transition-all cursor-pointer"
-          >
-            <span className="material-symbols-outlined select-none">school</span>
-            {t.navLearning}
-          </a>
-
-          <a className="flex items-center gap-md bg-secondary-container text-on-secondary-container rounded-xl px-md py-sm font-label-md text-label-md font-bold scale-95 transition-all select-none">
-            <span className="material-symbols-outlined select-none" style={{ fontVariationSettings: "'FILL' 1" }}>
-              analytics
-            </span>
-            {t.navReports}
-          </a>
-
-          <div className="mt-xl px-sm">
-            <button
-              onClick={() => navigate('/learning')}
-              className="w-full bg-primary text-on-primary font-label-md text-label-md py-sm rounded-xl hover:bg-primary-container active:scale-95 transition-all cursor-pointer font-semibold shadow-sm"
-            >
-              {t.btnStartCert}
-            </button>
-          </div>
-        </div>
-
-        {/* Footer Links */}
-        <div className="p-sm border-t border-outline-variant flex flex-col gap-xs">
-          <a className="flex items-center gap-md text-on-surface-variant px-md py-sm hover:bg-surface-container-highest rounded-xl font-label-md text-label-md transition-all cursor-pointer">
-            <span className="material-symbols-outlined select-none">help</span>
-            {t.navHelp}
-          </a>
-          <a
-            onClick={async () => {
-              await logout();
-              navigate('/login');
-            }}
-            className="flex items-center gap-md text-on-surface-variant px-md py-sm hover:bg-error-container hover:text-error rounded-xl font-label-md text-label-md transition-all cursor-pointer"
-          >
-            <span className="material-symbols-outlined select-none">logout</span>
-            {t.navLogout}
-          </a>
-        </div>
-      </nav>
+      <PortalSidebar active="reports" lang={lang} />
 
       {/* Main Content Area */}
-      <main className="ml-64 flex-1 flex flex-col h-full bg-[#EAF3FC] overflow-y-auto">
+      <main className="ml-16 lg:ml-64 flex-1 flex flex-col h-full bg-[#EAF3FC] overflow-y-auto">
 
         {/* Top App Bar Header */}
         <header className="bg-surface border-b border-outline-variant flex justify-between items-center w-full px-lg h-16 z-40 shrink-0 select-none">

@@ -197,6 +197,12 @@ Contributions, issues, and feature requests are welcome! Feel free to check the 
 
 ---
 
+## 🙏 Dataset Credit
+
+The ISL letter examples are hand points extracted from, and the 26 letter photos in `public/signs` are cropped and resized from, *A Multimodal Indian Sign Language Dataset for English and Marathi Alphabet Signs and Numerical Digits with Pose and Skin Segmentation Representations* by Hambir et al., Mendeley Data, V3, [doi:10.17632/2tj6c7pzfk.3](https://data.mendeley.com/datasets/2tj6c7pzfk/3), licensed under CC BY 4.0. See [tools/isl-references](tools/isl-references/README.md) for how they were made.
+
+---
+
 ## 📄 License
 
 This project is created for **Yuva 6.0 Hackathon**. Distributed under the MIT License.

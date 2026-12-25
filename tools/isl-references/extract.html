@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <title>ISL landmark extraction</title>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js"></script>
+  <body>
+    <h1>Reading hand points from ISL photos</h1>
+    <p id="status">Loading the hand model…</p>
+    <script type="module">
+      const status = document.querySelector('#status');
+      const canvas = document.createElement('canvas');
+      const context = canvas.getContext('2d');
+      const round = (value) => Math.round(value * 1e5) / 1e5;
+
+      let latest;
+      const model = new Hands({
+        locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/${file}`,
+      });
+      model.setOptions({ maxNumHands: 2, modelComplexity: 1, minDetectionConfidence: 0.5, minTrackingConfidence: 0.5 });
+      model.onResults((results) => (latest = results.multiHandLandmarks ?? []));
+      await model.initialize();
+
+      const letters = new URLSearchParams(location.search).get('letters') ?? 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      const allPhotos = await (await fetch('/photos')).json();
+
+      for (const letter of letters) {
+        const photos = allPhotos.filter((photo) => photo.letter === letter);
+        const output = [];
+        for (const { file } of photos) {
+          const url = `/photo?letter=${letter}&file=${encodeURIComponent(file)}`;
+          const image = await createImageBitmap(await (await fetch(url)).blob());
+          canvas.width = image.width;
+          canvas.height = image.height;
+          context.drawImage(image, 0, 0);
+
+          model.reset(); // every photo is read on its own
+          latest = [];
+          await model.send({ image: canvas });
+
+          output.push({
+            file,
+            aspect: round(image.width / image.height),
+            hands: latest.map((hand) => hand.map((p) => [p.x, p.y, p.z].map(round))),
+          });
+          status.textContent = `${letter}: ${output.length} of ${photos.length}`;
+        }
+        await fetch(`/landmarks?letter=${letter}`, { method: 'POST', body: JSON.stringify(output) });
+      }
+      status.textContent = 'Done';
+    </script>
+  </body>
+</html>

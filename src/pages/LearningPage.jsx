@@ -1,18 +1,9 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import useHandTracking from '../hooks/useHandTracking';
-import { normalizeLandmarks, normalizeReferenceVector, findBestMatch, getFeedbackText } from '../utils/scoring';
-import signRefsJson from '../signRefs.json';
-
-const HAND_CONNECTIONS = [
-  [0, 1], [1, 2], [2, 3], [3, 4],
-  [0, 5], [5, 6], [6, 7], [7, 8],
-  [5, 9], [9, 10], [10, 11], [11, 12],
-  [9, 13], [13, 14], [14, 15], [15, 16],
-  [13, 17], [17, 18], [18, 19], [19, 20],
-  [0, 17]
-];
+import CameraView from '../components/CameraView';
+import PortalSidebar from '../components/PortalSidebar';
+import useSignRecognition from '../hooks/useSignRecognition';
 
 const translations = {
   en: {
@@ -36,8 +27,9 @@ const translations = {
     btnStopCamera: "Stop Camera",
     btnStartCamera: "Start Camera",
     feedbackLabel: "Feedback",
-    feedbackNeutral: "Align hand inside box to begin...",
-    feedbackSuccess: "Excellent sign match! Ready to proceed!",
+    cameraStarting: "Starting the camera...",
+    feedbackNeutral: "Sign an ISL letter to see it recognised",
+    feedbackSuccess: "ISL letter recognised",
     feedbackActive: "Adjust wrist angle slightly",
     lessonTitle: "Lesson 14 / 30 — Police Vocabulary",
     signTitle: "How to Sign: \"File a Complaint\"",
@@ -70,11 +62,12 @@ const translations = {
     nextBadge: "अगला: सिल्वर बैच (62%)",
     statusCameraActive: "कैमरा सक्रिय",
     statusCameraInactive: "कैमरा ऑफलाइन",
+    cameraStarting: "कैमरा शुरू हो रहा है...",
     btnStopCamera: "कैमरा रोकें",
     btnStartCamera: "कैमरा चालू करें",
     feedbackLabel: "फीडबैक",
-    feedbackNeutral: "शुरू करने के लिए हाथ बॉक्स के अंदर लाएं...",
-    feedbackSuccess: "उत्कृष्ट संकेत मिलान! आगे बढ़ने के लिए तैयार!",
+    feedbackNeutral: "पहचान देखने के लिए ISL अक्षर का संकेत करें",
+    feedbackSuccess: "ISL अक्षर पहचाना गया",
     feedbackActive: "कलाई के कोण को थोड़ा समायोजित करें",
     lessonTitle: "पाठ 14 / 30 — पुलिस शब्दावली",
     signTitle: "कैसे संकेत करें: \"शिकायत दर्ज करें\"",
@@ -92,7 +85,7 @@ const translations = {
 };
 
 export default function LearningPage() {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const [lang, setLang] = useState('en');
   const [practiceTriggered, setPracticeTriggered] = useState(false);
   const [isVideoPlaying, setIsVideoPlaying] = useState(false);
@@ -101,8 +94,8 @@ export default function LearningPage() {
   const t = translations[lang];
 
   // Initialize MediaPipe hand tracking when component mounts
-  const handTracking = useHandTracking();
-  const { cameraActive, error: cameraError, videoRef, canvasRef, startCamera, stopCamera } = handTracking;
+  const camera = useSignRecognition();
+  const { cameraActive, detection, startCamera, stopCamera } = camera;
 
   // Start camera when component mounts
   useEffect(() => {
@@ -110,49 +103,9 @@ export default function LearningPage() {
     return () => stopCamera();
   }, [startCamera, stopCamera]);
 
-  // Load reference vectors from JSON (memoized)
-  const signReferenceData = useMemo(() => {
-    const vectors = [];
-    const labels = [];
-
-    Object.keys(signRefsJson.signRefs || {}).forEach((key) => {
-      const reference = signRefsJson.signRefs[key];
-      [reference.slice(0, 63), reference.slice(63, 126)].forEach((vector) => {
-        const normalizedReference = normalizeReferenceVector(vector);
-        if (normalizedReference) {
-          vectors.push(normalizedReference);
-          labels.push(signRefsJson.labels?.[Number(key)] || `Sign ${key}`);
-        }
-      });
-    });
-
-    return { vectors, labels };
-  }, []);
-  const signRefs = signReferenceData.vectors;
-
-  // Get landmarks from hand tracking hook
-  const landmarks = handTracking.landmarks;
-
-  // Compute recognition results
-  const hands = (landmarks || []).filter((hand) => hand && hand.length >= 21);
-  const handResults = hands
-    .map((hand) => {
-      const normalized = normalizeLandmarks(hand);
-      return normalized ? findBestMatch(normalized, signRefs) : null;
-    })
-    .filter(Boolean);
-  const results = handResults.length
-    ? handResults.reduce((best, current) => current.score > best.score ? current : best)
-    : null;
-  const feedbackText = results ? getFeedbackText(results.score) : t.feedbackNeutral;
-  const score = handResults.length
-    ? Math.round(handResults.reduce((total, result) => total + result.score, 0) / handResults.length)
-    : 0;
-  const matchedSign = results ? signReferenceData.labels[results.target] : null;
-
-  const toggleLanguage = () => {
-    setLang(prev => prev === 'en' ? 'hi' : 'en');
-  };
+  const matchedLetter = detection.status === 'match' ? detection.letter : null;
+  const score = matchedLetter ? detection.score : 0;
+  const feedbackText = matchedLetter ? t.feedbackSuccess : t.feedbackNeutral;
 
   const getTopHeading = () => {
     if (!user) return t.topHeading;
@@ -182,99 +135,10 @@ export default function LearningPage() {
     <div className="bg-surface font-body-md text-on-surface h-screen flex overflow-hidden transition-colors duration-300">
       
       {/* Sidebar Navigation */}
-      <nav className="bg-surface-container-low border-r border-outline-variant fixed left-0 top-0 h-full flex flex-col z-50 w-64 select-none">
-        
-        {/* Sidebar Brand Header */}
-        <div 
-          onClick={() => navigate('/')}
-          className="p-lg border-b border-outline-variant flex items-center gap-sm cursor-pointer hover:opacity-90"
-        >
-          <span className="material-symbols-outlined text-primary text-3xl select-none" style={{ fontVariationSettings: "'FILL' 1" }}>
-            sign_language
-          </span>
-          <div>
-            <h1 className="font-headline-md text-headline-md font-black text-on-surface leading-tight">
-              {t.brandName}
-            </h1>
-            <p className="font-label-sm text-label-sm text-on-surface-variant">
-              {t.brandSub}
-            </p>
-          </div>
-        </div>
-
-        {/* Sidebar Links */}
-        <div className="flex-1 py-md flex flex-col gap-xs px-sm overflow-y-auto">
-          {user?.role !== 'citizen' && (
-            <a 
-              onClick={() => navigate('/dashboard')}
-              className="flex items-center gap-md text-on-surface-variant px-md py-sm hover:bg-surface-container-highest rounded-xl font-label-md text-label-md transition-all cursor-pointer"
-            >
-              <span className="material-symbols-outlined select-none">home</span>
-              {t.navHome}
-            </a>
-          )}
-          
-          <a className="flex items-center gap-md text-on-surface-variant px-md py-sm hover:bg-surface-container-highest rounded-xl font-label-md text-label-md transition-all cursor-not-allowed opacity-60">
-            <span className="material-symbols-outlined select-none">translate</span>
-            {t.navTranslation}
-          </a>
-          
-          <a className="flex items-center gap-md bg-secondary-container text-on-secondary-container rounded-xl px-md py-sm font-label-md text-label-md font-bold scale-95 transition-all select-none">
-            <span className="material-symbols-outlined select-none" style={{ fontVariationSettings: "'FILL' 1" }}>
-              school
-            </span>
-            {t.navLearning}
-          </a>
-          
-          <a 
-            onClick={() => navigate('/learning-complete')}
-            className="flex items-center gap-md text-on-surface-variant px-md py-sm hover:bg-surface-container-highest rounded-xl font-label-md text-label-md transition-all cursor-pointer"
-          >
-            <span className="material-symbols-outlined select-none">workspace_premium</span>
-            {lang === 'en' ? 'My Certificate' : 'मेरा प्रमाण पत्र'}
-          </a>
-          
-          {user?.role !== 'citizen' && (
-            <a 
-              onClick={() => navigate('/reports')}
-              className="flex items-center gap-md text-on-surface-variant px-md py-sm hover:bg-surface-container-highest rounded-xl font-label-md text-label-md transition-all cursor-pointer"
-            >
-              <span className="material-symbols-outlined select-none">analytics</span>
-              {t.navReports}
-            </a>
-          )}
-          
-          <div className="mt-xl px-sm">
-            <button 
-              onClick={() => navigate('/learning-complete')}
-              className="w-full bg-primary text-on-primary font-label-md text-label-md py-sm rounded-xl hover:bg-primary-container active:scale-95 transition-all cursor-pointer font-semibold shadow-sm"
-            >
-              {t.btnStartCert}
-            </button>
-          </div>
-        </div>
-
-        {/* Footer Links */}
-        <div className="p-sm border-t border-outline-variant flex flex-col gap-xs">
-          <a className="flex items-center gap-md text-on-surface-variant px-md py-sm hover:bg-surface-container-highest rounded-xl font-label-md text-label-md transition-all cursor-pointer">
-            <span className="material-symbols-outlined select-none">help</span>
-            {t.navHelp}
-          </a>
-          <a 
-            onClick={async () => {
-              await logout();
-              navigate('/login');
-            }}
-            className="flex items-center gap-md text-on-surface-variant px-md py-sm hover:bg-error-container hover:text-error rounded-xl font-label-md text-label-md transition-all cursor-pointer"
-          >
-            <span className="material-symbols-outlined select-none">logout</span>
-            {t.navLogout}
-          </a>
-        </div>
-      </nav>
+      <PortalSidebar active="learning" lang={lang} />
 
       {/* Main Content Area */}
-      <main className="ml-64 flex-1 flex flex-col h-full bg-[#EAF3FC] overflow-y-auto">
+      <main className="ml-16 lg:ml-64 flex-1 flex flex-col h-full bg-[#EAF3FC] overflow-y-auto">
         
         {/* Top Navbar */}
         <header className="bg-surface border-b border-outline-variant flex justify-between items-center w-full px-lg h-16 z-40 shrink-0 select-none">
@@ -362,70 +226,18 @@ export default function LearningPage() {
             <section className="flex-1 flex flex-col gap-md">
               <div className="bg-[#1A1A2E] rounded-xl flex-1 relative overflow-hidden flex flex-col min-h-[400px] shadow-sm border border-navy/20">
                 
-                {/* Active Camera Status Overlay */}
-                <div className={`absolute top-sm right-sm backdrop-blur-sm border px-sm py-xs rounded-md flex items-center gap-xs z-20 transition-all select-none ${cameraActive ? 'bg-[#138808]/20 border-[#138808] text-white' : 'bg-error/20 border-error text-white'}`}>
-                  <div className={`w-2 h-2 rounded-full ${cameraActive ? 'bg-[#138808] animate-pulse' : 'bg-error'}`}></div>
-                  <span className="font-label-sm text-label-sm font-semibold">
-                    {cameraActive ? t.statusCameraActive : t.statusCameraInactive}
-                  </span>
-                </div>
-
-                {/* Webcam Feed & Processing */}
-                <div className="flex-1 relative bg-black/60 flex items-center justify-center">
-                  <video
-                    ref={videoRef}
-                    autoPlay
-                    muted
-                    playsInline
-                    className={`absolute inset-0 h-full w-full object-cover -scale-x-100 ${cameraActive ? '' : 'hidden'}`}
-                    aria-label="Live camera feed"
+                {/* Webcam feed with the detected hands drawn on top */}
+                <div className="flex-1 relative">
+                  <CameraView
+                    camera={camera}
+                    lang={lang}
+                    labels={{
+                      feed: t.statusCameraActive,
+                      starting: t.cameraStarting,
+                      off: t.statusCameraInactive,
+                      loadingModel: t.cameraStarting,
+                    }}
                   />
-                  {!cameraActive && (
-                    <div className="flex flex-col items-center gap-sm text-white/50 select-none">
-                      <span className="material-symbols-outlined text-[64px]">videocam_off</span>
-                      <p className="font-label-md text-label-md font-semibold">{cameraError || 'Camera is offline'}</p>
-                    </div>
-                  )}
-
-                  <canvas ref={canvasRef} className="hidden" aria-hidden="true" />
-
-                  {/* Hand tracking overlay */}
-                  {cameraActive && hands.length > 0 && (
-                    <svg
-                      className="absolute inset-0 h-full w-full -scale-x-100 pointer-events-none z-10"
-                      viewBox="0 0 1 1"
-                      preserveAspectRatio="none"
-                      aria-label="Detected hand landmarks"
-                    >
-                      {hands.map((hand, handIndex) => (
-                        <g key={handIndex}>
-                          {HAND_CONNECTIONS.map(([start, end]) => (
-                            <line
-                              key={`${handIndex}-${start}-${end}`}
-                              x1={hand[start].x}
-                              y1={hand[start].y}
-                              x2={hand[end].x}
-                              y2={hand[end].y}
-                              stroke="#39ff88"
-                              strokeWidth="0.006"
-                              strokeLinecap="round"
-                            />
-                          ))}
-                          {hand.map((landmark, index) => (
-                            <circle
-                              key={`${handIndex}-${index}`}
-                              cx={landmark.x}
-                              cy={landmark.y}
-                              r="0.014"
-                              fill="#39ff88"
-                              stroke="#073b22"
-                              strokeWidth="0.005"
-                            />
-                          ))}
-                        </g>
-                      ))}
-                    </svg>
-                  )}
                 </div>
 
                 {/* Feedback status strip */}
@@ -453,11 +265,11 @@ export default function LearningPage() {
                         <div className="flex items-center justify-between gap-sm">
                           <p className="font-label-sm text-label-sm text-white/50">{t.feedbackLabel}</p>
                           <span className="font-label-sm text-label-sm text-[#39ff88] font-bold">
-                            {handResults.length > 1 ? `Hands: ${handResults.map((result) => `${result.score}%`).join(' / ')}` : `Score: ${score}%`}
+                            {`Score: ${score}%`}
                           </span>
                         </div>
                         <p className="font-label-md text-label-md text-sm font-semibold transition-colors duration-300">
-                          {matchedSign ? `${matchedSign} - ` : ''}{feedbackText}
+                          {matchedLetter ? `${matchedLetter} - ` : ''}{feedbackText}
                         </p>
                       </div>
                     </div>
@@ -468,7 +280,7 @@ export default function LearningPage() {
               {/* Webcam Control buttons */}
               <div className="flex justify-center gap-md">
                 <button 
-                  onClick={() => handTracking.stopCamera()}
+                  onClick={() => stopCamera()}
                   disabled={!cameraActive}
                   className="bg-[#BA1A1A] hover:bg-red-800 disabled:opacity-40 disabled:hover:bg-[#BA1A1A] text-white px-lg py-sm rounded-lg font-label-md text-label-md flex items-center gap-sm transition-all shadow-sm cursor-pointer"
                 >
@@ -476,7 +288,7 @@ export default function LearningPage() {
                   {t.btnStopCamera}
                 </button>
                 <button 
-                  onClick={() => handTracking.startCamera()}
+                  onClick={() => startCamera()}
                   disabled={cameraActive}
                   className="bg-white hover:bg-surface-container-low disabled:opacity-40 disabled:hover:bg-white text-on-surface border border-outline-variant px-lg py-sm rounded-lg font-label-md text-label-md flex items-center gap-sm transition-all shadow-sm cursor-pointer"
                 >
@@ -493,7 +305,7 @@ export default function LearningPage() {
                 <span className="font-label-sm text-label-sm text-white/80 uppercase tracking-wider font-semibold">
                   {t.lessonTitle}
                 </span>
-                <h2 className="font-headline-md text-headline-md text-navy font-bold leading-snug">
+                <h2 className="font-headline-md text-headline-md text-white font-bold leading-snug">
                   {getLessonTitle()}
                 </h2>
               </div>

@@ -24,7 +24,8 @@ const translations = {
     btnSignUp: "Sign Up",
     haveAccountText: "Already have an account?",
     signInLinkText: "Sign In",
-    errorInvalid: "Failed to create account. Please try again."
+    errorInvalid: "Failed to create account. Please try again.",
+    confirmEmail: "Almost done! Check your email and click the link, then sign in."
   },
   hi: {
     brandName: "गॉडसाइन",
@@ -47,7 +48,8 @@ const translations = {
     btnSignUp: "साइन अप करें",
     haveAccountText: "क्या आपके पास पहले से खाता है?",
     signInLinkText: "साइन इन करें",
-    errorInvalid: "खाता बनाने में विफल। कृपया पुन: प्रयास करें।"
+    errorInvalid: "खाता बनाने में विफल। कृपया पुन: प्रयास करें।",
+    confirmEmail: "लगभग हो गया! अपना ईमेल देखें, लिंक पर क्लिक करें, फिर साइन इन करें।"
   }
 };
 
@@ -58,6 +60,7 @@ export default function SignupPage() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [alertError, setAlertError] = useState(false);
+  const [confirmNotice, setConfirmNotice] = useState(false);
 
   const { signup } = useAuth();
   const navigate = useNavigate();
@@ -66,9 +69,14 @@ export default function SignupPage() {
   const handleSignupSubmit = async (e) => {
     e.preventDefault();
     setAlertError(false);
+    setConfirmNotice(false);
 
     try {
-      await signup(email, password, name);
+      const newUser = await signup(email, password, name);
+      if (!newUser) {
+        setConfirmNotice(true);
+        return;
+      }
       navigate('/learning');
     } catch (err) {
       setAlertError(true);
@@ -183,6 +191,12 @@ export default function SignupPage() {
           </div>
 
           {/* Alert messages */}
+          {confirmNotice && (
+            <div role="status" className="mb-md p-sm rounded-lg border border-green-300 bg-green-50 text-green-800 text-sm font-semibold">
+              {t.confirmEmail}
+            </div>
+          )}
+
           {alertError && (
             <div className="bg-[#ffdad6] border border-[#ba1a1a]/20 p-md rounded-xl text-[#ba1a1a] flex items-start gap-sm select-none">
               <span className="material-symbols-outlined text-[20px] select-none shrink-0 mt-[2px]">error</span>

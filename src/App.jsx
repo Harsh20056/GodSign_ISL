@@ -12,13 +12,17 @@ import KioskSelectionPage from "./pages/KioskSelectionPage";
 import KioskFeedbackPage from "./pages/KioskFeedbackPage";
 import ReportsPage from "./pages/ReportsPage";
 import Practice from "./pages/Practice";
+import LiveTranslationPage from "./pages/LiveTranslationPage";
+import MySignsPage from "./pages/MySignsPage";
 import { AuthProvider } from "./context/AuthContext";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 export default function App() {
   return (
     <AuthProvider>
-      <Router>
+      {/* Page changes must be urgent: as low-priority transitions, the camera pages' constant
+          updates would delay them forever and the menu would stop working */}
+      <Router useTransitions={false}>
         <div className="min-h-screen bg-neutral-950 font-sans antialiased">
           <Routes>
             {/* Public Home / Landing Page */}
@@ -52,6 +56,24 @@ export default function App() {
               element={
                 <ProtectedRoute allowedRoles={['admin', 'operator', 'citizen']}>
                   <LearningPage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/live-translation"
+              element={
+                <ProtectedRoute allowedRoles={['admin', 'operator', 'citizen']}>
+                  <LiveTranslationPage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/my-signs"
+              element={
+                <ProtectedRoute allowedRoles={['admin', 'operator', 'citizen']}>
+                  <MySignsPage />
                 </ProtectedRoute>
               }
             />

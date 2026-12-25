@@ -115,24 +115,20 @@ export const AuthProvider = ({ children }) => {
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
+        // A database trigger creates the citizen profile from this name
+        options: { data: { name } },
       });
 
       if (error) {
         throw error;
       }
 
-      if (data.user) {
-        // Insert into profiles
-        const { error: profileError } = await supabase.from('profiles').insert([
-          {
-            id: data.user.id,
-            name: name,
-            role: 'citizen',
-            department: 'none'
-          }
-        ]);
-        if (profileError) throw profileError;
+      // No session means Supabase is waiting for the user to confirm their email
+      if (data.user && !data.session) {
+        return null;
+      }
 
+      if (data.user) {
         const userData = {
           ...data.user,
           name: name,
