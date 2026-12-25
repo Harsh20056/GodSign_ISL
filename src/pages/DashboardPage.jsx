@@ -1,165 +1,79 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { socket, TABLET_ID } from '../utils/socketClient';
+import { DEPARTMENTS, getDepartment } from '../data/departments';
 import { getMessagesFor } from '../data/messages';
+import useStaffTablet from '../hooks/useStaffTablet';
+import { getKioskLink } from '../utils/kioskTablet';
 
 const translations = {
   en: {
     brandName: "GodSign",
     brandSubtitle: "ISL Accessibility",
     officerRole: "Desk Officer",
-    officerDept: "Police — Kolar Road Station",
     navDashboard: "Dashboard",
     navSendTablet: "Send to Tablet",
     navLearning: "Learning Module",
     navCert: "My Certification",
     navReports: "Reports",
     navLogout: "Logout",
-    tabletStatusConnected: "Tablet: Connected (ID: GS-T-402)",
+    tabletStatus: {
+      connecting: "Tablet: Checking…",
+      connected: "Tablet: Connected",
+      no_tablet: "Tablet: Not connected",
+      offline: "Server: Not reachable"
+    },
+    openKiosk: "Open the kiosk screen",
     headerDashboard: "Dashboard",
     searchPlaceholder: "Search ISL phrase or service… e.g. 'File a Complaint'",
-    gridTitle: "Frequently Used — Police Counter",
+    gridTitle: (name) => `Frequently Used — ${name}`,
     cardSendBtn: "Send",
     toastSentText: "Sent to Tablet",
-    notificationsTitle: "Notifications",
-    notif1: "Tablet GS-T-402 connected successfully.",
-    notif2: "New learning module available for sign: 'Bail'.",
-    notif3: "Your monthly certification progress is at 80%."
+    toastNoTablet: "No tablet is connected. Open the kiosk screen first.",
+    toastFailed: "The message could not be sent. Please try again."
   },
   hi: {
     brandName: "गॉडसाइन",
     brandSubtitle: "आईएसएल सुगमता",
     officerRole: "डेस्क अधिकारी",
-    officerDept: "पुलिस — कोलार रोड थाना",
     navDashboard: "डैशबोर्ड",
     navSendTablet: "टैबलेट पर भेजें",
     navLearning: "शिक्षण मॉड्यूल",
     navCert: "मेरा प्रमाणन",
     navReports: "रिपोर्ट्स",
     navLogout: "लॉगआउट",
-    tabletStatusConnected: "टैबलेट: जुड़ा हुआ है (ID: GS-T-402)",
+    tabletStatus: {
+      connecting: "टैबलेट: जांच हो रही है…",
+      connected: "टैबलेट: जुड़ा हुआ है",
+      no_tablet: "टैबलेट: जुड़ा नहीं है",
+      offline: "सर्वर: संपर्क नहीं हो पा रहा"
+    },
+    openKiosk: "किओस्क स्क्रीन खोलें",
     headerDashboard: "डैशबोर्ड",
     searchPlaceholder: "आईएसएल वाक्यांश या सेवा खोजें... उदा. 'शिकायत दर्ज करें'",
-    gridTitle: "अक्सर उपयोग किए जाने वाले — पुलिस काउंटर",
+    gridTitle: (name) => `अक्सर उपयोग किए जाने वाले — ${name}`,
     cardSendBtn: "भेजें",
     toastSentText: "टैबलेट पर भेजा गया",
-    notificationsTitle: "सूचनाएं",
-    notif1: "टैबलेट GS-T-402 सफलतापूर्वक कनेक्ट हो गया है।",
-    notif2: "नया प्रशिक्षण मॉड्यूल 'जमानत' उपलब्ध है।",
-    notif3: "आपकी मासिक प्रमाणन प्रगति 80% पर है।"
+    toastNoTablet: "कोई टैबलेट जुड़ा नहीं है। पहले किओस्क स्क्रीन खोलें।",
+    toastFailed: "संदेश नहीं भेजा जा सका। कृपया पुनः प्रयास करें।"
   }
 };
 
 
-
-const roleConfig = {
-  police: {
-    name: "Ravi Kumar",
-    role: "Desk Officer",
-    dept: "Police — Kolar Road Station",
-    deptHi: "पुलिस — कोलार रोड थाना",
-    icon: "local_police",
-    gridTitle: "Frequently Used — Police Counter",
-    gridTitleHi: "अक्सर उपयोग किए जाने वाले — पुलिस काउंटर",
-  },
-  health: {
-    name: "Priya Sharma",
-    role: "Reception Nurse",
-    dept: "Health — District Hospital",
-    deptHi: "स्वास्थ्य — जिला अस्पताल",
-    icon: "local_hospital",
-    gridTitle: "Frequently Used — Hospital Counter",
-    gridTitleHi: "अक्सर उपयोग किए जाने वाले — अस्पताल काउंटर",
-  },
-  revenue: {
-    name: "Anil Verma",
-    role: "Revenue Clerk",
-    dept: "Revenue — Tehsil Office",
-    deptHi: "राजस्व — तहसील कार्यालय",
-    icon: "receipt_long",
-    gridTitle: "Frequently Used — Revenue Counter",
-    gridTitleHi: "अक्सर उपयोग किए जाने वाले — राजस्व काउंटर",
-  },
-  transport: {
-    name: "Suman Yadav",
-    role: "RTO Officer",
-    dept: "Transport — RTO Bhopal",
-    deptHi: "परिवहन — RTO भोपाल",
-    icon: "directions_bus",
-    gridTitle: "Frequently Used — Transport Counter",
-    gridTitleHi: "अक्सर उपयोग किए जाने वाले — परिवहन काउंटर",
-  },
-  admin: {
-    name: "Admin User",
-    role: "Administrator",
-    dept: "Administration Desk",
-    deptHi: "प्रशासन डेस्क",
-    icon: "admin_panel_settings",
-    gridTitle: "Frequently Used — Admin Desk",
-    gridTitleHi: "अक्सर उपयोग किए जाने वाले — प्रशासन डेस्क",
-  },
-  citizen: {
-    name: "Citizen Kiosk",
-    role: "Self-Service",
-    dept: "Citizen Services",
-    deptHi: "नागरिक सेवाएं",
-    icon: "person",
-    gridTitle: "Frequently Used — Citizen Services",
-    gridTitleHi: "अक्सर उपयोग किए जाने वाले — नागरिक सेवाएं",
-  },
-};
-
 export default function DashboardPage() {
   const { user, logout } = useAuth();
   const phraseList = getMessagesFor(user);
+  const department = getDepartment(user) ?? DEPARTMENTS.police;
+  const { tabletId, status, sendMessage } = useStaffTablet();
   const [lang, setLang] = useState('en');
   
   const [searchQuery, setSearchQuery] = useState('');
-  const [toastMessage, setToastMessage] = useState(null); // String or null
-  const [showNotifications, setShowNotifications] = useState(false);
+  const [toastMessage, setToastMessage] = useState(null); // { ok, text } or null
   const [currentTime, setCurrentTime] = useState('');
   const toastTimerRef = useRef(null);
 
   const navigate = useNavigate();
   const t = translations[lang];
-
-  const getDepartmentDisplay = () => {
-    if (!user) return t.officerDept;
-    if (user.role === 'admin') return lang === 'en' ? 'Administration' : 'प्रशासन';
-    
-    const depts = {
-      police: lang === 'en' ? 'Police — Kolar Road Station' : 'पुलिस — कोलार रोड थाना',
-      health: lang === 'en' ? 'Health — Bhopal General Hospital' : 'स्वास्थ्य — भोपाल जनरल अस्पताल',
-      revenue: lang === 'en' ? 'Revenue — City Office' : 'राजस्व — नगर कार्यालय',
-      transport: lang === 'en' ? 'Transport — RTO Office' : 'परिवहन — आरटीओ कार्यालय'
-    };
-    return depts[user.department] || user.department;
-  };
-
-  const getDepartmentGridTitle = () => {
-    if (!user) return t.gridTitle;
-    const titles = {
-      police: lang === 'en' ? 'Frequently Used — Police Counter' : 'अक्सर उपयोग किए जाने वाले — पुलिस काउंटर',
-      health: lang === 'en' ? 'Frequently Used — Health Counter' : 'अक्सर उपयोग किए जाने वाले — स्वास्थ्य काउंटर',
-      revenue: lang === 'en' ? 'Frequently Used — Revenue Counter' : 'अक्सर उपयोग किए जाने वाले — राजस्व काउंटर',
-      transport: lang === 'en' ? 'Frequently Used — Transport Counter' : 'अक्सर उपयोग किए जाने वाले — परिवहन काउंटर',
-      none: lang === 'en' ? 'Frequently Used — Admin Panel' : 'अक्सर उपयोग किए जाने वाले — एडमिन पैनल'
-    };
-    return titles[user.department] || t.gridTitle;
-  };
-
-  const getDepartmentIcon = () => {
-    if (!user) return 'local_police';
-    const icons = {
-      police: 'local_police',
-      health: 'medical_services',
-      revenue: 'payments',
-      transport: 'directions_car',
-      none: 'admin_panel_settings'
-    };
-    return icons[user.department] || 'local_police';
-  };
 
   // Format date and time
   useEffect(() => {
@@ -185,45 +99,14 @@ export default function DashboardPage() {
     };
   }, [lang]);
 
-  const handleSendToTablet = (phraseText) => {
-    const phrase = phraseList.find(item => item.en === phraseText || item.hi === phraseText);
+  const handleSendToTablet = async (message) => {
+    const sent = status === 'connected' && (await sendMessage(message.id));
+    const text = sent ? `${t.toastSentText} — '${message[lang]}'` : status === 'no_tablet' ? t.toastNoTablet : t.toastFailed;
 
-    if (!socket.connected || !phrase) {
-      setToastMessage('Unable to reach tablet');
-      return;
-    }
-
-    if (toastTimerRef.current) {
-      clearTimeout(toastTimerRef.current);
-    }
-
-    socket.timeout(3000).emit('send_to_tablet', {
-      tabletId: TABLET_ID,
-      phrase: {
-        phraseId: phrase.id,
-        textEn: phrase.en,
-        textHi: phrase.hi,
-        icon: phrase.icon,
-        sentAt: new Date().toISOString(),
-      },
-    }, (error, response) => {
-      setToastMessage(error || !response?.ok ? 'Unable to reach tablet' : `'${phraseText}'`);
-      toastTimerRef.current = setTimeout(() => {
-        setToastMessage(null);
-        toastTimerRef.current = null;
-      }, 3000);
-    });
+    clearTimeout(toastTimerRef.current);
+    setToastMessage({ ok: sent, text });
+    toastTimerRef.current = setTimeout(() => setToastMessage(null), 4000);
   };
-
-  useEffect(() => {
-    if (!socket.connected) {
-      socket.connect();
-    }
-
-    return () => {
-      socket.disconnect();
-    };
-  }, []);
 
   // Filter phrases based on search input
   const filteredPhrases = phraseList.filter(phrase => {
@@ -263,11 +146,11 @@ export default function DashboardPage() {
           <div className="flex items-center gap-sm">
             <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center border border-outline-variant shrink-0">
               <span className="font-bold text-primary text-sm select-none">
-                {(user?.name || 'R K').split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
+                {(user?.name || '').split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
               </span>
             </div>
             <div>
- <div className="font-label-md text-label-md font-bold text-navy">{user?.name || 'Ravi Kumar'}</div>
+ <div className="font-label-md text-label-md font-bold text-navy">{user?.name}</div>
               <div className="font-label-sm text-label-sm text-on-surface-variant">
                 {user?.role === 'admin' ? (lang === 'en' ? 'System Administrator' : 'सिस्टम प्रशासक') : t.officerRole}
               </div>
@@ -276,7 +159,7 @@ export default function DashboardPage() {
           <div className="bg-surface-container py-1 px-2 rounded-lg flex items-center gap-1 text-xs border border-outline-variant/30">
             <span>🏛️</span>
             <span className="font-label-sm text-label-sm text-on-surface truncate font-medium">
- {getDepartmentDisplay()}
+ {department[lang]}
             </span>
           </div>
         </div>
@@ -291,7 +174,9 @@ export default function DashboardPage() {
           </a>
           
           <a 
-            onClick={() => navigate('/kiosk-idle')}
+            href={tabletId ? getKioskLink(tabletId) : undefined}
+            target="_blank"
+            rel="noreferrer"
             className="flex items-center gap-md px-md py-sm rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors cursor-pointer"
           >
             <span className="material-symbols-outlined select-none">send_to_mobile</span>
@@ -347,11 +232,24 @@ export default function DashboardPage() {
         {/* Tablet Status bottom */}
         <div className="p-md border-t border-outline-variant bg-surface-container-lowest select-none">
           <div className="flex items-center gap-2">
-            <div className="w-2 h-2 rounded-full bg-[#138808] animate-pulse"></div>
-            <div className="font-label-sm text-label-sm text-on-surface-variant font-medium">
-              {t.tabletStatusConnected}
+            <div
+              aria-hidden="true"
+              className={`w-2 h-2 rounded-full ${status === 'connected' ? 'bg-[#138808] animate-pulse' : 'bg-outline'}`}
+            ></div>
+            <div role="status" className="font-label-sm text-label-sm text-on-surface-variant font-medium">
+              {t.tabletStatus[status]}
             </div>
           </div>
+          {status === 'no_tablet' && (
+            <a
+              href={getKioskLink(tabletId)}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-xs inline-block font-label-sm text-label-sm text-primary underline font-semibold"
+            >
+              {t.openKiosk}
+            </a>
+          )}
         </div>
       </aside>
 
@@ -386,42 +284,6 @@ export default function DashboardPage() {
               {currentTime}
             </div>
 
-            {/* Notification Bell */}
-            <div className="relative">
-              <button 
-                onClick={() => setShowNotifications(prev => !prev)}
-                className={`text-on-surface-variant hover:text-primary transition-colors flex items-center justify-center p-1 rounded-full hover:bg-surface-container cursor-pointer ${showNotifications ? 'bg-surface-container text-primary' : ''}`}
-              >
-                <span className="material-symbols-outlined select-none">notifications</span>
-                <span className="absolute top-0 right-0 w-2.5 h-2.5 bg-saffron rounded-full border-2 border-surface animate-bounce"></span>
-              </button>
-              
-              {/* Notifications Dropdown Panel */}
-              {showNotifications && (
-                <div className="absolute right-0 mt-md w-[280px] bg-surface-container-lowest border border-outline-variant rounded-xl shadow-lg py-md flex flex-col z-50 animate-fadeIn select-none">
-                  <div className="px-md pb-xs border-b border-outline-variant flex justify-between items-center">
-                    <span className="font-label-md text-label-md font-bold text-navy">{t.notificationsTitle}</span>
-                    <button 
-                      onClick={() => setShowNotifications(false)}
-                      className="text-xs text-primary hover:underline"
-                    >
-                      Clear
-                    </button>
-                  </div>
-                  <div className="flex flex-col text-xs mt-xs divide-y divide-outline-variant/30">
-                    <div className="p-md hover:bg-surface-container transition-colors leading-relaxed">
-                      🔔 {t.notif1}
-                    </div>
-                    <div className="p-md hover:bg-surface-container transition-colors leading-relaxed">
-                      📚 {t.notif2}
-                    </div>
-                    <div className="p-md hover:bg-surface-container transition-colors leading-relaxed">
-                      🏅 {t.notif3}
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
           </div>
         </header>
 
@@ -431,13 +293,16 @@ export default function DashboardPage() {
             
             {/* Sent-to-Tablet Toast notification */}
             {toastMessage && (
-              <div className="absolute -top-4 right-0 bg-[#e8f5e9] border border-[#138808] text-[#138808] px-md py-sm rounded-lg shadow flex items-center gap-sm z-30 animate-slideDown">
-                <span className="material-symbols-outlined select-none" style={{ fontVariationSettings: "'FILL' 1" }}>
-                  check_circle
+              <div
+                role="status"
+                className={`fixed top-20 right-6 border px-md py-sm rounded-lg shadow flex items-center gap-sm z-30 animate-slideDown ${
+                  toastMessage.ok ? 'bg-[#e8f5e9] border-[#138808] text-[#0b5c04]' : 'bg-red-50 border-red-300 text-red-800'
+                }`}
+              >
+                <span aria-hidden="true" className="material-symbols-outlined select-none">
+                  {toastMessage.ok ? 'check_circle' : 'error'}
                 </span>
-                <span className="font-label-md text-label-md font-bold">
-                  {t.toastSentText} — {toastMessage}
-                </span>
+                <span className="font-label-md text-label-md font-bold">{toastMessage.text}</span>
               </div>
             )}
 
@@ -461,8 +326,8 @@ export default function DashboardPage() {
             {/* Interactive Grid Phrase section */}
             <section className="flex flex-col gap-md">
               <h2 className="font-headline-md text-headline-md text-navy flex items-center gap-sm select-none font-bold">
-<span className="material-symbols-outlined select-none">{getDepartmentIcon()}</span>
-                {getDepartmentGridTitle()}
+<span className="material-symbols-outlined select-none">{department.icon}</span>
+                {t.gridTitle(department[lang])}
               </h2>
               
               {filteredPhrases.length > 0 ? (
@@ -472,7 +337,7 @@ export default function DashboardPage() {
                     return (
                       <div 
                         key={phrase.id}
-                        onClick={() => handleSendToTablet(text)}
+                        onClick={() => handleSendToTablet(phrase)}
                         className="group bg-surface-container-lowest border border-outline-variant rounded-lg p-md flex items-start gap-md hover:shadow-md hover:border-primary transition-all cursor-pointer relative h-[105px] overflow-hidden"
                       >
                         <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0 text-primary group-hover:scale-105 transition-transform duration-300">

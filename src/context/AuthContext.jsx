@@ -3,6 +3,15 @@ import { supabase } from '../utils/supabaseClient';
 
 const AuthContext = createContext(null);
 
+/** Joins the login with its row in the profiles table. */
+const toUser = (account, profile) => ({
+  ...account,
+  name: profile.name,
+  role: profile.role,
+  department: profile.department || 'none', // map database null to frontend 'none'
+  isDemo: profile.is_demo === true,
+});
+
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -20,12 +29,7 @@ export const AuthProvider = ({ children }) => {
           .single();
 
         if (profile) {
-          setUser({
-            ...session.user,
-            name: profile.name,
-            role: profile.role,
-            department: profile.department || 'none', // map database null to frontend 'none'
-          });
+          setUser(toUser(session.user, profile));
         } else {
           setUser(null);
         }
@@ -53,12 +57,7 @@ export const AuthProvider = ({ children }) => {
           .single();
 
         if (profile) {
-          setUser({
-            ...session.user,
-            name: profile.name,
-            role: profile.role,
-            department: profile.department || 'none',
-          });
+          setUser(toUser(session.user, profile));
         }
       } else {
         setUser(null);
@@ -94,12 +93,7 @@ export const AuthProvider = ({ children }) => {
         throw new Error(profileError?.message || 'User profile not found in profiles database table');
       }
 
-      const userData = {
-        ...data.user,
-        name: profile.name,
-        role: profile.role,
-        department: profile.department || 'none',
-      };
+      const userData = toUser(data.user, profile);
 
       setUser(userData);
       return userData;
@@ -129,12 +123,7 @@ export const AuthProvider = ({ children }) => {
       }
 
       if (data.user) {
-        const userData = {
-          ...data.user,
-          name: name,
-          role: 'citizen',
-          department: 'none',
-        };
+        const userData = toUser(data.user, { name, role: 'citizen' });
 
         setUser(userData);
         return userData;
@@ -156,19 +145,12 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  // Helper to fetch authorization header for Express backend calls
-  const getAuthHeader = async () => {
-    const { data: { session } } = await supabase.auth.getSession();
-    return session ? { 'Authorization': `Bearer ${session.access_token}` } : {};
-  };
-
   const value = {
     user,
     loading,
     login,
     signup,
     logout,
-    getAuthHeader,
     checkUserStatus,
     isAuthenticated: !!user,
   };

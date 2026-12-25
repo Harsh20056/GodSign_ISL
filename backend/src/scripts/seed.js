@@ -72,42 +72,6 @@ const servicesToSeed = [
 ];
 
 
-const feedbackToSeed = [
-  {
-    id: "fb_101",
-    rating: 5,
-    comments: "Excellent service and quick ISL translation at counter!",
-    kiosk_id: "kiosk_01",
-    department: "police",
-    created_at: new Date(Date.now() - 86400000 * 2).toISOString()
-  },
-  {
-    id: "fb_102",
-    rating: 4,
-    comments: "Very clear sign language instructions provided by officer.",
-    kiosk_id: "kiosk_02",
-    department: "health",
-    created_at: new Date(Date.now() - 86400000 * 1).toISOString()
-  },
-  {
-    id: "fb_103",
-    rating: 5,
-    comments: "Smooth experience filing my application.",
-    kiosk_id: "kiosk_01",
-    department: "revenue",
-    created_at: new Date().toISOString()
-  }
-];
-
-
-const staffRosterToSeed = [
-  { id: 1, name: "Rajesh Kumar", role: "Inspector", lessons: "30/30", last_active: "Today", status: "certified" },
-  { id: 2, name: "Anita Singh", role: "Sub-Inspector", lessons: "24/30", last_active: "Yesterday", status: "progress" },
-  { id: 3, name: "Amit Patel", role: "Constable", lessons: "12/30", last_active: "3 days ago", status: "progress" },
-  { id: 4, name: "Priya Verma", role: "Desk Officer", lessons: "2/30", last_active: "1 week ago", status: "progress" },
-  { id: 5, name: "Suresh Rao", role: "Assistant", lessons: "0/30", last_active: "Never", status: "not_started" }
-];
-
 const seedDB = async () => {
   try {
     console.log('Fetching existing users from Supabase Auth to clean up old test accounts...');
@@ -160,17 +124,13 @@ const seedDB = async () => {
     const { error: vocabErr } = await supabaseAdmin.from('vocabularies').upsert(VOCABULARIES);
     if (vocabErr) console.warn('Vocabularies seed table note:', vocabErr.message);
 
-    console.log('Seeding Feedback records in Supabase...');
-    const { error: fbErr } = await supabaseAdmin.from('feedback').upsert(feedbackToSeed);
-    if (fbErr) console.warn('Feedback seed table note:', fbErr.message);
-
     console.log('Seeding Lessons in Supabase...');
     const { error: lessonErr } = await supabaseAdmin.from('lessons').upsert(LESSONS);
     if (lessonErr) console.warn('Lessons seed table note:', lessonErr.message);
 
-    console.log('Seeding Staff Roster in Supabase...');
-    const { error: staffErr } = await supabaseAdmin.from('staff_roster').upsert(staffRosterToSeed);
-    if (staffErr) console.warn('Staff Roster seed table note:', staffErr.message);
+    console.log('Loading the sample data shown to the demo logins...');
+    const { error: demoErr } = await supabaseAdmin.rpc('load_demo_data');
+    if (demoErr) console.warn('Sample data note:', demoErr.message);
 
     console.log('All dummy data successfully pushed to Supabase Database!');
     process.exit(0);

@@ -1,12 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { apiRequest } from '../utils/api';
+import { getKioskTablet } from '../utils/kioskTablet';
 import { getVideoUrl } from '../utils/signVideos';
-
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 const translations = {
   en: {
-    stationLabel: "Kolar Road Police Station — Counter 2",
     pageTitle: "How was your experience?",
     pageSub: "आपका अनुभव कैसा था?",
     skipBtn: "Skip",
@@ -17,7 +16,6 @@ const translations = {
     errorMsg: "Unable to record feedback right now. Please try again."
   },
   hi: {
-    stationLabel: "कोलार रोड पुलिस थाना — काउंटर 2",
     pageTitle: "How was your experience?",
     pageSub: "आपका अनुभव कैसा था?",
     skipBtn: "छोड़ें",
@@ -45,6 +43,7 @@ export default function KioskFeedbackPage() {
   const [errorMessage, setErrorMessage] = useState(null);
   const [selectedRatingId, setSelectedRatingId] = useState(null);
   const navigate = useNavigate();
+  const { tabletId, department } = getKioskTablet();
   const timeoutRef = useRef(null);
   
   const t = translations[lang];
@@ -70,32 +69,12 @@ export default function KioskFeedbackPage() {
     setSelectedRatingId(rating.id);
     setIsSubmitting(true);
 
-    const payload = {
-      rating: rating.score,
-      comments: `Citizen rating: ${rating.label}`,
-      kioskId: "kiosk_01",
-      department: "police"
-    };
-
     try {
-      const response = await fetch(`${API_BASE_URL}/api/feedback`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(payload)
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data?.error?.message || data?.message || t.errorMsg);
-      }
-
+      await apiRequest('/api/feedback', { method: 'POST', body: { rating: rating.score, tabletId } });
       setSubmitted(true);
     } catch (err) {
       console.error("Feedback submission error:", err);
-      setErrorMessage(err.message || t.errorMsg);
+      setErrorMessage(t.errorMsg);
     } finally {
       setIsSubmitting(false);
     }
@@ -122,10 +101,10 @@ export default function KioskFeedbackPage() {
       <header className="absolute top-0 w-full px-md h-16 flex justify-between items-center border-b border-[#D1E4F8] bg-surface-container-highest select-none z-10 shadow-sm">
         <div className="flex items-center gap-xs">
           <span className="material-symbols-outlined text-navy select-none" style={{ fontVariationSettings: "'FILL' 1" }}>
-            local_police
+            {department.icon}
           </span>
           <span className="font-label-md text-label-md text-navy tracking-wide uppercase font-bold">
-            {t.stationLabel}
+            {department[lang]}
           </span>
         </div>
         

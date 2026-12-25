@@ -24,7 +24,7 @@ const translations = {
     signUpLinkText: "Sign Up",
     demoBtn: "Demo Credentials",
     demoAccessTitle: "DEMO ACCESS CREDENTIALS",
-    demoAccessSub: "Click credentials to auto-fill details (Bhopal, Madhya Pradesh)",
+    demoAccessSub: "Click credentials to auto-fill details",
     errorInvalid: "Invalid email or password. Please verify credentials."
   },
   hi: {

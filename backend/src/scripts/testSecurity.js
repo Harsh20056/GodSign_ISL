@@ -83,7 +83,7 @@ test('GodSign Security & Merged Functionality Verification', async (t) => {
     assert.strictEqual(body.error.code, 'UNAUTHORIZED');
   });
 
-  await t.test('Teammate REST Endpoints: Services, Lessons, Progress', async () => {
+  await t.test('Teammate REST Endpoints: Services, Lessons', async () => {
     // 1. GET /api/services
     const resServices = await fetch(`${baseUrl}/api/services`);
     assert.strictEqual(resServices.status, 200);
@@ -97,40 +97,30 @@ test('GodSign Security & Merged Functionality Verification', async (t) => {
     assert.strictEqual(resLessons.status, 200);
     const lessons = await resLessons.json();
     assert.ok(Array.isArray(lessons));
-    assert.strictEqual(lessons.length, 5);
-
-    // 3. GET /api/progress
-    const resProgress = await fetch(`${baseUrl}/api/progress`);
-    assert.strictEqual(resProgress.status, 200);
-    const progress = await resProgress.json();
-    assert.strictEqual(progress.xp, 120);
-    assert.strictEqual(progress.streakCount, 3);
+    assert.strictEqual(lessons.length, 26);
   });
 
-  await t.test('Teammate REST Endpoints: Feedback Submission & Validation', async () => {
-    // 1. Submit feedback successfully
-    const resFeedbackPost = await fetch(`${baseUrl}/api/feedback`, {
+  await t.test('Progress and reports need a login', async () => {
+    for (const path of ['/api/progress', '/api/reports/summary']) {
+      const response = await fetch(`${baseUrl}${path}`);
+      assert.strictEqual(response.status, 401);
+    }
+    const resList = await fetch(`${baseUrl}/api/feedback`);
+    assert.strictEqual(resList.status, 404); // ratings are no longer public
+  });
+
+  await t.test('Feedback Validation', async () => {
+    const resTablet = await fetch(`${baseUrl}/api/feedback`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ rating: 4, comments: 'Good job', kioskId: 'kiosk_01', department: 'police' })
+      body: JSON.stringify({ rating: 4, tabletId: 'unknown' })
     });
-    assert.strictEqual(resFeedbackPost.status, 201);
-    const bodyFeedback = await resFeedbackPost.json();
-    assert.ok(bodyFeedback.feedback);
-    assert.strictEqual(bodyFeedback.feedback.rating, 4);
+    assert.strictEqual(resTablet.status, 400);
 
-    // 2. GET /api/feedback list
-    const resFeedbackGet = await fetch(`${baseUrl}/api/feedback`);
-    assert.strictEqual(resFeedbackGet.status, 200);
-    const feedbackList = await resFeedbackGet.json();
-    assert.ok(Array.isArray(feedbackList));
-    assert.strictEqual(feedbackList.length, 1);
-
-    // 3. Feedback validation rejection (rating out of bounds)
     const resFeedbackBad = await fetch(`${baseUrl}/api/feedback`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ rating: 10, comments: 'Too high rating' })
+      body: JSON.stringify({ rating: 10, tabletId: 'demo-police' })
     });
     assert.strictEqual(resFeedbackBad.status, 400);
     const bodyBadFeedback = await resFeedbackBad.json();

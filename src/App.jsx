@@ -15,11 +15,13 @@ import Practice from "./pages/Practice";
 import LiveTranslationPage from "./pages/LiveTranslationPage";
 import MySignsPage from "./pages/MySignsPage";
 import { AuthProvider } from "./context/AuthContext";
+import { ProgressProvider } from "./context/ProgressContext";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 export default function App() {
   return (
     <AuthProvider>
+      <ProgressProvider>
       {/* Page changes must be urgent: as low-priority transitions, the camera pages' constant
           updates would delay them forever and the menu would stop working */}
       <Router useTransitions={false}>
@@ -125,6 +127,7 @@ export default function App() {
           </Routes>
         </div>
       </Router>
+      </ProgressProvider>
     </AuthProvider>
   );
 }

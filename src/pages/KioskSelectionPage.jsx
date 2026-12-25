@@ -1,31 +1,28 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { MESSAGES } from '../data/messages';
+import { getKioskTablet } from '../utils/kioskTablet';
 
 const translations = {
   en: {
-    headerStation: "Kolar Road Police Station",
-    categoryBadge: "Police Services",
+    categoryBadge: "Services at this counter",
     pageTitle: "What do you need help with?",
     pageSub: "आपको किस सेवा की जरूरत है?",
-    backBtn: "Back",
-    langToggle: "EN | हिं"
+    backBtn: "Back"
   },
   hi: {
-    headerStation: "कोलार रोड पुलिस थाना",
-    categoryBadge: "पुलिस सेवाएं",
+    categoryBadge: "इस काउंटर की सेवाएं",
     pageTitle: "What do you need help with?",
     pageSub: "आपको किस सेवा की जरूरत है?",
-    backBtn: "पीछे जाएं",
-    langToggle: "हिं | EN"
+    backBtn: "पीछे जाएं"
   }
 };
-
-const services = ['complaint', 'fir', 'verify', 'missing', 'lost', 'enquiry'].map((id) => ({ id, ...MESSAGES[id] }));
 
 export default function KioskSelectionPage() {
   const location = useLocation();
   const navigate = useNavigate();
+  const { department } = getKioskTablet();
+  const services = department.services.map((id) => ({ id, ...MESSAGES[id] }));
 
   // Retrieve initial language passed from welcome screen (default to Hindi)
   const requestedLang = location.state?.selectedLang || 'hi';
@@ -34,20 +31,9 @@ export default function KioskSelectionPage() {
   
   const t = translations[lang];
 
-  const handleLanguageToggle = () => {
-    setLang(prev => prev === 'en' ? 'hi' : 'en');
-  };
-
   const handleServiceSelect = (service) => {
     // Route to video playback screen, passing selected service details
-    navigate('/kiosk-interactive', { 
-      state: { 
-        serviceName: service.en, 
-        serviceNameHi: service.hi,
-        phraseId: service.id,
-        selectedLang: lang
-      } 
-    });
+    navigate('/kiosk-interactive', { state: { messageId: service.id, selectedLang: lang, source: 'visitor' } });
   };
 
   return (
@@ -57,10 +43,10 @@ export default function KioskSelectionPage() {
       <header className="flex justify-between items-center w-full px-xl py-lg select-none">
         <div className="flex items-center gap-sm bg-white/70 backdrop-blur px-md py-sm rounded-full border border-[#D1E4F8] shadow-sm">
           <span className="material-symbols-outlined text-primary select-none" style={{ fontVariationSettings: "'FILL' 1" }}>
-            local_police
+            {department.icon}
           </span>
           <span className="font-label-md text-label-md text-navy font-bold">
-            {t.headerStation}
+            {department[lang]}
           </span>
         </div>
         

@@ -4,7 +4,9 @@ import { useAuth } from "../context/AuthContext";
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
 import confetti from "canvas-confetti";
-import { getProgress, markLessonComplete, markMessageWatched, resetProgress } from "../utils/progress";
+import { useProgress } from "../context/ProgressContext";
+import { summarizeProgress } from "../utils/progress";
+import { getDepartment } from "../data/departments";
 import { getMessagesFor } from "../data/messages";
 import { LETTERS } from "../data/letters";
 import LetterPicker from "../components/LetterPicker";
@@ -14,13 +16,13 @@ const translations = {
     brandName: "GodSign",
     brandSubtitle: "GovTech ISL Platform",
     navDashboard: "Dashboard",
-    navSendTablet: "Send to Tablet",
     navLearning: "Learning",
     navCert: "ISL Certification",
     navReports: "Reports",
     navLogout: "Logout",
     officerRole: "Public Relations Officer",
-    tabletStatusConnected: "Kiosk Status: Connected",
+    demoUnlock: "(Demo: Unlock All)",
+    demoRestore: "(Demo: Restore sample data)",
     headerTitle: "Course Completion & Certification",
     subtitle: "Track your progress and unlock your official ISL proficiency certificate.",
     progressTitle: "Your Progress",
@@ -40,20 +42,19 @@ const translations = {
     footerCopyright: "© 2026 Digital India | GodSign ISL Platform",
     footerPrivacy: "Privacy Policy",
     footerTerms: "Terms of Service",
-    footerAccessibility: "Accessibility Help",
-    notificationsTitle: "Notifications"
+    footerAccessibility: "Accessibility Help"
   },
   hi: {
     brandName: "गॉडसाइन",
     brandSubtitle: "सरकारी तकनीकी आईएसएल प्लेटफॉर्म",
     navDashboard: "डैशबोर्ड",
-    navSendTablet: "टैबलेट पर भेजें",
     navLearning: "शिक्षण",
     navCert: "आईएसएल प्रमाणन",
     navReports: "रिपोर्ट्स",
     navLogout: "लॉगआउट",
     officerRole: "जनसंपर्क अधिकारी",
-    tabletStatusConnected: "किओस्क स्थिति: कनेक्टेड",
+    demoUnlock: "(डेमो: सब अनलॉक करें)",
+    demoRestore: "(डेमो: नमूना डेटा वापस लाएं)",
     headerTitle: "पाठ्यक्रम पूर्णता एवं प्रमाणन",
     subtitle: "अपनी प्रगति को ट्रैक करें और अपना आधिकारिक आईएसएल प्रवीणता प्रमाणपत्र अनलॉक करें।",
     progressTitle: "आपकी प्रगति",
@@ -73,8 +74,7 @@ const translations = {
     footerCopyright: "© 2026 डिजिटल इंडिया | गॉडसाइन आईएसएल प्लेटफॉर्म",
     footerPrivacy: "गोपनीयता नीति",
     footerTerms: "सेवा की शर्तें",
-    footerAccessibility: "सुगमता सहायता",
-    notificationsTitle: "सूचनाएं"
+    footerAccessibility: "सुगमता सहायता"
   }
 };
 
@@ -84,10 +84,9 @@ export default function LearningCompletePage() {
   const [lang, setLang] = useState('en');
   const [userName, setUserName] = useState(user?.name || "");
   const [isGenerating, setIsGenerating] = useState(false);
-  const [showNotifications, setShowNotifications] = useState(false);
-  const userId = user?.email || user?.id || user?.department;
+  const { items, complete, restoreSample } = useProgress();
   const messages = getMessagesFor(user);
-  const [progressState, setProgressState] = useState(() => getProgress(userId, messages.map((item) => item.id)));
+  const progressState = summarizeProgress(items, messages.map((item) => item.id));
   const certRef = useRef(null);
 
   const t = translations[lang];
@@ -98,8 +97,7 @@ export default function LearningCompletePage() {
     if (user?.name && !userName) {
       setUserName(user.name);
     }
-    setProgressState(getProgress(userId, messages.map((item) => item.id)));
-  }, [user, userId]);
+  }, [user]);
 
   useEffect(() => {
     if (progressState.isCourseComplete) {
@@ -108,17 +106,8 @@ export default function LearningCompletePage() {
   }, [progressState.isCourseComplete]);
 
   const getDepartmentDisplay = () => {
-    if (!user) return 'Police — Kolar Road Station';
-    if (user.role === 'citizen') return lang === 'en' ? '🇮🇳 Public Citizen' : '🇮🇳 आम नागरिक';
-    if (user.role === 'admin') return lang === 'en' ? 'Administration' : 'प्रशासन';
-
-    const depts = {
-      police: lang === 'en' ? 'Police — Kolar Road Station' : 'पुलिस — कोलार रोड थाना',
-      health: lang === 'en' ? 'Health — Bhopal General Hospital' : 'स्वास्थ्य — भोपाल जनरल अस्पताल',
-      revenue: lang === 'en' ? 'Revenue — City Office' : 'राजस्व — नगर कार्यालय',
-      transport: lang === 'en' ? 'Transport — RTO Office' : 'परिवहन — आरटीओ कार्यालय'
-    };
-    return depts[user.department] || user.department;
+    if (user?.role === 'citizen') return lang === 'en' ? '🇮🇳 Public Citizen' : '🇮🇳 आम नागरिक';
+    return getDepartment(user)?.[lang];
   };
 
   const getUserRoleDisplay = () => {
@@ -152,16 +141,12 @@ export default function LearningCompletePage() {
     }
   };
 
-  const handleUnlockDemo = () => {
-    LETTERS.forEach((_, index) => markLessonComplete(index + 1, userId));
-    messages.forEach((item) => markMessageWatched(item.id, userId));
-    setProgressState(getProgress(userId, messages.map((item) => item.id)));
-  };
-
-  const handleResetDemo = () => {
-    resetProgress(userId);
-    setProgressState(getProgress(userId, messages.map((item) => item.id)));
-  };
+  // For people trying the project with a demo login, so they can see the certificate
+  const handleUnlockDemo = () =>
+    complete([
+      ...LETTERS.map((_, index) => ({ kind: 'letter', itemId: String(index + 1) })),
+      ...messages.map((item) => ({ kind: 'message', itemId: item.id })),
+    ]);
 
   return (
     <div className="bg-surface text-on-surface h-screen overflow-hidden flex font-sans transition-colors duration-300">
@@ -192,11 +177,11 @@ export default function LearningCompletePage() {
           <div className="flex items-center gap-sm">
             <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center border border-outline-variant shrink-0">
               <span className="font-bold text-primary text-sm select-none">
-                {(user?.name || 'A M').split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
+                {(user?.name || '').split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
               </span>
             </div>
             <div className="min-w-0 flex-1">
-              <div className="font-label-md text-label-md font-bold text-navy truncate">{user?.name || 'Aarav Mehta'}</div>
+              <div className="font-label-md text-label-md font-bold text-navy truncate">{user?.name}</div>
               <div className="font-label-sm text-label-sm text-on-surface-variant truncate">
                 {getUserRoleDisplay()}
               </div>
@@ -241,14 +226,6 @@ export default function LearningCompletePage() {
               </a>
               
               <a 
-                onClick={() => navigate('/kiosk-idle')}
-                className="flex items-center gap-md px-md py-sm rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors cursor-pointer"
-              >
-                <span className="material-symbols-outlined select-none">send_to_mobile</span>
-                <span className="font-label-md text-label-md">{t.navSendTablet}</span>
-              </a>
-              
-              <a 
                 onClick={() => navigate('/learning')}
                 className="flex items-center gap-md px-md py-sm rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors cursor-pointer"
               >
@@ -288,17 +265,6 @@ export default function LearningCompletePage() {
           </a>
         </nav>
 
-        {/* Tablet Status bottom (Only for Operator/Admin) */}
-        {user?.role !== 'citizen' && (
-          <div className="p-md border-t border-outline-variant bg-surface-container-lowest select-none">
-            <div className="flex items-center gap-2">
-              <div className="w-2 h-2 rounded-full bg-[#138808] animate-pulse"></div>
-              <div className="font-label-sm text-label-sm text-on-surface-variant font-medium">
-                {t.tabletStatusConnected}
-              </div>
-            </div>
-          </div>
-        )}
       </aside>
 
       {/* Main Content Area */}
@@ -327,34 +293,6 @@ export default function LearningCompletePage() {
               </button>
             </div>
 
-            {/* Notification Bell */}
-            <div className="relative">
-              <button 
-                onClick={() => setShowNotifications(prev => !prev)}
-                className={`text-on-surface-variant hover:text-primary transition-colors flex items-center justify-center p-1 rounded-full hover:bg-surface-container cursor-pointer ${showNotifications ? 'bg-surface-container text-primary' : ''}`}
-              >
-                <span className="material-symbols-outlined select-none">notifications</span>
-                <span className="absolute top-0 right-0 w-2.5 h-2.5 bg-saffron rounded-full border-2 border-surface animate-bounce"></span>
-              </button>
-              
-              {/* Notifications Dropdown Panel */}
-              {showNotifications && (
-                <div className="absolute right-0 mt-md w-[280px] bg-surface-container-lowest border border-outline-variant rounded-xl shadow-lg py-md flex flex-col z-50 animate-fadeIn select-none">
-                  <div className="px-md pb-xs border-b border-outline-variant flex justify-between items-center">
-                    <span className="font-label-md text-label-md font-bold text-navy">{t.notificationsTitle}</span>
-                    <button 
-                      onClick={() => setShowNotifications(false)}
-                      className="text-xs text-primary hover:underline cursor-pointer"
-                    >
-                      Clear
-                    </button>
-                  </div>
-                  <div className="p-md text-xs text-on-surface-variant">
-                    No new system notifications.
-                  </div>
-                </div>
-              )}
-            </div>
           </div>
         </header>
 
@@ -420,12 +358,14 @@ export default function LearningCompletePage() {
                     <div className="flex-1">
                       <div className="flex justify-between items-start">
                         <h3 className="font-headline-md text-headline-md font-bold text-[#138808]">{t.certUnlockedTitle}</h3>
-                        <button 
-                          onClick={handleResetDemo}
-                          className="text-xs text-on-surface-variant hover:text-error hover:underline font-semibold cursor-pointer"
-                        >
-                          (Demo: Reset Progress)
-                        </button>
+                        {user?.isDemo && (
+                          <button
+                            onClick={restoreSample}
+                            className="text-xs text-on-surface-variant hover:text-error hover:underline font-semibold cursor-pointer"
+                          >
+                            {t.demoRestore}
+                          </button>
+                        )}
                       </div>
                       <p className="font-body-md text-body-md text-on-surface-variant mt-xs leading-relaxed">{t.certUnlockedDesc}</p>
                     </div>
@@ -457,13 +397,14 @@ export default function LearningCompletePage() {
                   <div className="flex-1">
                     <div className="flex justify-between items-start">
                       <h3 className="font-headline-md text-headline-md font-bold text-navy">{t.certLockedTitle}</h3>
-                      {/* Demo unlock helper button for testing */}
-                      <button 
-                        onClick={handleUnlockDemo}
-                        className="text-xs text-primary hover:underline font-semibold cursor-pointer"
-                      >
-                        (Demo: Unlock All)
-                      </button>
+                      {user?.isDemo && (
+                        <button
+                          onClick={handleUnlockDemo}
+                          className="text-xs text-primary hover:underline font-semibold cursor-pointer"
+                        >
+                          {t.demoUnlock}
+                        </button>
+                      )}
                     </div>
                     <p className="font-body-md text-body-md text-on-surface-variant mt-xs leading-relaxed">
                       {t.certLockedDesc}

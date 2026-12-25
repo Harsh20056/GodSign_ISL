@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { socket, TABLET_ID } from '../utils/socketClient';
+import { getKioskTablet } from '../utils/kioskTablet';
+import { socket } from '../utils/socketClient';
 
 const welcomes = [
   { text: "Welcome", sub: "This counter supports Indian Sign Language 👐" },
@@ -22,25 +23,16 @@ export default function KioskIdlePage() {
   const [showLanguageModal, setShowLanguageModal] = useState(false);
   const [connectionStatus, setConnectionStatus] = useState('connecting');
   const navigate = useNavigate();
+  const { tabletId, department } = getKioskTablet();
 
   useEffect(() => {
     const handleConnect = () => {
       setConnectionStatus('connected');
-      socket.emit('kiosk_join', { tabletId: TABLET_ID });
+      socket.emit('kiosk_join', { tabletId });
     };
     const handleDisconnect = () => setConnectionStatus('disconnected');
-    const handleReceivePhrase = (phrase) => {
-      if (!phrase?.phraseId || !phrase.textEn || !phrase.textHi) return;
-
-      navigate('/kiosk-interactive', {
-        state: {
-          serviceName: phrase.textEn,
-          serviceNameHi: phrase.textHi,
-          selectedLang: 'hi',
-          source: 'operator',
-          phraseId: phrase.phraseId,
-        },
-      });
+    const handleReceivePhrase = ({ messageId }) => {
+      navigate('/kiosk-interactive', { state: { messageId, selectedLang: 'hi', source: 'operator' } });
     };
 
     socket.on('connect', handleConnect);
@@ -59,7 +51,7 @@ export default function KioskIdlePage() {
       socket.off('receive_phrase', handleReceivePhrase);
       socket.disconnect();
     };
-  }, [navigate]);
+  }, [navigate, tabletId]);
 
   // Cycle welcome message index every 3 seconds
   useEffect(() => {
@@ -82,7 +74,7 @@ export default function KioskIdlePage() {
         <div className="bg-white/75 backdrop-blur-sm px-6 py-3 rounded-full border border-navy/10 shadow-sm flex items-center gap-xs">
           <span className="material-symbols-outlined text-[16px] text-[#0b3d62]">location_on</span>
           <h1 className="text-navy font-label-md text-label-md tracking-wider uppercase font-semibold">
-            Kolar Road Police Station — Counter 2
+            {department.en} / {department.hi}
           </h1>
         </div>
       </header>

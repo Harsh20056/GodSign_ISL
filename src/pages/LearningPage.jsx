@@ -1,12 +1,13 @@
 import { useCallback, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useProgress } from '../context/ProgressContext';
 import CameraView from '../components/CameraView';
 import LanguageToggle from '../components/LanguageToggle';
 import PortalSidebar from '../components/PortalSidebar';
 import { getMessageGroup, getMessagesFor } from '../data/messages';
 import useSignRecognition from '../hooks/useSignRecognition';
-import { getProgress, markMessageWatched } from '../utils/progress';
+import { summarizeProgress } from '../utils/progress';
 import { getVideoUrl } from '../utils/signVideos';
 
 const translations = {
@@ -86,14 +87,14 @@ const translations = {
 
 export default function LearningPage() {
   const { user } = useAuth();
+  const { items, complete } = useProgress();
   const navigate = useNavigate();
   const [lang, setLang] = useState('en');
   const [index, setIndex] = useState(0);
   const [spelled, setSpelled] = useState(0); // how many letters of the word are done
   const [videoFailed, setVideoFailed] = useState(false);
   const messages = getMessagesFor(user);
-  const readWatched = () => getProgress(user?.email, messages.map((item) => item.id)).watchedIds;
-  const [watchedIds, setWatchedIds] = useState(readWatched);
+  const { watchedIds } = summarizeProgress(items, messages.map((item) => item.id));
   const t = translations[lang];
 
   const message = messages[index];
@@ -117,10 +118,7 @@ export default function LearningPage() {
     setIndex(nextIndex);
   };
 
-  const handleWatched = () => {
-    markMessageWatched(message.id, user?.email);
-    setWatchedIds(readWatched());
-  };
+  const handleWatched = () => complete([{ kind: 'message', itemId: message.id }]);
 
   return (
     <div className="bg-[#EAF3FC] font-body-md text-on-surface min-h-screen">

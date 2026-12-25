@@ -6,9 +6,9 @@ import LanguageToggle from '../components/LanguageToggle';
 import LetterPicker from '../components/LetterPicker';
 import PortalSidebar from '../components/PortalSidebar';
 import SignExample from '../components/SignExample';
-import { useAuth } from '../context/AuthContext';
+import { useProgress } from '../context/ProgressContext';
 import useSignRecognition, { REFERENCE_SIGNS } from '../hooks/useSignRecognition';
-import { getProgress, markLessonComplete } from '../utils/progress';
+import { summarizeProgress } from '../utils/progress';
 import { scoreAgainstLetter } from '../utils/signRecognition';
 
 const translations = {
@@ -84,10 +84,10 @@ const LESSONS = REFERENCE_SIGNS.map((sign, index) => ({ id: index + 1, letter: s
 export default function Practice() {
   const navigate = useNavigate();
   const { id } = useParams();
-  const { user } = useAuth();
+  const { items, complete } = useProgress();
   const [lang, setLang] = useState('en');
   const [passedIds, setPassedIds] = useState([]); // passed in this visit
-  const [completedIds, setCompletedIds] = useState(() => getProgress(user?.email).completedIds); // ever passed
+  const { completedIds } = summarizeProgress(items); // ever passed
   const t = translations[lang];
 
   const index = Math.max(0, LESSONS.findIndex((item) => item.id === Number(id)));
@@ -101,11 +101,10 @@ export default function Practice() {
       if (letter !== lesson.letter || passed) return;
       if (scoreAgainstLetter(hands, lesson.sign).status !== 'scored') return;
       setPassedIds((ids) => [...ids, lesson.id]);
-      markLessonComplete(lesson.id, user?.email);
-      setCompletedIds(getProgress(user?.email).completedIds);
+      complete([{ kind: 'letter', itemId: String(lesson.id) }]);
       confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 }, disableForReducedMotion: true });
     },
-    [lesson, passed, user?.email]
+    [lesson, passed, complete]
   );
 
   const camera = useSignRecognition({ onLetter: handleLetter });

@@ -1,6 +1,7 @@
 import { useCallback, useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { socket, TABLET_ID } from '../utils/socketClient';
+import { getKioskTablet } from '../utils/kioskTablet';
+import { socket } from '../utils/socketClient';
 import { MESSAGES } from '../data/messages';
 import { getVideoUrl } from '../utils/signVideos';
 
@@ -8,12 +9,10 @@ const CAPTION_ONLY_MS = 5000; // how long the text stays if the video cannot pla
 
 const translations = {
   en: {
-    stationLabel: "Kolar Road Police Station — Counter 2",
     tapHint: "Tap anywhere to replay",
     movingText: "Moving on in"
   },
   hi: {
-    stationLabel: "कोलार रोड पुलिस थाना — काउंटर 2",
     tapHint: "पुनः देखने के लिए कहीं भी टैप करें",
     movingText: "आगे बढ़ रहे हैं"
   }
@@ -21,11 +20,10 @@ const translations = {
 
 export default function KioskInteractivePage() {
   const location = useLocation();
-  const messageId = location.state?.phraseId in MESSAGES ? location.state.phraseId : 'help';
-  const serviceName = location.state?.serviceName || null;
-  const serviceNameHi = location.state?.serviceNameHi || null;
+  const messageId = location.state?.messageId in MESSAGES ? location.state.messageId : 'help';
   const selectedLang = location.state?.selectedLang || 'hi';
-  const source = location.state?.source || 'citizen';
+  const source = location.state?.source;
+  const { tabletId, department } = getKioskTablet();
 
   const [lang, setLang] = useState(selectedLang === 'en' ? 'en' : 'hi');
   const [progress, setProgress] = useState(0);
@@ -42,22 +40,14 @@ export default function KioskInteractivePage() {
   }, [lang]);
 
   useEffect(() => {
-    const handleReceivePhrase = (phrase) => {
-      if (phrase?.tabletId !== TABLET_ID || !phrase.phraseId || !phrase.textEn || !phrase.textHi) return;
-
+    const handleReceivePhrase = ({ messageId: id }) => {
       navigate('/kiosk-interactive', {
-        state: {
-          serviceName: phrase.textEn,
-          serviceNameHi: phrase.textHi,
-          selectedLang: langRef.current,
-          source: 'operator',
-          phraseId: phrase.phraseId,
-        },
+        state: { messageId: id, selectedLang: langRef.current, source: 'operator' },
       });
     };
 
     // Rejoin the counter's room, so staff can send another message while one is playing
-    const joinCounter = () => socket.emit('kiosk_join', { tabletId: TABLET_ID });
+    const joinCounter = () => socket.emit('kiosk_join', { tabletId });
 
     socket.on('connect', joinCounter);
     socket.on('receive_phrase', handleReceivePhrase);
@@ -68,7 +58,7 @@ export default function KioskInteractivePage() {
       socket.off('connect', joinCounter);
       socket.off('receive_phrase', handleReceivePhrase);
     };
-  }, [navigate]);
+  }, [navigate, tabletId]);
 
   // A new message starts from the beginning
   useEffect(() => {
@@ -79,12 +69,12 @@ export default function KioskInteractivePage() {
 
   // Citizen requests continue to feedback; operator prompts return to the idle kiosk.
   const handleFinished = useCallback(() => {
-    if (serviceName && source !== 'operator') {
+    if (source === 'visitor') {
       navigate('/kiosk-feedback', { state: { selectedLang: langRef.current } });
     } else {
       navigate('/kiosk-idle');
     }
-  }, [navigate, serviceName, source]);
+  }, [navigate, source]);
 
   useEffect(() => {
     if (!videoFailed) return;
@@ -115,7 +105,7 @@ export default function KioskInteractivePage() {
             location_on
           </span>
           <span className="font-label-md text-label-md text-navy font-semibold uppercase tracking-wider">
-            {t.stationLabel}
+            {department[lang]}
           </span>
         </div>
         
@@ -187,10 +177,10 @@ export default function KioskInteractivePage() {
         {/* Captions in both languages */}
         <div className="flex-grow bg-white flex flex-col justify-center items-center p-md text-center relative z-10 select-none">
           <h1 className="text-on-surface mb-sm font-headline-xl font-bold leading-tight select-none">
-            {serviceName || MESSAGES[messageId].en}
+            {MESSAGES[messageId].en}
           </h1>
           <h2 className="text-on-surface-variant font-headline-xl font-semibold leading-tight select-none">
-            {serviceNameHi || MESSAGES[messageId].hi}
+            {MESSAGES[messageId].hi}
           </h2>
         </div>
 
