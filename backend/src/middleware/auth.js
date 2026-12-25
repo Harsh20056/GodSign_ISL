@@ -11,17 +11,17 @@ export const getUserFromToken = async (token) => {
     throw makeError(401, 'UNAUTHORIZED', 'Not authorized to access this route, invalid session');
   }
 
-  const { data: profile, error: dbError } = await supabaseAdmin
-    .from('profiles')
-    .select('*')
-    .eq('id', data.user.id)
-    .single();
+  return { ...(await getActiveUser(data.user.id)), email: data.user.email };
+};
+
+/** Reads an account's current role and department. Throws if it was switched off. */
+export const getActiveUser = async (id) => {
+  const { data: profile, error: dbError } = await supabaseAdmin.from('profiles').select('*').eq('id', id).single();
   if (dbError || !profile) throw makeError(403, 'FORBIDDEN', 'User profile does not exist');
   if (!profile.is_active) throw makeError(403, 'FORBIDDEN', 'User account is deactivated');
 
   return {
-    id: data.user.id,
-    email: data.user.email,
+    id: profile.id,
     name: profile.name,
     role: profile.role,
     department: profile.department || 'none', // the frontend expects 'none' instead of null

@@ -14,7 +14,7 @@ import LetterPicker from "../components/LetterPicker";
 const translations = {
   en: {
     brandName: "GodSign",
-    brandSubtitle: "GovTech ISL Platform",
+    brandSubtitle: "ISL Accessibility",
     navDashboard: "Dashboard",
     navLearning: "Learning",
     navCert: "ISL Certification",
@@ -24,29 +24,26 @@ const translations = {
     demoUnlock: "(Demo: Unlock All)",
     demoRestore: "(Demo: Restore sample data)",
     headerTitle: "Course Completion & Certification",
-    subtitle: "Track your progress and unlock your official ISL proficiency certificate.",
+    subtitle: "Track your progress and unlock your certificate of completion.",
     progressTitle: "Your Progress",
     progressCount: (done, total) => `Completed ${done} of ${total} letters. Choose a letter to practise it.`,
     letters: "Letters",
     videoCount: (done, total) => `Watched ${done} of ${total} message videos in Learning.`,
     openLearning: "Open Learning",
     certLockedTitle: "Certificate Locked",
-    certLockedDesc: "Pass all 26 letters in Practice and watch all 6 message videos in Learning to unlock your PDF Certificate. The certificate will verify your proficiency in basic ISL communication for government service delivery.",
+    certLockedDesc: "Pass all 26 letters in Practice and watch all 6 message videos in Learning to unlock your PDF Certificate.",
     certUnlockedTitle: "Certificate Unlocked 🎉",
-    certUnlockedDesc: "Congratulations! You have successfully completed all ISL training modules. Enter your name below to generate your official PDF Certificate.",
+    certUnlockedDesc: "Congratulations! You have successfully completed all ISL training modules. Enter your name below to generate your PDF Certificate.",
     inputNamePlaceholder: "Enter your full name for certificate",
-    btnDownloadCert: "Download Official PDF Certificate",
+    btnDownloadCert: "Download PDF Certificate",
     btnGenerating: "Generating PDF...",
     btnBackDashboard: "Back to Dashboard",
     btnPracticeMore: "Practice More",
-    footerCopyright: "© 2026 Digital India | GodSign ISL Platform",
-    footerPrivacy: "Privacy Policy",
-    footerTerms: "Terms of Service",
-    footerAccessibility: "Accessibility Help"
+    footerCopyright: "© 2026 GodSign ISL"
   },
   hi: {
     brandName: "गॉडसाइन",
-    brandSubtitle: "सरकारी तकनीकी आईएसएल प्लेटफॉर्म",
+    brandSubtitle: "आईएसएल सुगमता",
     navDashboard: "डैशबोर्ड",
     navLearning: "शिक्षण",
     navCert: "आईएसएल प्रमाणन",
@@ -56,25 +53,22 @@ const translations = {
     demoUnlock: "(डेमो: सब अनलॉक करें)",
     demoRestore: "(डेमो: नमूना डेटा वापस लाएं)",
     headerTitle: "पाठ्यक्रम पूर्णता एवं प्रमाणन",
-    subtitle: "अपनी प्रगति को ट्रैक करें और अपना आधिकारिक आईएसएल प्रवीणता प्रमाणपत्र अनलॉक करें।",
+    subtitle: "अपनी प्रगति को ट्रैक करें और अपना पूर्णता प्रमाणपत्र अनलॉक करें।",
     progressTitle: "आपकी प्रगति",
     progressCount: (done, total) => `${total} में से ${done} अक्षर पूरे हुए। अभ्यास के लिए कोई अक्षर चुनें।`,
     letters: "अक्षर",
     videoCount: (done, total) => `शिक्षण में ${total} में से ${done} संदेश वीडियो देखे।`,
     openLearning: "शिक्षण खोलें",
     certLockedTitle: "प्रमाणपत्र लॉक है",
-    certLockedDesc: "अपना पीडीएफ प्रमाणपत्र अनलॉक करने के लिए अभ्यास में सभी 26 अक्षर पास करें और शिक्षण में सभी 6 संदेश वीडियो देखें। प्रमाणपत्र सरकारी सेवा वितरण के लिए बुनियादी आईएसएल संचार में आपकी प्रवीणता को सत्यापित करेगा।",
+    certLockedDesc: "अपना पीडीएफ प्रमाणपत्र अनलॉक करने के लिए अभ्यास में सभी 26 अक्षर पास करें और शिक्षण में सभी 6 संदेश वीडियो देखें।",
     certUnlockedTitle: "प्रमाणपत्र अनलॉक हो गया 🎉",
-    certUnlockedDesc: "बधाई हो! आपने सभी आईएसएल प्रशिक्षण मॉड्यूल सफलतापूर्वक पूरे कर लिए हैं। अपना आधिकारिक पीडीएफ प्रमाणपत्र बनाने के लिए नीचे अपना नाम दर्ज करें।",
+    certUnlockedDesc: "बधाई हो! आपने सभी आईएसएल प्रशिक्षण मॉड्यूल सफलतापूर्वक पूरे कर लिए हैं। अपना पीडीएफ प्रमाणपत्र बनाने के लिए नीचे अपना नाम दर्ज करें।",
     inputNamePlaceholder: "प्रमाणपत्र के लिए अपना पूरा नाम दर्ज करें",
-    btnDownloadCert: "आधिकारिक पीडीएफ प्रमाणपत्र डाउनलोड करें",
+    btnDownloadCert: "पीडीएफ प्रमाणपत्र डाउनलोड करें",
     btnGenerating: "पीडीएफ बन रहा है...",
     btnBackDashboard: "डैशबोर्ड पर वापस जाएं",
     btnPracticeMore: "और अभ्यास करें",
-    footerCopyright: "© 2026 डिजिटल इंडिया | गॉडसाइन आईएसएल प्लेटफॉर्म",
-    footerPrivacy: "गोपनीयता नीति",
-    footerTerms: "सेवा की शर्तें",
-    footerAccessibility: "सुगमता सहायता"
+    footerCopyright: "© 2026 गॉडसाइन आईएसएल"
   }
 };
 
@@ -117,11 +111,6 @@ export default function LearningCompletePage() {
   };
 
   const handleDownloadPDF = async () => {
-    if (!userName.trim()) {
-      alert("Please enter your name for the certificate.");
-      return;
-    }
-
     setIsGenerating(true);
     const element = certRef.current;
 
@@ -381,7 +370,7 @@ export default function LearningCompletePage() {
                     />
                     <button
                       onClick={handleDownloadPDF}
-                      disabled={isGenerating}
+                      disabled={isGenerating || !userName.trim()}
                       className="px-lg py-sm bg-primary hover:bg-primary/90 text-white font-bold rounded-xl shadow-sm transition disabled:opacity-50 flex items-center justify-center gap-xs cursor-pointer active:scale-95"
                     >
                       <span className="material-symbols-outlined text-[20px]">download</span>
@@ -444,11 +433,6 @@ export default function LearningCompletePage() {
         {/* Footer Bar */}
         <footer className="bg-surface-container-lowest border-t border-outline-variant py-xs px-lg flex flex-col sm:flex-row justify-between items-center text-xs text-on-surface-variant font-medium select-none shrink-0">
           <div>{t.footerCopyright}</div>
-          <div className="flex gap-md mt-xs sm:mt-0">
-            <a href="#" className="hover:text-primary transition">{t.footerPrivacy}</a>
-            <a href="#" className="hover:text-primary transition">{t.footerTerms}</a>
-            <a href="#" className="hover:text-primary transition">{t.footerAccessibility}</a>
-          </div>
         </footer>
 
       </div>
@@ -480,7 +464,7 @@ export default function LearningCompletePage() {
             </div>
             <div>
               <span className="font-serif italic text-2xl text-[#0B3D62] font-bold block">GodSign Team</span>
-              <p className="text-xs text-slate-500 uppercase font-bold">Authorized Signature</p>
+              <p className="text-xs text-slate-500 uppercase font-bold">Issued By</p>
             </div>
           </div>
         </div>

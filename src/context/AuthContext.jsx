@@ -134,10 +134,10 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  // Log out of Supabase session
+  // Log out on this browser only, so visitors sharing a demo login do not sign each other out
   const logout = async () => {
     try {
-      const { error } = await supabase.auth.signOut();
+      const { error } = await supabase.auth.signOut({ scope: 'local' });
       if (error) throw error;
       setUser(null);
     } catch (error) {

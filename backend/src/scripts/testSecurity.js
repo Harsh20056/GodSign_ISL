@@ -100,6 +100,29 @@ test('GodSign Security & Merged Functionality Verification', async (t) => {
     assert.strictEqual(lessons.length, 26);
   });
 
+  await t.test('The user list is gone', async () => {
+    const response = await fetch(`${baseUrl}/api/users`);
+    assert.strictEqual(response.status, 404);
+  });
+
+  await t.test('Bad JSON and very large requests are refused', async () => {
+    const send = (body) =>
+      fetch(`${baseUrl}/api/feedback`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
+    assert.strictEqual((await send('{bad')).status, 400);
+    assert.strictEqual((await send(JSON.stringify({ text: 'x'.repeat(200_000) }))).status, 413);
+  });
+
+  await t.test('A real tablet cannot send ratings without its code', async () => {
+    for (const code of [undefined, null, '', 'wrong', 'é'.repeat(32)]) {
+      const response = await fetch(`${baseUrl}/api/feedback`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ rating: 5, tabletId: 'counter-police', code }),
+      });
+      assert.strictEqual(response.status, 403);
+    }
+  });
+
   await t.test('Progress and reports need a login', async () => {
     for (const path of ['/api/progress', '/api/reports/summary']) {
       const response = await fetch(`${baseUrl}${path}`);

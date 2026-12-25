@@ -1,6 +1,7 @@
 import express from 'express';
 import { z } from 'zod';
 import { supabaseAdmin } from '../config/supabase.js';
+import { asyncRoute } from '../middleware/asyncRoute.js';
 import { protect } from '../middleware/auth.js';
 import { validateRequest } from '../middleware/validator.js';
 
@@ -17,36 +18,36 @@ const saveSchema = z.object({
 });
 
 // Everyone reads and changes only their own progress: the user id comes from the login
-router.get('/', async (req, res, next) => {
+router.get('/', asyncRoute(async (req, res) => {
   const { data, error } = await supabaseAdmin
     .from('user_progress')
     .select('kind, item_id')
     .eq('user_id', req.user.id);
-  if (error) return next(new Error(error.message));
+  if (error) throw new Error(error.message);
 
   const getItems = (kind) => data.filter((row) => row.kind === kind).map((row) => row.item_id);
   res.json({ letters: getItems('letter').map(Number), messages: getItems('message') });
-});
+}));
 
-router.post('/', validateRequest(saveSchema), async (req, res, next) => {
+router.post('/', validateRequest(saveSchema), asyncRoute(async (req, res) => {
   const rows = req.body.items.map(({ kind, itemId }) => ({ user_id: req.user.id, kind, item_id: itemId }));
   const { error } = await supabaseAdmin
     .from('user_progress')
     .upsert(rows, { onConflict: 'user_id,kind,item_id', ignoreDuplicates: true });
-  if (error) return next(new Error(error.message));
+  if (error) throw new Error(error.message);
 
   res.status(201).json({ success: true });
-});
+}));
 
 // Demo logins only: puts all sample data back, so the next visitor finds the demo as it should be
-router.delete('/', async (req, res, next) => {
+router.delete('/', asyncRoute(async (req, res) => {
   if (!req.user.isDemo) {
-    return next(Object.assign(new Error('Only demo accounts can be reset'), { statusCode: 403, code: 'FORBIDDEN' }));
+    throw Object.assign(new Error('Only demo accounts can be reset'), { statusCode: 403, code: 'FORBIDDEN' });
   }
   const { error } = await supabaseAdmin.rpc('load_demo_data');
-  if (error) return next(new Error(error.message));
+  if (error) throw new Error(error.message);
 
   res.json({ success: true });
-});
+}));
 
 export default router;

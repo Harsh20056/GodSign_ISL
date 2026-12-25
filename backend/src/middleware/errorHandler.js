@@ -6,12 +6,13 @@ export const errorHandler = (err, req, res, next) => {
     return next(err);
   }
 
-  const isProduction = process.env.NODE_ENV === 'production';
+  // Details are shown only when development is set on purpose, so forgetting NODE_ENV leaks nothing
+  const isDevelopment = process.env.NODE_ENV === 'development';
   const reqId = req.id || 'none';
 
   // Log error details with request correlation ID
   console.error(
-    `[Error] ID=${reqId} Message=${err.message}${!isProduction && err.stack ? `\nStack: ${err.stack}` : ''}`
+    `[Error] ID=${reqId} Message=${err.message}${isDevelopment && err.stack ? `\nStack: ${err.stack}` : ''}`
   );
 
   // 1. Zod Validation Error handling
@@ -32,7 +33,7 @@ export const errorHandler = (err, req, res, next) => {
 
   // 2. JWT Authentication / Supabase database errors
   let statusCode = err.statusCode || 500;
-  let errorCode = err.code || 'INTERNAL_SERVER_ERROR';
+  let errorCode = err.code || (statusCode < 500 ? 'BAD_REQUEST' : 'INTERNAL_SERVER_ERROR');
   let message = err.message || 'An unexpected error occurred';
 
   // Mask database details or Supabase API details
@@ -46,12 +47,10 @@ export const errorHandler = (err, req, res, next) => {
     errorCode = 'DATABASE_ERROR';
   }
 
-  // Final sanitization for internal 500 errors in production
-  if (statusCode === 500) {
-    if (isProduction) {
-      message = 'An internal server error occurred';
-      errorCode = 'INTERNAL_SERVER_ERROR';
-    }
+  // Final sanitization for internal errors
+  if (statusCode >= 500 && !isDevelopment) {
+    message = 'An internal server error occurred';
+    errorCode = 'INTERNAL_SERVER_ERROR';
   }
 
   res.status(statusCode).json({
@@ -60,7 +59,7 @@ export const errorHandler = (err, req, res, next) => {
       code: errorCode,
       message,
       requestId: reqId,
-      stack: !isProduction && statusCode === 500 ? err.stack : undefined,
+      stack: isDevelopment && statusCode === 500 ? err.stack : undefined,
     },
   });
 };

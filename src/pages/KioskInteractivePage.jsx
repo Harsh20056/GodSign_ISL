@@ -23,7 +23,7 @@ export default function KioskInteractivePage() {
   const messageId = location.state?.messageId in MESSAGES ? location.state.messageId : 'help';
   const selectedLang = location.state?.selectedLang || 'hi';
   const source = location.state?.source;
-  const { tabletId, department } = getKioskTablet();
+  const { tabletId, code, department } = getKioskTablet();
 
   const [lang, setLang] = useState(selectedLang === 'en' ? 'en' : 'hi');
   const [progress, setProgress] = useState(0);
@@ -47,7 +47,7 @@ export default function KioskInteractivePage() {
     };
 
     // Rejoin the counter's room, so staff can send another message while one is playing
-    const joinCounter = () => socket.emit('kiosk_join', { tabletId });
+    const joinCounter = () => socket.emit('kiosk_join', { tabletId, code });
 
     socket.on('connect', joinCounter);
     socket.on('receive_phrase', handleReceivePhrase);
@@ -58,7 +58,7 @@ export default function KioskInteractivePage() {
       socket.off('connect', joinCounter);
       socket.off('receive_phrase', handleReceivePhrase);
     };
-  }, [navigate, tabletId]);
+  }, [navigate, tabletId, code]);
 
   // A new message starts from the beginning
   useEffect(() => {

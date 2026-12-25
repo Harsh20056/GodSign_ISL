@@ -25,7 +25,7 @@ export default function App() {
       {/* Page changes must be urgent: as low-priority transitions, the camera pages' constant
           updates would delay them forever and the menu would stop working */}
       <Router useTransitions={false}>
-        <div className="min-h-screen bg-neutral-950 font-sans antialiased">
+        <div className="min-h-screen bg-custom-bg font-sans antialiased">
           <Routes>
             {/* Public Home / Landing Page */}
             <Route path="/" element={<LandingPage />} />

@@ -20,6 +20,10 @@ dotenv.config();
 
 const app = express();
 
+// Behind a hosting proxy every request seems to come from the proxy. This says how many
+// proxies to trust, so that each visitor gets their own rate limit.
+app.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS) || 0);
+
 // 1. Request ID attachment
 app.use(requestId);
 
@@ -47,16 +51,15 @@ app.use(
   })
 );
 
-// 4. Request Body Size Limits
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ limit: '10mb', extended: true }));
-
-// 5. Rate Limiting
+// 4. Rate Limiting, before any work is done for the request
 // General rate limiter applied globally
 app.use(apiLimiter);
 
 // Stricter rate limiter applied specifically to authentication paths
 app.use('/api/auth', authLimiter);
+
+// 5. Request Body Size Limit: we only receive small JSON objects
+app.use(express.json({ limit: '100kb' }));
 
 // 6. Safe Audit Logging
 app.use(requestLogger);
@@ -109,25 +112,6 @@ const SERVICES_DATA = [
 ];
 
 // REST API ROUTES
-app.get('/api/users', async (req, res) => {
-  try {
-    const { data, error } = await supabaseAdmin.from('profiles').select('*');
-    if (!error && data && data.length > 0) {
-      const formatted = data.map(p => ({
-        id: p.id,
-        name: p.name,
-        email: `${p.name.toLowerCase().replace(/\s+/g, '.')}@godsign.gov.in`,
-        role: p.role ? (p.role.charAt(0).toUpperCase() + p.role.slice(1)) : 'Operator',
-        status: p.is_active ? 'Active' : 'Inactive'
-      }));
-      return res.json(formatted);
-    }
-  } catch (err) {
-    console.warn("Supabase profiles query note:", err.message);
-  }
-  res.json(usersStore);
-});
-
 app.get('/api/services', async (req, res) => {
   try {
     const { department } = req.query;

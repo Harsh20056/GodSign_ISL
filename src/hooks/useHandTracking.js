@@ -12,6 +12,8 @@ import { cameraError, toCameraErrorCode } from '../utils/cameraErrors';
  */
 
 const MEDIAPIPE_URL = 'https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240';
+// The browser refuses the script if the file ever differs from the one we tested
+const MEDIAPIPE_HASH = 'sha384-oHwoZ9HyKv5ark5VOH+XWdbNfmhYtptAOBuV8plz6mAfXvTA6d8fULuYllWouEK2';
 
 let scriptPromise = null;
 
@@ -21,6 +23,8 @@ const loadMediaPipe = () => {
     scriptPromise = new Promise((resolve, reject) => {
       const script = document.createElement('script');
       script.src = `${MEDIAPIPE_URL}/hands.js`;
+      script.integrity = MEDIAPIPE_HASH;
+      script.crossOrigin = 'anonymous';
       script.onload = resolve;
       script.onerror = () => {
         scriptPromise = null; // allow another attempt

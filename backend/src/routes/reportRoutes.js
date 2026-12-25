@@ -1,5 +1,6 @@
 import express from 'express';
 import { supabaseAdmin } from '../config/supabase.js';
+import { asyncRoute } from '../middleware/asyncRoute.js';
 import { authorize, protect } from '../middleware/auth.js';
 
 const router = express.Router();
@@ -9,7 +10,7 @@ const router = express.Router();
  * Demo logins get only sample data and real logins get only real data.
  * All of it is decided from the account, so the browser cannot ask for anything else.
  */
-router.get('/summary', protect, authorize('admin', 'operator'), async (req, res, next) => {
+router.get('/summary', protect, authorize('admin', 'operator'), asyncRoute(async (req, res) => {
   const { isDemo, role, department } = req.user;
   const scope = { p_is_demo: isDemo, p_department: role === 'admin' ? null : department };
 
@@ -18,7 +19,7 @@ router.get('/summary', protect, authorize('admin', 'operator'), async (req, res,
     supabaseAdmin.rpc('get_staff_progress', scope),
   ]);
   const error = report.error ?? staff.error;
-  if (error) return next(new Error(error.message));
+  if (error) throw new Error(error.message);
 
   res.json({
     isDemo,
@@ -31,6 +32,6 @@ router.get('/summary', protect, authorize('admin', 'operator'), async (req, res,
       lastActive: person.last_active,
     })),
   });
-});
+}));
 
 export default router;

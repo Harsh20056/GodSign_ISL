@@ -13,6 +13,7 @@ const httpServer = createServer(app);
 
 // Initialize Socket.IO with CORS
 const io = new Server(httpServer, {
+  maxHttpBufferSize: 10_000, // our messages are tiny; the default allows 1 MB
   cors: {
     origin: process.env.CLIENT_URL || 'http://localhost:5173',
     methods: ['GET', 'POST'],
@@ -22,13 +23,12 @@ const io = new Server(httpServer, {
 
 handleLiveConnections(io);
 
-const server = httpServer.listen(PORT, () => {
+httpServer.listen(PORT, () => {
   console.log(`🚀 Server running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`);
 });
 
-// Handle unhandled promise rejections
-process.on('unhandledRejection', (err, promise) => {
-  console.log(`Unhandled Rejection Error: ${err.message}`);
-  // Close server & exit process
-  server.close(() => process.exit(1));
+// Routes and live messages catch their own errors. If one is ever missed, only that request
+// should fail, not the server for everyone.
+process.on('unhandledRejection', (error) => {
+  console.error('Unhandled rejection:', error);
 });

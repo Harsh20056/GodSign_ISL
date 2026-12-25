@@ -5,13 +5,13 @@ import { useAuth } from '../context/AuthContext';
 const translations = {
   en: {
     brandName: "GodSign",
-    brandSub: "GovTech ISL Portal",
+    brandSub: "Indian Sign Language",
     leftTitle: "Empowering Citizens Through Technology",
     leftDesc: "Learn Indian Sign Language, translate counter queries, and certify department staff—all in one place.",
-    leftStat1Val: "50K+",
-    leftStat1Lbl: "Queries Resolved",
-    leftStat2Val: "12K+",
-    leftStat2Lbl: "Certified Officers",
+    leftStat1Val: "26",
+    leftStat1Lbl: "Letters to Practise",
+    leftStat2Val: "19",
+    leftStat2Lbl: "ISL Message Videos",
     backToHome: "Back to Home",
     welcomeBack: "Welcome back",
     signInSubtitle: "Sign in to continue to GodSign",
@@ -29,13 +29,13 @@ const translations = {
   },
   hi: {
     brandName: "गॉडसाइन",
-    brandSub: "समाधान",
+    brandSub: "भारतीय सांकेतिक भाषा",
     leftTitle: "प्रौद्योगिकी के माध्यम से नागरिकों को सशक्त बनाना",
     leftDesc: "भारतीय सांकेतिक भाषा सीखें, काउंटर प्रश्नों का अनुवाद करें, और विभाग के कर्मचारियों को प्रमाणित करें - सब एक ही स्थान पर।",
-    leftStat1Val: "50K+",
-    leftStat1Lbl: "सुलझाए गए प्रश्न",
-    leftStat2Val: "12K+",
-    leftStat2Lbl: "प्रमाणित अधिकारी",
+    leftStat1Val: "26",
+    leftStat1Lbl: "अभ्यास के लिए अक्षर",
+    leftStat2Val: "19",
+    leftStat2Lbl: "आईएसएल संदेश वीडियो",
     backToHome: "मुख्यपृष्ठ पर वापस",
     welcomeBack: "स्वागत है",
     signInSubtitle: "गॉडसाइन पर जारी रखने के लिए लॉगिन करें",
@@ -48,7 +48,7 @@ const translations = {
     signUpLinkText: "साइन अप करें",
     demoBtn: "डेमो क्रेडेंशियल्स",
     demoAccessTitle: "डेमो एक्सेस क्रेडेंशियल्स",
-    demoAccessSub: "क्रेडेंशियल पर क्लिक करके विवरण ऑटो-फिल करें (भोपाल, मध्य प्रदेश)",
+    demoAccessSub: "क्रेडेंशियल पर क्लिक करके विवरण ऑटो-फिल करें",
     errorInvalid: "अमान्य ईमेल या पासवर्ड। कृपया विवरण सत्यापित करें।"
   }
 };

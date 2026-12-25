@@ -1,208 +1,139 @@
-# 🤟 GodSign ISL — Indian Sign Language Accessibility Platform
+# 👐 GodSign ISL
 
-**GodSign ISL** is an end-to-end accessibility platform designed to bridge communication gaps for the Deaf and Hard-of-Hearing community across government public service offices (Police, Health, Transport, Revenue) and citizen touchpoints.
+GodSign helps government counters and deaf visitors understand each other in **Indian Sign Language (ISL)**. An officer picks a message on a dashboard and a tablet at the counter shows it as an ISL video. Staff can also learn the ISL alphabet with their webcam.
 
-It combines real-time **Socket.IO kiosk-to-officer pairing**, **MediaPipe AI hand landmark recognition**, **gamified ISL learning modules**, and a **Supabase-backed analytics & reporting audit suite**.
+Made for the Yuva 6.0 hackathon.
 
----
+## What it does
 
-## 🌟 Key Features
+- **Counter tablet (kiosk):** a visitor chooses a request, sees it fingerspelled in ISL with English or Hindi captions, and rates the visit. No login needed.
+- **Staff dashboard:** each department has six ready messages. One click sends a message to that department's tablet.
+- **Learning:** practise all 26 ISL letters. MediaPipe finds the hand points in the browser and they are compared with real ISL examples. Camera video is never uploaded.
+- **Certificate:** passing all 26 letters and watching six message videos unlocks a PDF certificate of completion.
+- **Reports:** messages sent, visitor ratings and staff progress, from the database. Officers see their own department and admins see all.
+- **Demo and real data are separate:** demo logins see only sample data, and real accounts see only real data.
 
-### 🏛️ 1. Real-Time Kiosk & Officer Dashboard Pairing
-- **Dual-Screen Communication**: Enables public service officers to communicate with deaf citizens at physical kiosks/tablets in real-time.
-- **Bilingual Phrase Delivery**: Instant transmission of essential phrases (English & Hindi) paired with ISL video demonstrations directly to citizen kiosk screens.
-- **WebSocket Synchronization**: Powered by Socket.IO (`kiosk_join`, `send_to_tablet`, `receive_phrase`, `operator_kiosk_alert`).
+### Limits
 
-### 🤖 2. AI-Powered ISL Gesture Recognition
-- **MediaPipe Hands Integration**: Camera-based real-time 21-point hand landmark extraction directly in the browser.
-- **Gesture Verification & Practice**: Practice hand signs for letters (A-E) and government service vocabulary (FIR filing, Hospital emergency, Driving License renewal) with immediate visual feedback.
+- The ISL videos fingerspell one key word per message. They are not full ISL sentences and have not been checked by an ISL interpreter.
+- Letter recognition compares still hand shapes. Some similar letters are confused, and it is less accurate in poor light.
+- Progress is reported by the learner's browser, so the certificate shows completion of the course. It is not an official qualification.
 
-### 📚 3. Gamified ISL Learning & Certification
-- **Interactive Lessons**: Step-by-step video instruction, visual sign guides, and interactive camera practice.
-- **Gamification Engine**: Earn XP points, maintain daily streaks, unlock badges, and receive celebratory confetti upon lesson completion.
-- **Downloadable Certificates**: Dynamic PDF certificate generation (`jsPDF` & `html2canvas`) upon course completion.
+## Tech stack
 
-### 📊 4. Department Analytics & Compliance Audits
-- **Officer & Kiosk Metrics**: Real-time stats on monthly citizen interactions, average department ratings, and popular phrase queries.
-- **Staff Training Roster**: Track officer training progress (Certified, In Progress, Not Started) across police stations, hospitals, RTOs, and revenue centers.
-- **Certification Tiering**: Track government accessibility compliance (Bronze, Silver, Gold thresholds).
+| Part | Used |
+| :--- | :--- |
+| Frontend | React 19, Vite, Tailwind CSS, MediaPipe Hands, jsPDF |
+| Backend | Node.js, Express, Socket.IO, Zod |
+| Database, login, video storage | Supabase (PostgreSQL) |
 
----
+## Run it on your computer
 
-## 📁 Repository Structure
+You need Node.js 22 or newer and a free [Supabase](https://supabase.com) project.
 
-```text
-├── backend/
-│   ├── src/
-│   │   ├── config/         # Supabase client & environment validation
-│   │   ├── controllers/    # Authentication & API business logic
-│   │   ├── middleware/     # Auth guard, rate limiting, request logging, Zod validation
-│   │   ├── routes/         # Express API routes (/api/auth, /api/services, etc.)
-│   │   ├── scripts/        # Database seed scripts
-│   │   ├── app.js          # Express app configuration & REST routes
-│   │   └── server.js       # HTTP & Socket.IO WebSockets server
-│   ├── .env.example        # Backend environment template
-│   └── package.json        # Backend dependencies & scripts
-│
-├── src/
-│   ├── assets/             # Media & graphic assets
-│   ├── components/         # Reusable React components & Protected Routes
-│   ├── context/            # AuthContext & global state management
-│   ├── hooks/              # Custom React hooks (camera, gestures, socket)
-│   ├── pages/              # Application views (Dashboard, Kiosk, Learning, Reports)
-│   │   ├── DashboardPage.jsx       # Officer interaction dashboard
-│   │   ├── KioskIdlePage.jsx       # Kiosk attract screen
-│   │   ├── KioskInteractivePage.jsx# Kiosk real-time citizen screen
-│   │   ├── KioskSelectionPage.jsx  # Department & service selection
-│   │   ├── KioskFeedbackPage.jsx   # Citizen satisfaction rating
-│   │   ├── LandingPage.jsx         # Home portal
-│   │   ├── LearningPage.jsx        # ISL curriculum
-│   │   ├── Practice.jsx            # MediaPipe camera sign practice
-│   │   ├── LearningCompletePage.jsx# Course completion & PDF certificate generator
-│   │   └── ReportsPage.jsx         # Executive analytics & staff rosters
-│   ├── utils/              # MediaPipe draw utilities & sign reference matchers
-│   ├── App.jsx             # React Router structure
-│   └── main.jsx            # App entrypoint
-│
-├── supabase/
-│   └── migrations/         # SQL schema & Row Level Security (RLS) policies
-├── index.html              # HTML shell
-├── tailwind.config.js      # Custom theme styling & colors
-└── vite.config.js          # Vite build config
-```
+**1. Get the code**
 
----
-
-## 💻 Tech Stack
-
-- **Frontend**: React 19, Vite, Tailwind CSS, MediaPipe Hands (`@mediapipe/hands`), Lucide Icons, Socket.IO Client, Canvas-Confetti, jsPDF, html2canvas
-- **Backend**: Node.js, Express, Socket.IO, Zod Validation, Express Rate Limit, Helmet Security
-- **Database & Storage**: Supabase PostgreSQL, Supabase Auth, Supabase Storage (for ISL video hosting)
-
----
-
-## 🛠️ Prerequisites
-
-- **Node.js**: v18.x or higher
-- **npm**: v9.x or higher
-- **Supabase Account**: (Optional for local mockup fallback, required for live DB persistence)
-
----
-
-## 🚀 Environment Setup & Installation
-
-### 1. Clone the Repository
 ```bash
 git clone https://github.com/Harsh20056/GodSign_ISL.git
 cd GodSign_ISL
-```
-
-### 2. Configure Environment Variables
-
-#### Frontend Configuration (`.env` in root)
-Copy `.env.example` to `.env`:
-```env
-VITE_SUPABASE_URL=https://your-supabase-project.supabase.co
-VITE_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key
-VITE_SOCKET_URL=http://localhost:5000
-```
-
-#### Backend Configuration (`backend/.env`)
-Copy `backend/.env.example` to `backend/.env`:
-```env
-PORT=5000
-CLIENT_URL=http://localhost:5173
-SUPABASE_URL=https://your-supabase-project.supabase.co
-SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key
-SUPABASE_SECRET_KEY=your_supabase_service_role_key
-NODE_ENV=development
-```
-
----
-
-## ⚡ Running the Application
-
-Start both the backend server and frontend development server in separate terminals:
-
-### Terminal 1: Backend Server (Express + Socket.IO)
-```bash
+npm install
 cd backend
 npm install
-npm run dev
 ```
-*The backend server will run on `http://localhost:5000`.*
 
-### Terminal 2: Frontend Client (Vite + React)
-```bash
-# In project root directory
-npm install
-npm run dev
+**2. Add your keys.** Copy `.env.example` to `.env`, and `backend/.env.example` to `backend/.env`. Fill in the values from your Supabase project settings. The secret key belongs only in `backend/.env`.
+
+**3. Create the database.** Run all of `supabase/setup.sql` in the Supabase SQL editor. If you set it up earlier, run only the newer files in `supabase/migrations`.
+
+**4. Add the demo accounts and videos**
+
+- Demo accounts: `npm run seed` in `backend`. This deletes and recreates the six demo accounts and their data.
+- Videos: follow [tools/sign-videos](tools/sign-videos/README.md).
+
+**5. Start it.** Run `npm run dev` in `backend`, and again in the main folder in a second terminal. Open http://localhost:5173.
+
+## Demo accounts
+
+The password for all of them is `password123`. The **Demo Credentials** button on the login page fills it in.
+
+| Email | Opens |
+| :--- | :--- |
+| `police@godsign.gov.in` | Police dashboard |
+| `health@godsign.gov.in` | Health dashboard |
+| `revenue@godsign.gov.in` | Revenue dashboard |
+| `transport@godsign.gov.in` | Transport dashboard |
+| `admin@godsign.gov.in` | Reports for all departments |
+| `citizen@godsign.gov.in` | Learning |
+
+These addresses exist only inside this project.
+
+**Adding real staff:** everyone who signs up is a citizen. To make someone an officer, set their `role` to `operator` and their `department` in the `profiles` table in Supabase.
+
+## How the code is organised
+
+```text
+src/                  Frontend
+  pages/              One file per screen
+  components/         Shared parts of screens
+  context/            Who is signed in, and their progress
+  hooks/              Camera, letter recognition, live tablet link
+  utils/              Plain functions, with their tests
+  data/               Letters, messages, departments, ISL examples
+backend/src/          Backend
+  app.js              Express app and security settings
+  liveConnections.js  Live link between dashboards and tablets
+  tablets.js          Which tablet belongs to whom
+  routes/             Progress, ratings and reports
+  middleware/         Login check, rate limit, input check, errors
+  scripts/            Demo data, video upload, security tests
+supabase/             Database tables, rules and report functions
+tools/                Scripts that made the ISL examples and videos
 ```
-*The web interface will run on `http://localhost:5173`.*
 
----
+## API
 
-## 🔑 Demo Access Credentials
-
-All demo accounts share the standard password: **`password123`**
-
-| Role / Department | Email | Default Password | Access Level & Landing View |
-| :--- | :--- | :--- | :--- |
-| 🚓 **Police Operator** | `police@godsign.gov.in` | `password123` | Police Kiosk Officer Dashboard (`/dashboard`) |
-| 🏥 **Health Operator** | `health@godsign.gov.in` | `password123` | Hospital Kiosk Officer Dashboard (`/dashboard`) |
-| 📜 **Revenue Operator** | `revenue@godsign.gov.in` | `password123` | Revenue Kiosk Officer Dashboard (`/dashboard`) |
-| 🚗 **Transport Operator**| `transport@godsign.gov.in` | `password123` | RTO Kiosk Officer Dashboard (`/dashboard`) |
-| ⚙️ **System Admin** | `admin@godsign.gov.in` | `password123` | Full Admin Access, Reports & Analytics (`/reports`) |
-| 👤 **Citizen User** | `citizen@godsign.gov.in` | `password123` | ISL Learning & Interactive Practice (`/learning`) |
-
-> 💡 **Quick Fill**: You can also click the **Demo Credentials** floating widget on the [`/login`](http://localhost:5173/login) screen to auto-fill any of these credentials with one click.
-
----
-
-## 🔌 Socket.IO Real-time Pairing Protocol
-
-| Event | Direction | Description |
+| Request | Who may use it | Purpose |
 | :--- | :--- | :--- |
-| `kiosk_join` | Kiosk ➔ Server | Registers tablet with a specific `tabletId` room (e.g. `GS-T-402`) |
-| `send_to_tablet` | Dashboard ➔ Server | Officer sends bilingual phrase & video metadata to target `tabletId` |
-| `receive_phrase` | Server ➔ Kiosk | Delivers phrase payload to citizen tablet display |
-| `kiosk_session_start` | Kiosk ➔ Server | Alerts officer dashboard when citizen starts interactive kiosk session |
-| `new_feedback_received` | Server ➔ Dashboard | Broadcasts citizen feedback rating to officer monitoring view |
+| `GET /api/progress` | Signed in | Own letters and videos |
+| `POST /api/progress` | Signed in | Save own progress |
+| `DELETE /api/progress` | Demo accounts | Put the sample data back |
+| `GET /api/reports/summary` | Officers, admins | Reports |
+| `POST /api/feedback` | A tablet with its setup link, or a demo tablet | Save a rating |
+| `GET /api/auth/me` | Signed in | Own account |
+| `GET /api/services`, `GET /api/lessons` | Everyone | Public content |
 
----
+| Live message | From | Purpose |
+| :--- | :--- | :--- |
+| `kiosk_join` | Tablet | Connects a tablet to its counter |
+| `staff_join` | Dashboard | Proves who the officer is; the server decides their tablet |
+| `send_to_tablet` | Dashboard | Sends a message by its id |
+| `receive_phrase` | Server | Shows the message on the tablet |
+| `tablet_status` | Server | Tells the dashboard whether a tablet is connected |
 
-## 📡 REST API Summary
+## Security
 
-- `GET /api/services` — Fetch government service categories & ISL sign vocabularies
-- `GET /api/lessons` — List ISL training curriculum modules
-- `GET /api/progress` — Fetch user XP points, streak counters, and completed lesson IDs
-- `POST /api/progress/complete-lesson` — Record completed lesson & award XP
-- `POST /api/feedback` — Submit citizen feedback rating and comments
-- `GET /api/reports/summary` — Retrieve aggregated interaction metrics, monthly charts, and staff rosters
+- The backend checks the login, role and department on every request. The browser cannot choose whose data it gets.
+- Database row level security stops the browser's key from reading or changing other people's data.
+- A real counter's tablet needs a signed code, which only signed-in staff get in their tablet link.
+- Input is checked with Zod, request size and rate are limited, and error details are hidden outside development.
+- The website sends a content security policy and other security headers (`vercel.json`).
 
----
+## Tests
 
-## 🛡️ Security & Quality Standards
+```bash
+npm test
+```
 
-- **Row Level Security (RLS)**: Enforced via Supabase for user profiles, progress, and feedback tables.
-- **Input Validation**: Schema verification powered by `zod` for all HTTP request bodies.
-- **Rate Limiting**: Express rate limit protections against brute force authentication and API spamming.
-- **Helmet Security**: HTTP security headers enabled on all backend responses.
+The security tests need `backend/.env`. Run them in `backend`:
 
----
+```bash
+npm run test:security
+```
 
-## 🤝 Contributing
-
-Contributions, issues, and feature requests are welcome! Feel free to check the issues page or submit pull requests.
-
----
-
-## 🙏 Dataset Credit
+## Credit
 
 The ISL letter examples are hand points extracted from, and the 26 letter photos in `public/signs` are cropped and resized from, *A Multimodal Indian Sign Language Dataset for English and Marathi Alphabet Signs and Numerical Digits with Pose and Skin Segmentation Representations* by Hambir et al., Mendeley Data, V3, [doi:10.17632/2tj6c7pzfk.3](https://data.mendeley.com/datasets/2tj6c7pzfk/3), licensed under CC BY 4.0. See [tools/isl-references](tools/isl-references/README.md) for how they were made.
 
----
+## License
 
-## 📄 License
-
-This project is created for **Yuva 6.0 Hackathon**. Distributed under the MIT License.
+MIT

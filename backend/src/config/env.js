@@ -10,6 +10,8 @@ const envSchema = z.object({
   SUPABASE_URL: z.string().url('SUPABASE_URL must be a valid URL'),
   SUPABASE_PUBLISHABLE_KEY: z.string().min(1, 'SUPABASE_PUBLISHABLE_KEY is required'),
   SUPABASE_SECRET_KEY: z.string().min(1, 'SUPABASE_SECRET_KEY is required'),
+  KIOSK_LINK_SECRET: z.string().min(32, 'KIOSK_LINK_SECRET must have at least 32 characters').optional(),
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).default(0),
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
 });
 

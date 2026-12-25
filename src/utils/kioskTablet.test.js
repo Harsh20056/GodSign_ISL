@@ -21,6 +21,13 @@ test('the setup link is remembered on the next pages', () => {
   assert.equal(getKioskTablet('', storage).department, DEPARTMENTS.health);
 });
 
+test('a real tablet keeps the code from its link', () => {
+  const link = getKioskLink('counter-health', 'abc123');
+  assert.equal(getKioskTablet(link.slice(link.indexOf('?')), storage).code, 'abc123');
+  assert.equal(getKioskTablet('', storage).code, 'abc123');
+  assert.equal(getKioskTablet('?tablet=demo-police', storage).code, '');
+});
+
 test('a wrong link does not change the kiosk', () => {
   getKioskTablet('?tablet=counter-revenue', storage);
   assert.equal(getKioskTablet('?tablet=counter-unknown', storage).tabletId, 'counter-revenue');

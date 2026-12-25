@@ -43,7 +43,7 @@ export default function KioskFeedbackPage() {
   const [errorMessage, setErrorMessage] = useState(null);
   const [selectedRatingId, setSelectedRatingId] = useState(null);
   const navigate = useNavigate();
-  const { tabletId, department } = getKioskTablet();
+  const { tabletId, code, department } = getKioskTablet();
   const timeoutRef = useRef(null);
   
   const t = translations[lang];
@@ -70,7 +70,7 @@ export default function KioskFeedbackPage() {
     setIsSubmitting(true);
 
     try {
-      await apiRequest('/api/feedback', { method: 'POST', body: { rating: rating.score, tabletId } });
+      await apiRequest('/api/feedback', { method: 'POST', body: { rating: rating.score, tabletId, code } });
       setSubmitted(true);
     } catch (err) {
       console.error("Feedback submission error:", err);

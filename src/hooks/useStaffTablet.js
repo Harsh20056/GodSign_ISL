@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { getAccessToken } from '../utils/api';
+import { getKioskLink } from '../utils/kioskTablet';
 import { socket } from '../utils/socketClient';
 
 /**
@@ -7,7 +8,7 @@ import { socket } from '../utils/socketClient';
  * status: 'connecting' | 'connected' | 'no_tablet' | 'offline'
  */
 export default function useStaffTablet() {
-  const [tabletId, setTabletId] = useState(null);
+  const [kioskLink, setKioskLink] = useState(null);
   const [status, setStatus] = useState('connecting');
 
   useEffect(() => {
@@ -19,7 +20,7 @@ export default function useStaffTablet() {
       socket.timeout(8000).emit('staff_join', { token }, (error, reply) => {
         if (!active) return;
         if (error || !reply.ok) return setStatus('offline');
-        setTabletId(reply.tabletId);
+        setKioskLink(getKioskLink(reply.tabletId, reply.kioskCode));
         setStatus(reply.connected ? 'connected' : 'no_tablet');
       });
     };
@@ -54,5 +55,5 @@ export default function useStaffTablet() {
     }
   }, []);
 
-  return { tabletId, status, sendMessage };
+  return { kioskLink, status, sendMessage };
 }

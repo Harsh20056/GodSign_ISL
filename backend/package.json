@@ -6,8 +6,9 @@
   "type": "module",
   "scripts": {
     "start": "node src/server.js",
-    "dev": "nodemon src/server.js",
+    "dev": "node --watch src/server.js",
     "seed": "node src/scripts/seed.js",
+    "test:security": "node --test src/scripts/testSecurity.js src/scripts/testLive.js",
     "upload-videos": "node src/scripts/uploadVideos.js"
   },
   "dependencies": {
@@ -18,10 +19,6 @@
     "express-rate-limit": "^8.6.2",
     "helmet": "^8.3.0",
     "socket.io": "^4.8.3",
-    "vite": "^8.2.2",
     "zod": "^4.4.3"
-  },
-  "devDependencies": {
-    "nodemon": "^3.1.9"
   }
 }

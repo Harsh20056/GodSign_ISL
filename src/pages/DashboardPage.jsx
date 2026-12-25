@@ -4,7 +4,6 @@ import { useAuth } from '../context/AuthContext';
 import { DEPARTMENTS, getDepartment } from '../data/departments';
 import { getMessagesFor } from '../data/messages';
 import useStaffTablet from '../hooks/useStaffTablet';
-import { getKioskLink } from '../utils/kioskTablet';
 
 const translations = {
   en: {
@@ -64,7 +63,7 @@ export default function DashboardPage() {
   const { user, logout } = useAuth();
   const phraseList = getMessagesFor(user);
   const department = getDepartment(user) ?? DEPARTMENTS.police;
-  const { tabletId, status, sendMessage } = useStaffTablet();
+  const { kioskLink, status, sendMessage } = useStaffTablet();
   const [lang, setLang] = useState('en');
   
   const [searchQuery, setSearchQuery] = useState('');
@@ -166,7 +165,7 @@ export default function DashboardPage() {
 
         {/* Navigation */}
         <nav className="flex-1 p-sm flex flex-col gap-unit overflow-y-auto mt-sm">
-          <a className="flex items-center gap-md px-md py-sm rounded-lg bg-primary/10 text-primary font-bold" href="#">
+          <a className="flex items-center gap-md px-md py-sm rounded-lg bg-primary/10 text-primary font-bold" href="/dashboard" aria-current="page">
             <span className="material-symbols-outlined select-none" style={{ fontVariationSettings: "'FILL' 1" }}>
               dashboard
             </span>
@@ -174,7 +173,7 @@ export default function DashboardPage() {
           </a>
           
           <a 
-            href={tabletId ? getKioskLink(tabletId) : undefined}
+            href={kioskLink ?? undefined}
             target="_blank"
             rel="noreferrer"
             className="flex items-center gap-md px-md py-sm rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors cursor-pointer"
@@ -242,7 +241,7 @@ export default function DashboardPage() {
           </div>
           {status === 'no_tablet' && (
             <a
-              href={getKioskLink(tabletId)}
+              href={kioskLink}
               target="_blank"
               rel="noreferrer"
               className="mt-xs inline-block font-label-sm text-label-sm text-primary underline font-semibold"
@@ -312,15 +311,12 @@ export default function DashboardPage() {
                 search
               </span>
               <input 
-                className="w-full bg-surface-container-lowest border border-outline-variant rounded-lg py-3 pl-12 pr-16 font-body-md text-body-md focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all shadow-sm" 
+                className="w-full bg-surface-container-lowest border border-outline-variant rounded-lg py-3 pl-12 pr-4 font-body-md text-body-md focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all shadow-sm" 
                 placeholder={t.searchPlaceholder} 
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 type="text"
               />
-              <div className="absolute right-sm top-1/2 -translate-y-1/2 flex items-center gap-1 bg-surface-container px-2 py-1 rounded border border-outline-variant/30 select-none">
-                <span className="text-label-sm text-on-surface-variant font-mono">⌘K</span>
-              </div>
             </div>
 
             {/* Interactive Grid Phrase section */}

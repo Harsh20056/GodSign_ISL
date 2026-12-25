@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Shield, Heart, Landmark, Car, Building2, HelpCircle } from "lucide-react";
+import { Shield, Heart, Landmark, Car } from "lucide-react";
+import { getVideoUrl } from "../utils/signVideos";
 
 const translations = {
   en: {
@@ -12,66 +13,62 @@ const translations = {
     btnSignIn: "Sign In",
     heroTitle1: "One Platform.",
     heroTitle2: "Infinite Inclusion.",
-    heroSubtitle: "Eliminate communication barriers at government counters via real-time offline ISL instruction and operator support.",
-    heroSupportText: "Under the aegis of Ministry of Electronics & IT and Digital India Mission.",
+    heroSubtitle: "Helps government counters and deaf visitors understand each other, with ready-made Indian Sign Language videos and camera practice for staff.",
+    heroSupportText: "A Yuva 6.0 hackathon project for Indian Sign Language",
     btnLoginPortal: "Login to Portal",
     btnViewKiosk: "View Kiosk Terminal",
-    liveCounterBadge: "Live Counter",
-    liveCounterTitle: "Counter 2 Live Tablet",
+    liveCounterBadge: "Kiosk",
+    liveCounterTitle: "\"How can I help you?\" in ISL",
     viewKioskFlow: "View Kiosk Flow",
-    stat1Val: "50K+",
-    stat1Lbl: "Resolved Queries",
-    stat2Val: "12K+",
-    stat2Lbl: "Certified Officers",
-    stat3Val: "98%",
-    stat3Lbl: "Positive Feedback",
-    stat4Val: "15sec",
-    stat4Lbl: "Avg. Response Time",
+    stat1Val: "26",
+    stat1Lbl: "Letters to Practise",
+    stat2Val: "19",
+    stat2Lbl: "ISL Message Videos",
+    stat3Val: "4",
+    stat3Lbl: "Departments",
+    stat4Val: "2",
+    stat4Lbl: "Languages: English and Hindi",
     featuresSectionBadge: "Core Capabilities",
     featuresSectionTitle: "Everything accessibility needs, in one place",
-    featuresSectionSub: "Built for offices and municipal departments to coordinate civic accessibility without barriers.",
-    cap1Title: "AI Gesture & Sign Recognition",
-    cap1Desc: "Interactive learning modules featuring hand-tracking point coordinates to evaluate basic gestures.",
-    cap2Title: "Offline ISL Video Loop",
-    cap2Desc: "Pre-recorded, certified offline ISL instructions for immediate counter assistance without internet delays.",
-    cap3Title: "Interactive Training Portal",
-    cap3Desc: "Comprehensive 30-day course with streak logs and XP tracking to incentivize and certify counter staff.",
-    cap4Title: "Bilingual Operator Desk",
-    cap4Desc: "Unified operator desktop to filter complaints, trigger notifications, and monitor tablet status.",
-    howItWorksTitle: "How Inclusive Assistance Works",
-    howItWorksSub: "Our automated system guides citizens through queries, visual indicators, and operator feedback.",
-    step1Title: "Citizen Selects Service",
-    step1Desc: "The visitor taps the large touch cards on the table kiosk to select their department query category.",
+    featuresSectionSub: "Built for public service counters that want to serve deaf visitors better.",
+    cap1Title: "Camera Sign Practice",
+    cap1Desc: "Practise the ISL alphabet with your webcam. Hand tracking runs in your browser, so your video never leaves your computer.",
+    cap2Title: "ISL Message Videos",
+    cap2Desc: "Short videos fingerspell the key word of each message in Indian Sign Language, with captions in English and Hindi.",
+    cap3Title: "Learning and Certificate",
+    cap3Desc: "Pass all 26 letters and watch your department's 6 message videos to earn a certificate of completion.",
+    cap4Title: "Staff Dashboard",
+    cap4Desc: "Find a ready message, send it to the counter's tablet with one click, and see whether the tablet is connected.",
+    howItWorksTitle: "How It Works at a Counter",
+    howItWorksSub: "A tablet for the visitor and a dashboard for the officer.",
+    step1Title: "Visitor Chooses a Request",
+    step1Desc: "The visitor taps a large card on the tablet, such as filing a complaint or booking an appointment.",
     step2Title: "Tablet Plays ISL Video",
-    step2Desc: "The kiosk displays a certified offline ISL tutorial explaining the next instructions clearly.",
-    step3Title: "Operator Response",
-    step3Desc: "The desk officer receives automated toast cues and manages the interaction on their dashboard.",
-    step4Title: "Experience Feedback",
-    step4Desc: "Upon completion, the visitor rates their visit via touch smileys, which auto-resets the screen.",
-    deptTitle: "Integrated Counter Departments",
-    deptSub: "Real-time query pipelines and training sync across Indian municipal and administrative offices.",
-    dept1: "Police Stations",
-    dept2: "Civil Hospitals",
-    dept3: "Revenue Desks",
-    dept4: "Transport Offices",
-    dept5: "CSC / Banks",
-    dept6: "General Help Desks",
-    empowerTitle: "Empowering Operators. Ensuring Accountable Access.",
-    empowerDesc: "GodSign coordinates district accessibility. Track operator training, inspect counter audit logs, or manage kiosk templates from a unified institutional dashboard.",
+    step2Desc: "The tablet fingerspells the key word in ISL and shows the full message in English or Hindi.",
+    step3Title: "Officer Replies",
+    step3Desc: "The officer picks a message on the dashboard and it appears on the tablet straight away.",
+    step4Title: "Visitor Rates the Visit",
+    step4Desc: "The visitor taps a face to rate the visit, and the tablet returns to the welcome screen.",
+    deptTitle: "Departments",
+    deptSub: "Each department has its own messages, tablet and reports.",
+    dept1: "Police",
+    dept2: "Health",
+    dept3: "Revenue",
+    dept4: "Transport",
+    empowerTitle: "See how each counter is doing.",
+    empowerDesc: "Reports show how many messages were sent, how visitors rated their visits, and how far each officer has come with learning ISL.",
     btnEnterDashboard: "Enter Dashboard",
-    bento1Title: "Live Counter Status",
-    bento1Desc: "Check active counter terminals.",
+    bento1Title: "Staff Dashboard",
+    bento1Desc: "Send messages to the counter's tablet.",
     bento2Title: "Interactive Learning",
-    bento2Desc: "Basic ISL sign syllabus.",
-    bento3Title: "Operator Directory",
-    bento3Desc: "Staff roster & certifications.",
-    ctaTitle: "Ready to communicate smarter?",
-    ctaSub: "Join government departments across India using GodSign to create barrier-free public counters.",
-    footerMission: "Empowering citizens through technology.",
+    bento2Desc: "The ISL alphabet and message videos.",
+    bento3Title: "Reports",
+    bento3Desc: "Messages, ratings and staff progress.",
+    ctaTitle: "Try GodSign",
+    ctaSub: "Sign in with a demo account to explore the project with sample data.",
+    footerMission: "Making public counters easier to use for deaf visitors.",
     footerQuickTitle: "Quick Links",
-    footerResTitle: "Resources",
-    footerGovtTitle: "Govt. Departments",
-    footerContactTitle: "Contact Us"
+    footerProjectTitle: "Project"
   },
   hi: {
     brandName: "गॉडसाइन",
@@ -82,66 +79,62 @@ const translations = {
     btnSignIn: "लॉगिन करें",
     heroTitle1: "एक मंच।",
     heroTitle2: "अनंत समावेशन।",
-    heroSubtitle: "वास्तविक समय ऑफ़लाइन आईएसएल निर्देश और ऑपरेटर सहायता के माध्यम से सरकारी काउंटरों पर संचार बाधाओं को समाप्त करें।",
-    heroSupportText: "इलेक्ट्रॉनिक्स एवं आईटी मंत्रालय और डिजिटल इंडिया मिशन के तत्वावधान में।",
+    heroSubtitle: "तैयार भारतीय सांकेतिक भाषा वीडियो और कर्मचारियों के लिए कैमरा अभ्यास के साथ, सरकारी काउंटरों और बधिर आगंतुकों को एक-दूसरे को समझने में मदद करता है।",
+    heroSupportText: "भारतीय सांकेतिक भाषा के लिए एक युवा 6.0 हैकाथॉन प्रोजेक्ट",
     btnLoginPortal: "पोर्टल में लॉगिन करें",
     btnViewKiosk: "कियोस्क टर्मिनल देखें",
-    liveCounterBadge: "लाइव काउंटर",
-    liveCounterTitle: "काउंटर 2 लाइव टैबलेट",
+    liveCounterBadge: "कियोस्क",
+    liveCounterTitle: "आईएसएल में \"मैं आपकी क्या मदद कर सकता हूँ?\"",
     viewKioskFlow: "कियोस्क फ्लो देखें",
-    stat1Val: "50K+",
-    stat1Lbl: "सुलझाए गए प्रश्न",
-    stat2Val: "12K+",
-    stat2Lbl: "प्रमाणित अधिकारी",
-    stat3Val: "98%",
-    stat3Lbl: "सकारात्मक प्रतिक्रिया",
-    stat4Val: "15सेकंड",
-    stat4Lbl: "औसत प्रतिक्रिया समय",
+    stat1Val: "26",
+    stat1Lbl: "अभ्यास के लिए अक्षर",
+    stat2Val: "19",
+    stat2Lbl: "आईएसएल संदेश वीडियो",
+    stat3Val: "4",
+    stat3Lbl: "विभाग",
+    stat4Val: "2",
+    stat4Lbl: "भाषाएँ: अंग्रेज़ी और हिंदी",
     featuresSectionBadge: "मुख्य क्षमताएं",
     featuresSectionTitle: "सुगमता की सभी ज़रूरतें, एक ही स्थान पर",
-    featuresSectionSub: "कार्यालयों और सरकारी विभागों के लिए बाधाओं के बिना सुगमता का समन्वय करने के लिए निर्मित।",
-    cap1Title: "एआई हाव-भाव और संकेत पहचान",
-    cap1Desc: "बुनियादी संकेतों का मूल्यांकन करने के लिए हैंड-ट्रैकिंग पॉइंट निर्देशांकों वाले इंटरैक्टिव लर्निंग मॉड्यूल।",
-    cap2Title: "ऑफलाइन आईएसएल वीडियो लूप",
-    cap2Desc: "बिना इंटरनेट विलंब के तत्काल काउंटर सहायता के लिए पूर्व-रिकॉर्डेड, प्रमाणित ऑफ़लाइन आईएसएल निर्देश।",
-    cap3Title: "इंटरैक्टिव प्रशिक्षण पोर्टल",
-    cap3Desc: "काउंटर कर्मचारियों को बुनियादी आईएसएल में प्रशिक्षित और प्रमाणित करने के लिए 30-दिवसीय कोर्स।",
-    cap4Title: "द्विभाषी ऑपरेटर डेस्क",
-    cap4Desc: "शिकायतों को फिल्टर करने, सूचनाएं भेजने और टैबलेट स्थिति की निगरानी करने के लिए एकीकृत ऑपरेटर डेस्कटॉप।",
-    howItWorksTitle: "समावेशी सहायता कैसे काम करती है",
-    howItWorksSub: "हमारा स्वचालित सिस्टम प्रश्नों, दृश्य संकेतकों और ऑपरेटर फीडबैक के माध्यम से नागरिकों का मार्गदर्शन करता है।",
-    step1Title: "नागरिक सेवा का चयन करता है",
-    step1Desc: "आगंतुक अपने विभाग प्रश्न श्रेणी का चयन करने के लिए कियोस्क पर बड़े टच कार्ड पर टैप करता है।",
+    featuresSectionSub: "उन सार्वजनिक सेवा काउंटरों के लिए जो बधिर आगंतुकों की बेहतर सेवा करना चाहते हैं।",
+    cap1Title: "कैमरे से संकेत अभ्यास",
+    cap1Desc: "अपने वेबकैम से आईएसएल वर्णमाला का अभ्यास करें। हैंड ट्रैकिंग आपके ब्राउज़र में चलती है, इसलिए आपका वीडियो आपके कंप्यूटर से बाहर नहीं जाता।",
+    cap2Title: "आईएसएल संदेश वीडियो",
+    cap2Desc: "छोटे वीडियो हर संदेश के मुख्य शब्द को भारतीय सांकेतिक भाषा में उंगलियों से दिखाते हैं, अंग्रेज़ी और हिंदी कैप्शन के साथ।",
+    cap3Title: "शिक्षण और प्रमाणपत्र",
+    cap3Desc: "पूर्णता प्रमाणपत्र पाने के लिए सभी 26 अक्षर पास करें और अपने विभाग के 6 संदेश वीडियो देखें।",
+    cap4Title: "कर्मचारी डैशबोर्ड",
+    cap4Desc: "तैयार संदेश खोजें, एक क्लिक में काउंटर के टैबलेट पर भेजें, और देखें कि टैबलेट जुड़ा है या नहीं।",
+    howItWorksTitle: "काउंटर पर यह कैसे काम करता है",
+    howItWorksSub: "आगंतुक के लिए एक टैबलेट और अधिकारी के लिए एक डैशबोर्ड।",
+    step1Title: "आगंतुक अनुरोध चुनता है",
+    step1Desc: "आगंतुक टैबलेट पर एक बड़ा कार्ड दबाता है, जैसे शिकायत दर्ज करना या अपॉइंटमेंट बुक करना।",
     step2Title: "टैबलेट आईएसएल वीडियो चलाता है",
-    step2Desc: "कियोस्क एक प्रमाणित ऑफ़लाइन आईएसएल ट्यूटोरियल प्रदर्शित करता है जो अगले निर्देशों को स्पष्ट रूप से समझाता है।",
-    step3Title: "ऑपरेटर प्रतिक्रिया",
-    step3Desc: "डेस्क अधिकारी स्वचालित टोस्ट संकेत प्राप्त करता है और अपने डैशबोर्ड पर बातचीत का प्रबंधन करता है।",
-    step4Title: "अनुभव फीडबैक",
-    step4Desc: "पूरा होने पर, आगंतुक टच स्माइली के माध्यम से अपनी प्रतिक्रिया देता है, जो स्क्रीन को स्वतः रीसेट कर देता है।",
-    deptTitle: "एकीकृत काउंटर विभाग",
-    deptSub: "भारतीय नगर पालिकाओं और प्रशासनिक कार्यालयों में वास्तविक समय में प्रश्नों और प्रशिक्षण का समन्वय।",
-    dept1: "पुलिस स्टेशन",
-    dept2: "सिविल अस्पताल",
-    dept3: "राजस्व काउंटर",
-    dept4: "परिवहन कार्यालय",
-    dept5: "सीएससी / बैंक",
-    dept6: "सामान्य सहायता डेस्क",
-    empowerTitle: "ऑपरेटरों को सशक्त बनाना। जवाबदेह पहुंच सुनिश्चित करना।",
-    empowerDesc: "गॉडसाइन जिला स्तर पर सुगमता का समन्वय करता है। एक एकीकृत संस्थागत डैशबोर्ड से ऑपरेटर प्रशिक्षण को ट्रैक करें, काउंटर ऑडिट लॉग का निरीक्षण करें, या कियोस्क टेम्पलेट्स का प्रबंधन करें।",
+    step2Desc: "टैबलेट मुख्य शब्द को आईएसएल में दिखाता है और पूरा संदेश अंग्रेज़ी या हिंदी में दिखाता है।",
+    step3Title: "अधिकारी उत्तर देता है",
+    step3Desc: "अधिकारी डैशबोर्ड पर संदेश चुनता है और वह तुरंत टैबलेट पर दिखता है।",
+    step4Title: "आगंतुक रेटिंग देता है",
+    step4Desc: "आगंतुक एक चेहरा दबाकर रेटिंग देता है, और टैबलेट स्वागत स्क्रीन पर लौट जाता है।",
+    deptTitle: "विभाग",
+    deptSub: "हर विभाग के अपने संदेश, टैबलेट और रिपोर्ट हैं।",
+    dept1: "पुलिस",
+    dept2: "स्वास्थ्य",
+    dept3: "राजस्व",
+    dept4: "परिवहन",
+    empowerTitle: "देखें कि हर काउंटर कैसा चल रहा है।",
+    empowerDesc: "रिपोर्ट दिखाती हैं कि कितने संदेश भेजे गए, आगंतुकों ने कैसी रेटिंग दी, और हर अधिकारी ने आईएसएल कितना सीखा।",
     btnEnterDashboard: "डैशबोर्ड दर्ज करें",
-    bento1Title: "लाइव काउंटर स्थिति",
-    bento1Desc: "सक्रिय काउंटर टर्मिनलों की जाँच करें।",
+    bento1Title: "कर्मचारी डैशबोर्ड",
+    bento1Desc: "काउंटर के टैबलेट पर संदेश भेजें।",
     bento2Title: "इंटरैक्टिव लर्निंग",
-    bento2Desc: "बुनियादी आईएसएल संकेत पाठ्यक्रम।",
-    bento3Title: "ऑपरेटर निर्देशिका",
-    bento3Desc: "कर्मचारी रोस्टर और प्रमाणपत्र।",
-    ctaTitle: "स्मार्ट संवाद के लिए तैयार हैं?",
-    ctaSub: "बाधा मुक्त सार्वजनिक काउंटर बनाने के लिए पूरे भारत में गॉडसाइन का उपयोग करने वाले सरकारी विभागों में शामिल हों।",
-    footerMission: "प्रौद्योगिकी के माध्यम से नागरिकों को सशक्त बनाना।",
+    bento2Desc: "आईएसएल वर्णमाला और संदेश वीडियो।",
+    bento3Title: "रिपोर्ट",
+    bento3Desc: "संदेश, रेटिंग और कर्मचारियों की प्रगति।",
+    ctaTitle: "गॉडसाइन आज़माएं",
+    ctaSub: "नमूना डेटा के साथ प्रोजेक्ट देखने के लिए डेमो खाते से साइन इन करें।",
+    footerMission: "बधिर आगंतुकों के लिए सार्वजनिक काउंटरों को आसान बनाना।",
     footerQuickTitle: "त्वरित लिंक",
-    footerResTitle: "संसाधन",
-    footerGovtTitle: "सरकारी विभाग",
-    footerContactTitle: "संपर्क करें"
+    footerProjectTitle: "प्रोजेक्ट"
   }
 };
 
@@ -295,17 +288,17 @@ export default function LandingPage() {
                     {t.liveCounterBadge}
                   </span>
                 </div>
-                <span className="font-label-sm text-label-sm text-on-surface-variant font-semibold">
-                  Counter 2
-                </span>
               </div>
 
-              {/* Simulated tablet webcam image view */}
+              {/* A real message video, stopped on one of its signs */}
               <div className="aspect-video relative rounded-lg overflow-hidden bg-[#0F0F0F] flex items-center justify-center">
-                <img 
-                  alt="Kiosk Live Preview" 
-                  className="w-full h-full object-cover opacity-85 group-hover:scale-102 transition-transform duration-500" 
-                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuDpeQiHlBiMjmAwv0Gk7MVmQVPYPjLGcWhfgQ2URt4Vl--iCQBXi8t8tmCTGv1VbGFnAK0QiO2TTuXm0J1W68bKkfB1ooWmoQWyG9p7psdOwyzTDly-51boZVN6Olg8MIkjr7xOHnJGS6sUg2zefUQz6iEKHBEAbIphNlbekHpzo2DkQigL5uwSBllpWKLZItOf_-L7mIECg1f7ECK4tXrscrj8GgjDInhsYsw-IYnnVLuKqXiXoIFp"
+                <video
+                  aria-label={t.liveCounterTitle}
+                  className="w-full h-full object-cover group-hover:scale-102 transition-transform duration-500"
+                  src={`${getVideoUrl('help')}#t=2`}
+                  preload="metadata"
+                  muted
+                  playsInline
                 />
                 <div className="absolute inset-0 bg-black/35 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                   <span className="bg-[#0B3D62] text-white px-md py-sm rounded-full font-label-md text-label-md font-bold shadow flex items-center gap-xs">
@@ -316,7 +309,6 @@ export default function LandingPage() {
 
               <div className="flex items-center justify-between pt-xs">
                 <span className="font-label-md text-label-md text-navy font-bold">{t.liveCounterTitle}</span>
-                <span className="text-on-surface-variant text-sm font-medium">Offline Mode</span>
               </div>
             </div>
           </div>
@@ -471,10 +463,10 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Integrated Departments badges
+      {/* Departments */}
       <section id="departments" className="py-xl select-none">
         <div className="w-full max-w-container-max mx-auto px-lg">
-          
+
           <div className="text-center max-w-3xl mx-auto space-y-sm mb-16">
             <h2 className="text-[44px] font-black text-[#0B3D62] tracking-tight leading-none">
               {t.deptTitle}
@@ -484,79 +476,27 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-md max-w-5xl mx-auto">
-            <div className="bg-white border border-[#D1E4F8] rounded-xl py-md px-lg text-center flex flex-col items-center gap-xs hover:shadow-sm transition-shadow">
-              <span className="text-2xl">👮</span>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-md max-w-4xl mx-auto">
+            <div className="bg-white border border-[#D1E4F8] rounded-xl py-md px-lg text-center flex flex-col items-center gap-xs">
+              <Shield size={28} className="text-[#1D6FA4]" aria-hidden="true" />
               <span className="font-label-md text-label-md text-[#0B3D62] font-black">{t.dept1}</span>
             </div>
-            <div className="bg-white border border-[#D1E4F8] rounded-xl py-md px-lg text-center flex flex-col items-center gap-xs hover:shadow-sm transition-shadow">
-              <span className="text-2xl">🏥</span>
+            <div className="bg-white border border-[#D1E4F8] rounded-xl py-md px-lg text-center flex flex-col items-center gap-xs">
+              <Heart size={28} className="text-[#1D6FA4]" aria-hidden="true" />
               <span className="font-label-md text-label-md text-[#0B3D62] font-black">{t.dept2}</span>
             </div>
-            <div className="bg-white border border-[#D1E4F8] rounded-xl py-md px-lg text-center flex flex-col items-center gap-xs hover:shadow-sm transition-shadow">
-              <span className="text-2xl">🏛️</span>
+            <div className="bg-white border border-[#D1E4F8] rounded-xl py-md px-lg text-center flex flex-col items-center gap-xs">
+              <Landmark size={28} className="text-[#1D6FA4]" aria-hidden="true" />
               <span className="font-label-md text-label-md text-[#0B3D62] font-black">{t.dept3}</span>
             </div>
-            <div className="bg-white border border-[#D1E4F8] rounded-xl py-md px-lg text-center flex flex-col items-center gap-xs hover:shadow-sm transition-shadow">
-              <span className="text-2xl">🚗</span>
+            <div className="bg-white border border-[#D1E4F8] rounded-xl py-md px-lg text-center flex flex-col items-center gap-xs">
+              <Car size={28} className="text-[#1D6FA4]" aria-hidden="true" />
               <span className="font-label-md text-label-md text-[#0B3D62] font-black">{t.dept4}</span>
-            </div>
-            <div className="bg-white border border-[#D1E4F8] rounded-xl py-md px-lg text-center flex flex-col items-center gap-xs hover:shadow-sm transition-shadow">
-              <span className="text-2xl">🏦</span>
-              <span className="font-label-md text-label-md text-[#0B3D62] font-black">{t.dept5}</span>
-            </div>
-            <div className="bg-white border border-[#D1E4F8] rounded-xl py-md px-lg text-center flex flex-col items-center gap-xs hover:shadow-sm transition-shadow">
-              <span className="text-2xl">❓</span>
-              <span className="font-label-md text-label-md text-[#0B3D62] font-black">{t.dept6}</span>
             </div>
           </div>
 
         </div>
-      </section> */}
-      {/* Integrated Departments badges */}
-
-{/* then in JSX: */}
-<section id="departments" className="py-xl select-none">
-  <div className="w-full max-w-container-max mx-auto px-lg">
-
-    <div className="text-center max-w-3xl mx-auto space-y-sm mb-16">
-      <h2 className="text-[44px] font-black text-[#0B3D62] tracking-tight leading-none">
-        {t.deptTitle}
-      </h2>
-      <p className="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">
-        {t.deptSub}
-      </p>
-    </div>
-
-    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-md max-w-5xl mx-auto">
-      <div className="bg-white border border-[#D1E4F8] rounded-xl py-md px-lg text-center flex flex-col items-center gap-xs hover:shadow-sm transition-shadow">
-        <Shield size={28} className="text-[#1D6FA4]" />
-        <span className="font-label-md text-label-md text-[#0B3D62] font-black">{t.dept1}</span>
-      </div>
-      <div className="bg-white border border-[#D1E4F8] rounded-xl py-md px-lg text-center flex flex-col items-center gap-xs hover:shadow-sm transition-shadow">
-        <Heart size={28} className="text-[#1D6FA4]" />
-        <span className="font-label-md text-label-md text-[#0B3D62] font-black">{t.dept2}</span>
-      </div>
-      <div className="bg-white border border-[#D1E4F8] rounded-xl py-md px-lg text-center flex flex-col items-center gap-xs hover:shadow-sm transition-shadow">
-        <Landmark size={28} className="text-[#1D6FA4]" />
-        <span className="font-label-md text-label-md text-[#0B3D62] font-black">{t.dept3}</span>
-      </div>
-      <div className="bg-white border border-[#D1E4F8] rounded-xl py-md px-lg text-center flex flex-col items-center gap-xs hover:shadow-sm transition-shadow">
-        <Car size={28} className="text-[#1D6FA4]" />
-        <span className="font-label-md text-label-md text-[#0B3D62] font-black">{t.dept4}</span>
-      </div>
-      <div className="bg-white border border-[#D1E4F8] rounded-xl py-md px-lg text-center flex flex-col items-center gap-xs hover:shadow-sm transition-shadow">
-        <Building2 size={28} className="text-[#1D6FA4]" />
-        <span className="font-label-md text-label-md text-[#0B3D62] font-black">{t.dept5}</span>
-      </div>
-      <div className="bg-white border border-[#D1E4F8] rounded-xl py-md px-lg text-center flex flex-col items-center gap-xs hover:shadow-sm transition-shadow">
-        <HelpCircle size={28} className="text-[#1D6FA4]" />
-        <span className="font-label-md text-label-md text-[#0B3D62] font-black">{t.dept6}</span>
-      </div>
-    </div>
-
-  </div>
-</section>
+      </section>
 
       {/* Empowering sections / Bento */}
       <section className="py-xl bg-[#EAF3FC]/30 border-t border-[#D1E4F8] select-none">
@@ -566,7 +506,7 @@ export default function LandingPage() {
           <div className="lg:col-span-6 space-y-md">
             <div className="inline-flex items-center gap-sm bg-white border border-[#D1E4F8] px-md py-sm rounded-full text-[#138808] font-label-md text-label-md font-bold shadow-sm">
               <span className="w-2 h-2 rounded-full bg-[#138808]"></span>
-              Public Accessibility Audits
+              {t.bento3Title}
             </div>
             <h2 className="text-[44px] font-black text-[#0B3D62] leading-tight tracking-tight">
               {t.empowerTitle}
@@ -673,7 +613,7 @@ export default function LandingPage() {
         <div className="w-full max-w-container-max mx-auto px-lg grid grid-cols-1 md:grid-cols-12 gap-xl pb-lg border-b border-white/10">
           
           {/* Logo description */}
-          <div className="md:col-span-4 space-y-md">
+          <div className="md:col-span-6 space-y-md">
             <div className="flex items-center gap-sm">
               <div className="w-8 h-8 bg-white text-[#0B3D62] rounded-lg flex items-center justify-center shadow-md">
                 <span className="material-symbols-outlined text-[18px] font-black" style={{ fontVariationSettings: "'FILL' 1" }}>
@@ -688,7 +628,7 @@ export default function LandingPage() {
           </div>
 
           {/* Quick Links */}
-          <div className="md:col-span-2 space-y-sm">
+          <div className="md:col-span-3 space-y-sm">
             <h4 className="font-label-md text-label-md font-black text-white/50 uppercase tracking-wider">
               {t.footerQuickTitle}
             </h4>
@@ -696,52 +636,25 @@ export default function LandingPage() {
               <a onClick={() => navigate('/login')} className="hover:text-white cursor-pointer transition-colors">Operator Login</a>
               <a onClick={() => navigate('/kiosk-idle')} className="hover:text-white cursor-pointer transition-colors">Kiosk Welcome</a>
               <a onClick={() => navigate('/learning')} className="hover:text-white cursor-pointer transition-colors">Learning Desk</a>
-              <a onClick={() => navigate('/reports')} className="hover:text-white cursor-pointer transition-colors">Audit Reports</a>
+              <a onClick={() => navigate('/reports')} className="hover:text-white cursor-pointer transition-colors">Reports</a>
             </div>
           </div>
 
-          {/* Resources */}
-          <div className="md:col-span-2 space-y-sm">
+          {/* Project */}
+          <div className="md:col-span-3 space-y-sm">
             <h4 className="font-label-md text-label-md font-black text-white/50 uppercase tracking-wider">
-              {t.footerResTitle}
+              {t.footerProjectTitle}
             </h4>
             <div className="flex flex-col gap-xs font-body-sm text-body-sm text-primary-fixed-dim">
-              <a className="hover:text-white cursor-pointer transition-colors">Guidelines</a>
-              <a className="hover:text-white cursor-pointer transition-colors">Privacy Policy</a>
-              <a className="hover:text-white cursor-pointer transition-colors">Terms of Service</a>
-              <a className="hover:text-white cursor-pointer transition-colors">RTI Portal</a>
-            </div>
-          </div>
-
-          {/* Gov Departments */}
-          <div className="md:col-span-2 space-y-sm">
-            <h4 className="font-label-md text-label-md font-black text-white/50 uppercase tracking-wider">
-              {t.footerGovtTitle}
-            </h4>
-            <div className="flex flex-col gap-xs font-body-sm text-body-sm text-primary-fixed-dim">
-              <a className="hover:text-white cursor-pointer transition-colors">MeitY</a>
-              <a className="hover:text-white cursor-pointer transition-colors">Digital India</a>
-              <a className="hover:text-white cursor-pointer transition-colors">Min. of Social Justice</a>
-              <a className="hover:text-white cursor-pointer transition-colors">Smart Cities</a>
-            </div>
-          </div>
-
-          {/* Contact Details */}
-          <div className="md:col-span-2 space-y-sm">
-            <h4 className="font-label-md text-label-md font-black text-white/50 uppercase tracking-wider">
-              {t.footerContactTitle}
-            </h4>
-            <div className="flex flex-col gap-xs font-body-sm text-body-sm text-primary-fixed-dim leading-relaxed">
-              <p>Ministry of Electronics & IT</p>
-              <p>New Delhi - 110003</p>
-              <p className="hover:text-white cursor-pointer transition-colors">support@godsign.gov.in</p>
+              <a href="https://github.com/Harsh20056/GodSign_ISL" target="_blank" rel="noreferrer" className="hover:text-white transition-colors">Source code on GitHub</a>
+              <a href="https://data.mendeley.com/datasets/2tj6c7pzfk/3" target="_blank" rel="noreferrer" className="hover:text-white transition-colors">ISL photo dataset (CC BY 4.0)</a>
             </div>
           </div>
 
         </div>
 
         <div className="w-full max-w-container-max mx-auto px-lg pt-lg flex flex-col md:flex-row justify-between items-center gap-md select-none text-primary-fixed-dim font-label-sm text-label-sm">
-          <p>© 2026 GodSign. All rights reserved.</p>
+          <p>© 2026 GodSign</p>
           <p>Made with ❤️ for every citizen of India</p>
         </div>
       </footer>

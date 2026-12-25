@@ -7,7 +7,7 @@ const maskSensitiveData = (data) => {
   }
 
   const masked = Array.isArray(data) ? [...data] : { ...data };
-  const sensitiveFields = ['password', 'token', 'access_token', 'refresh_token', 'secret', 'key', 'password123'];
+  const sensitiveFields = ['password', 'token', 'access_token', 'refresh_token', 'secret', 'key', 'code'];
 
   for (const key in masked) {
     if (sensitiveFields.includes(key.toLowerCase())) {
@@ -22,7 +22,9 @@ const maskSensitiveData = (data) => {
 
 // Middleware to assign a unique ID to every request
 export const requestId = (req, res, next) => {
-  const reqId = req.headers['x-request-id'] || crypto.randomUUID();
+  // Only a plain id is accepted from outside, because it is written to the log
+  const sentId = req.headers['x-request-id'] ?? '';
+  const reqId = /^[\w-]{1,64}$/.test(sentId) ? sentId : crypto.randomUUID();
   req.id = reqId;
   res.setHeader('X-Request-ID', reqId);
   next();

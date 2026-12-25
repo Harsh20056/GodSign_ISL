@@ -9,6 +9,13 @@ const welcomes = [
   { text: "ਸੁਆਗਤ ਹੈ", sub: "ਇਹ ਕਾਊਂਟਰ ਭਾਰਤੀ ਸੰਕੇਤ ਭਾਸ਼ਾ (ISL) ਦਾ ਸਮਰਥਨ ਕਰਦਾ ਹੈ 👐" }
 ];
 
+const STATUS_TEXT = {
+  connecting: 'Connecting to operator...',
+  connected: 'Waiting for operator...',
+  disconnected: 'Reconnecting...',
+  refused: 'Not set up. Open the kiosk link from the staff dashboard.',
+};
+
 const extraLanguages = [
   { code: 'te', label: 'తెలుగు (Telugu)' },
   { code: 'ta', label: 'தமிழ் (Tamil)' },
@@ -23,12 +30,11 @@ export default function KioskIdlePage() {
   const [showLanguageModal, setShowLanguageModal] = useState(false);
   const [connectionStatus, setConnectionStatus] = useState('connecting');
   const navigate = useNavigate();
-  const { tabletId, department } = getKioskTablet();
+  const { tabletId, code, department } = getKioskTablet();
 
   useEffect(() => {
     const handleConnect = () => {
-      setConnectionStatus('connected');
-      socket.emit('kiosk_join', { tabletId });
+      socket.emit('kiosk_join', { tabletId, code }, (reply) => setConnectionStatus(reply.ok ? 'connected' : 'refused'));
     };
     const handleDisconnect = () => setConnectionStatus('disconnected');
     const handleReceivePhrase = ({ messageId }) => {
@@ -51,7 +57,7 @@ export default function KioskIdlePage() {
       socket.off('receive_phrase', handleReceivePhrase);
       socket.disconnect();
     };
-  }, [navigate, tabletId]);
+  }, [navigate, tabletId, code]);
 
   // Cycle welcome message index every 3 seconds
   useEffect(() => {
@@ -151,7 +157,7 @@ export default function KioskIdlePage() {
         <div className="flex items-center space-x-3 bg-white/95 backdrop-blur px-5 py-2.5 rounded-full shadow-sm border border-navy/10 select-none">
           <div className="w-2.5 h-2.5 bg-saffron rounded-full animate-pulse"></div>
           <span className="text-navy/70 font-label-md text-label-md font-semibold">
-            {connectionStatus === 'connected' ? 'Waiting for operator...' : connectionStatus === 'connecting' ? 'Connecting to operator...' : 'Reconnecting...'}
+            {STATUS_TEXT[connectionStatus]}
           </span>
         </div>
       </footer>

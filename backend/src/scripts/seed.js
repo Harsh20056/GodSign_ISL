@@ -76,13 +76,15 @@ const seedDB = async () => {
   try {
     console.log('Fetching existing users from Supabase Auth to clean up old test accounts...');
     const { data: { users }, error: listError } = await supabaseAdmin.auth.admin.listUsers({
-      perPage: 100
+      perPage: 1000
     });
 
     if (listError) {
       console.warn(`Warning listing users: ${listError.message}`);
     } else if (users) {
-      const testUsersToDelete = users.filter(u => u.email && u.email.endsWith('@godsign.gov.in'));
+      // Only the demo accounts above, never anyone who signed up
+      const demoEmails = usersToSeed.map(u => u.email);
+      const testUsersToDelete = users.filter(u => demoEmails.includes(u.email));
       console.log(`Found ${testUsersToDelete.length} matching test users to prune.`);
       for (const u of testUsersToDelete) {
         await supabaseAdmin.auth.admin.deleteUser(u.id);
