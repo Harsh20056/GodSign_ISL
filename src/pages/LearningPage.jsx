@@ -1,438 +1,279 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useCallback, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import CameraView from '../components/CameraView';
+import LanguageToggle from '../components/LanguageToggle';
 import PortalSidebar from '../components/PortalSidebar';
+import { getMessageGroup, getMessagesFor } from '../data/messages';
 import useSignRecognition from '../hooks/useSignRecognition';
+import { getProgress, markMessageWatched } from '../utils/progress';
+import { getVideoUrl } from '../utils/signVideos';
 
 const translations = {
   en: {
-    brandName: "GodSign",
-    brandSub: "GovTech ISL Platform",
-    navHome: "Home",
-    navTranslation: "Live Translation",
-    navLearning: "Learning",
-    navReports: "Reports",
-    navHelp: "Help",
-    navLogout: "Logout",
-    btnStartCert: "Start Certification",
-    topHeading: "Operator Desktop",
-    dayLabel: "Day 12 of 30",
-    todayGoal: "Today: 5 min module",
-    streak: "12-day streak",
-    xp: "340 XP",
-    nextBadge: "Next: Silver Badge (62%)",
-    statusCameraActive: "Camera Active",
-    statusCameraInactive: "Camera Offline",
-    btnStopCamera: "Stop Camera",
-    btnStartCamera: "Start Camera",
-    feedbackLabel: "Feedback",
-    cameraStarting: "Starting the camera...",
-    feedbackNeutral: "Sign an ISL letter to see it recognised",
-    feedbackSuccess: "ISL letter recognised",
-    feedbackActive: "Adjust wrist angle slightly",
-    lessonTitle: "Lesson 14 / 30 — Police Vocabulary",
-    signTitle: "How to Sign: \"File a Complaint\"",
-    instructionsTitle: "Instructions",
-    instructionsDesc: "Extend index finger, place at chin, sweep outward twice. Palm faces left. Ensure a firm, formal expression suitable for legal vocabulary.",
-    tryItNow: "Try It Now",
-    prevLesson: "Previous Lesson",
-    nextLesson: "Next Lesson",
-    todaysLessons: "Today's Police ISL Lessons",
-    lesson1: "How to greet",
-    lesson2: "File a Complaint",
-    lesson3: "Request document",
-    lesson4: "Emergency signal"
+    title: 'Learning',
+    subtitle: 'The six messages your department uses most, in Indian Sign Language',
+    vocabulary: {
+      police: 'Police vocabulary',
+      health: 'Health vocabulary',
+      revenue: 'Revenue vocabulary',
+      transport: 'Transport vocabulary',
+      admin: 'Administration vocabulary',
+      citizen: 'General vocabulary',
+    },
+    lesson: (number, total) => `Lesson ${number} / ${total}`,
+    progress: (done, total) => `${done} of ${total} videos watched`,
+    lessons: 'Lessons',
+    howTo: (word) => `The video fingerspells the key word ${word}: one ISL hand shape for each letter.`,
+    videoError: 'This video could not be loaded. Check your internet connection.',
+    retry: 'Try again',
+    previous: 'Previous',
+    next: 'Next',
+    finish: 'See certificate',
+    tryTitle: 'Now you spell it',
+    tryHint: (letter) => `Sign ${letter} and hold it still`,
+    tryDone: 'Well done! You reached the end of the word.',
+    tryOff: 'Start the camera to spell the word yourself. This part is optional.',
+    seeLetter: (letter) => `How to sign ${letter}`,
+    skip: 'Skip this letter',
+    start: 'Start camera',
+    stop: 'Stop camera',
+    again: 'Start again',
+    camera: {
+      feed: 'Your webcam, mirrored',
+      off: 'The camera is off.',
+      starting: 'Starting the camera…',
+      loadingModel: 'Loading hand tracking…',
+    },
   },
   hi: {
-    brandName: "गॉडसाइन",
-    brandSub: "सरकारी तकनीकी आईएसएल प्लेटफॉर्म",
-    navHome: "मुख्यपृष्ठ",
-    navTranslation: "लाइव अनुवाद",
-    navLearning: "शिक्षण",
-    navReports: "रिपोर्ट्स",
-    navHelp: "सहायता",
-    navLogout: "लॉगआउट",
-    btnStartCert: "प्रमाणन शुरू करें",
-    topHeading: "ऑपरेटर डेस्कटॉप",
-    dayLabel: "दिन 12 का 30",
-    todayGoal: "आज: 5 मिनट का मॉड्यूल",
-    streak: "12-दिन की निरंतरता",
-    xp: "340 एक्सपी",
-    nextBadge: "अगला: सिल्वर बैच (62%)",
-    statusCameraActive: "कैमरा सक्रिय",
-    statusCameraInactive: "कैमरा ऑफलाइन",
-    cameraStarting: "कैमरा शुरू हो रहा है...",
-    btnStopCamera: "कैमरा रोकें",
-    btnStartCamera: "कैमरा चालू करें",
-    feedbackLabel: "फीडबैक",
-    feedbackNeutral: "पहचान देखने के लिए ISL अक्षर का संकेत करें",
-    feedbackSuccess: "ISL अक्षर पहचाना गया",
-    feedbackActive: "कलाई के कोण को थोड़ा समायोजित करें",
-    lessonTitle: "पाठ 14 / 30 — पुलिस शब्दावली",
-    signTitle: "कैसे संकेत करें: \"शिकायत दर्ज करें\"",
-    instructionsTitle: "निर्देश",
-    instructionsDesc: "तर्जनी उंगली फैलाएं, ठोड़ी पर रखें, दो बार बाहर की ओर झाड़ू की तरह घुमाएं। हथेली बाईं ओर रहेगी। कानूनी शब्दावली के अनुकूल दृढ़ और औपचारिक अभिव्यक्ति सुनिश्चित करें।",
-    tryItNow: "अभी प्रयास करें",
-    prevLesson: "पिछला पाठ",
-    nextLesson: "अगला पाठ",
-    todaysLessons: "आज के पुलिस आईएसएल पाठ",
-    lesson1: "अभिवादन कैसे करें",
-    lesson2: "शिकायत दर्ज करें",
-    lesson3: "दस्तावेज़ का अनुरोध",
-    lesson4: "आपातकालीन संकेत"
-  }
+    title: 'शिक्षण',
+    subtitle: 'आपके विभाग के छह सबसे ज़रूरी संदेश, भारतीय सांकेतिक भाषा में',
+    vocabulary: {
+      police: 'पुलिस शब्दावली',
+      health: 'स्वास्थ्य शब्दावली',
+      revenue: 'राजस्व शब्दावली',
+      transport: 'परिवहन शब्दावली',
+      admin: 'प्रशासन शब्दावली',
+      citizen: 'सामान्य शब्दावली',
+    },
+    lesson: (number, total) => `पाठ ${number} / ${total}`,
+    progress: (done, total) => `${total} में से ${done} वीडियो देखे`,
+    lessons: 'पाठ',
+    howTo: (word) => `वीडियो मुख्य शब्द ${word} को अक्षर-अक्षर करके दिखाता है: हर अक्षर के लिए एक ISL संकेत।`,
+    videoError: 'यह वीडियो लोड नहीं हो सका। अपना इंटरनेट कनेक्शन जांचें।',
+    retry: 'फिर कोशिश करें',
+    previous: 'पिछला',
+    next: 'अगला',
+    finish: 'प्रमाणपत्र देखें',
+    tryTitle: 'अब आप संकेत करें',
+    tryHint: (letter) => `${letter} का संकेत करें और स्थिर रखें`,
+    tryDone: 'बहुत बढ़िया! आप शब्द के अंत तक पहुंच गए।',
+    tryOff: 'शब्द का संकेत खुद करने के लिए कैमरा चालू करें। यह भाग वैकल्पिक है।',
+    seeLetter: (letter) => `${letter} का संकेत देखें`,
+    skip: 'यह अक्षर छोड़ें',
+    start: 'कैमरा चालू करें',
+    stop: 'कैमरा बंद करें',
+    again: 'फिर से शुरू करें',
+    camera: {
+      feed: 'आपका वेबकैम, दर्पण की तरह',
+      off: 'कैमरा बंद है।',
+      starting: 'कैमरा शुरू हो रहा है…',
+      loadingModel: 'हाथ की पहचान लोड हो रही है…',
+    },
+  },
 };
 
 export default function LearningPage() {
   const { user } = useAuth();
-  const [lang, setLang] = useState('en');
-  const [practiceTriggered, setPracticeTriggered] = useState(false);
-  const [isVideoPlaying, setIsVideoPlaying] = useState(false);
-  
   const navigate = useNavigate();
+  const [lang, setLang] = useState('en');
+  const [index, setIndex] = useState(0);
+  const [spelled, setSpelled] = useState(0); // how many letters of the word are done
+  const [videoFailed, setVideoFailed] = useState(false);
+  const messages = getMessagesFor(user);
+  const readWatched = () => getProgress(user?.email, messages.map((item) => item.id)).watchedIds;
+  const [watchedIds, setWatchedIds] = useState(readWatched);
   const t = translations[lang];
 
-  // Initialize MediaPipe hand tracking when component mounts
-  const camera = useSignRecognition();
-  const { cameraActive, detection, startCamera, stopCamera } = camera;
+  const message = messages[index];
+  const nextLetter = message.word[spelled]; // undefined once the word is finished
+  const isLast = index === messages.length - 1;
 
-  // Start camera when component mounts
-  useEffect(() => {
-    startCamera();
-    return () => stopCamera();
-  }, [startCamera, stopCamera]);
+  const handleLetter = useCallback(
+    (letter) => {
+      if (letter === nextLetter) setSpelled((count) => count + 1);
+    },
+    [nextLetter]
+  );
+  const camera = useSignRecognition({ onLetter: handleLetter });
+  const { cameraActive, cameraLoading, detection, holdProgress, resetHold, startCamera, stopCamera } = camera;
+  const cameraOn = cameraActive || cameraLoading;
 
-  const matchedLetter = detection.status === 'match' ? detection.letter : null;
-  const score = matchedLetter ? detection.score : 0;
-  const feedbackText = matchedLetter ? t.feedbackSuccess : t.feedbackNeutral;
-
-  const getTopHeading = () => {
-    if (!user) return t.topHeading;
-    if (user.role === 'citizen') {
-      return lang === 'en' ? 'Citizen Learning Portal' : 'नागरिक शिक्षण पोर्टल';
-    }
-    return user.role === 'admin' 
-      ? (lang === 'en' ? 'Admin Learning Desk' : 'प्रशासक शिक्षण डेस्क')
-      : t.topHeading;
+  const goTo = (nextIndex) => {
+    resetHold();
+    setSpelled(0);
+    setVideoFailed(false);
+    setIndex(nextIndex);
   };
 
-  const getLessonTitle = () => {
-    if (user && user.role === 'citizen') {
-      return lang === 'en' ? 'Lesson 14 / 30 — General Vocabulary' : 'पाठ 14 / 30 — सामान्य शब्दावली';
-    }
-    return t.lessonTitle;
-  };
-
-  const getTodaysLessons = () => {
-    if (user && user.role === 'citizen') {
-      return lang === 'en' ? "Today's General ISL Lessons" : 'आज के सामान्य आईएसएल पाठ';
-    }
-    return t.todaysLessons;
+  const handleWatched = () => {
+    markMessageWatched(message.id, user?.email);
+    setWatchedIds(readWatched());
   };
 
   return (
-    <div className="bg-surface font-body-md text-on-surface h-screen flex overflow-hidden transition-colors duration-300">
-      
-      {/* Sidebar Navigation */}
+    <div className="bg-[#EAF3FC] font-body-md text-on-surface min-h-screen">
       <PortalSidebar active="learning" lang={lang} />
 
-      {/* Main Content Area */}
-      <main className="ml-16 lg:ml-64 flex-1 flex flex-col h-full bg-[#EAF3FC] overflow-y-auto">
-        
-        {/* Top Navbar */}
-        <header className="bg-surface border-b border-outline-variant flex justify-between items-center w-full px-lg h-16 z-40 shrink-0 select-none">
-          <div className="font-headline-md text-headline-md font-bold text-on-surface flex items-center gap-sm">
-            <span className="text-on-surface-variant font-label-md text-label-md font-normal">
-              {getTopHeading()}
-            </span>
+      <div className="ml-16 lg:ml-64">
+        <header className="bg-surface border-b border-outline-variant flex justify-between items-center gap-md px-lg py-sm min-h-16">
+          <div>
+            <h1 className="font-headline-md text-headline-md font-bold text-navy">{t.title}</h1>
+            <p className="font-label-sm text-label-sm text-on-surface-variant">{t.subtitle}</p>
           </div>
-
-          <div className="flex items-center gap-lg">
-            {/* Language Switcher */}
-            <div className="flex items-center bg-surface-container-high rounded-full p-1 border border-outline-variant/30">
-              <button 
-                onClick={() => setLang('en')}
-                className={`px-3 py-1 rounded-full font-label-sm text-label-sm font-semibold transition-all ${lang === 'en' ? 'bg-[#0B3D62] text-white shadow-sm' : 'text-on-surface-variant hover:text-on-surface'}`}
-              >
-                EN
-              </button>
-              <button 
-                onClick={() => setLang('hi')}
-                className={`px-3 py-1 rounded-full font-label-sm text-label-sm font-semibold transition-all ${lang === 'hi' ? 'bg-[#0B3D62] text-white shadow-sm' : 'text-on-surface-variant hover:text-on-surface'}`}
-              >
-                हिं
-              </button>
-            </div>
-
-            {/* Profile Avatar */}
-            <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center border border-outline-variant shrink-0">
-              <span className="font-bold text-primary text-xs select-none">
-                {(user?.name || 'R K').split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
-              </span>
-            </div>
-          </div>
+          <LanguageToggle lang={lang} onChange={setLang} />
         </header>
 
-        {/* Lesson Dashboard Panel */}
-        <div className="flex-1 p-lg flex flex-col gap-lg max-w-[1200px] mx-auto w-full">
-          
-          {/* Top Progress Block */}
-          <section className="bg-white rounded-xl border border-[#D1E4F8] p-md flex flex-col md:flex-row justify-between items-center gap-md shadow-sm select-none">
-            <div className="flex-1 w-full">
-              <div className="flex justify-between items-end mb-sm">
-                <h2 className="font-label-md text-label-md text-navy font-bold">
-                  {t.dayLabel}
-                </h2>
-                <span className="font-label-sm text-label-sm text-on-surface-variant">
-                  {t.todayGoal}
-                </span>
-              </div>
-              <div className="h-2 bg-surface-container-high rounded-full overflow-hidden">
-                <div 
-                  className="h-full bg-[#2C7BE5] rounded-full transition-all duration-500"
-                  style={{ width: `${score}%` }}
-                />
-              </div>
+        <main className="max-w-[1200px] mx-auto p-lg grid grid-cols-1 xl:grid-cols-5 gap-lg items-start">
+          <section className="xl:col-span-3 bg-white rounded-xl border border-[#D1E4F8] overflow-hidden">
+            <div className="bg-[#0B3D62] text-white p-md">
+              <p className="text-sm text-white/80">
+                {t.lesson(index + 1, messages.length)} · {t.vocabulary[getMessageGroup(user)]}
+              </p>
+              <h2 className="text-2xl font-bold">{message[lang]}</h2>
             </div>
 
-            {/* Badges block */}
-            <div className="flex items-center gap-md flex-wrap justify-end">
-              <div className="flex items-center gap-xs bg-surface-container-low px-sm py-xs rounded-lg border border-outline-variant">
-                <span className="text-lg">🔥</span>
-                <span className="font-label-sm text-label-sm text-on-surface-variant font-medium">
-                  {t.streak}
-                </span>
-              </div>
-              <div className="flex items-center gap-xs bg-surface-container-low px-sm py-xs rounded-lg border border-outline-variant">
-                <span className="text-lg">⚡</span>
-                <span className="font-label-sm text-label-sm text-on-surface-variant font-medium">
-                  {t.xp}
-                </span>
-              </div>
-              <div className="flex items-center gap-xs bg-surface-container-low px-sm py-xs rounded-lg border border-[#D1E4F8]">
-                <span className="text-lg">🏅</span>
-                <span className="font-label-sm text-label-sm text-[#0B3D62] font-semibold">
-                  {t.nextBadge}
-                </span>
-              </div>
+            <div className="aspect-video bg-[#EAF3FC]">
+              {videoFailed ? (
+                <div role="alert" className="h-full flex flex-col items-center justify-center gap-md p-lg text-center">
+                  <p>{t.videoError}</p>
+                  <button type="button" onClick={() => setVideoFailed(false)} className="px-md py-sm rounded-lg border border-outline font-semibold">
+                    {t.retry}
+                  </button>
+                </div>
+              ) : (
+                <video
+                  key={message.id}
+                  src={getVideoUrl(message.id)}
+                  aria-label={message[lang]}
+                  className="w-full h-full"
+                  controls
+                  muted
+                  playsInline
+                  preload="auto"
+                  onEnded={handleWatched}
+                  onError={() => setVideoFailed(true)}
+                />
+              )}
+            </div>
+
+            <p className="p-md">{t.howTo(message.word)}</p>
+
+            <div className="p-md border-t border-[#D1E4F8] flex justify-between">
+              <button
+                type="button"
+                onClick={() => goTo(index - 1)}
+                disabled={index === 0}
+                className="px-md py-sm rounded-lg font-semibold disabled:opacity-40"
+              >
+                {t.previous}
+              </button>
+              <button
+                type="button"
+                onClick={() => (isLast ? navigate('/learning-complete') : goTo(index + 1))}
+                className="px-lg py-sm rounded-lg bg-primary text-white font-semibold"
+              >
+                {isLast ? t.finish : t.next}
+              </button>
             </div>
           </section>
 
-          {/* 50/50 Screen Splitting layout */}
-          <div className="flex flex-col lg:flex-row gap-lg flex-1 min-h-0">
-            
-            {/* Left Webcam Practice Section */}
-            <section className="flex-1 flex flex-col gap-md">
-              <div className="bg-[#1A1A2E] rounded-xl flex-1 relative overflow-hidden flex flex-col min-h-[400px] shadow-sm border border-navy/20">
-                
-                {/* Webcam feed with the detected hands drawn on top */}
-                <div className="flex-1 relative">
-                  <CameraView
-                    camera={camera}
-                    lang={lang}
-                    labels={{
-                      feed: t.statusCameraActive,
-                      starting: t.cameraStarting,
-                      off: t.statusCameraInactive,
-                      loadingModel: t.cameraStarting,
-                    }}
-                  />
-                </div>
-
-                {/* Feedback status strip */}
-                {cameraActive ? (
-                  <div className="bg-[#111122] p-md border-t border-white/10 flex items-center justify-between gap-md select-none">
-                    {/* Score Overview */}
-                    <div className="flex items-center gap-md">
-                      <div className="relative w-12 h-12 flex items-center justify-center flex-shrink-0">
-                        <svg className="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
-                          <path className="text-white/20" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" strokeWidth="3"></path>
-                          <path 
-                            className="text-[#138808] transition-all duration-500" 
-                            d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" 
-                            fill="none" 
-                            stroke="currentColor" 
-                            strokeDasharray={`${score}, 100`} 
-                            strokeWidth="3"
-                          />
-                        </svg>
-                        <span className="absolute text-white font-label-sm text-label-sm text-[10px] font-bold">
-                          {score}%
-                        </span>
-                      </div>
-                      <div className="text-white flex-1">
-                        <div className="flex items-center justify-between gap-sm">
-                          <p className="font-label-sm text-label-sm text-white/50">{t.feedbackLabel}</p>
-                          <span className="font-label-sm text-label-sm text-[#39ff88] font-bold">
-                            {`Score: ${score}%`}
-                          </span>
-                        </div>
-                        <p className="font-label-md text-label-md text-sm font-semibold transition-colors duration-300">
-                          {matchedLetter ? `${matchedLetter} - ` : ''}{feedbackText}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                ) : null}
-              </div>
-
-              {/* Webcam Control buttons */}
-              <div className="flex justify-center gap-md">
-                <button 
-                  onClick={() => stopCamera()}
-                  disabled={!cameraActive}
-                  className="bg-[#BA1A1A] hover:bg-red-800 disabled:opacity-40 disabled:hover:bg-[#BA1A1A] text-white px-lg py-sm rounded-lg font-label-md text-label-md flex items-center gap-sm transition-all shadow-sm cursor-pointer"
-                >
-                  <span className="material-symbols-outlined text-[18px]">stop_circle</span>
-                  {t.btnStopCamera}
-                </button>
-                <button 
-                  onClick={() => startCamera()}
-                  disabled={cameraActive}
-                  className="bg-white hover:bg-surface-container-low disabled:opacity-40 disabled:hover:bg-white text-on-surface border border-outline-variant px-lg py-sm rounded-lg font-label-md text-label-md flex items-center gap-sm transition-all shadow-sm cursor-pointer"
-                >
-                  <span className="material-symbols-outlined text-[18px]">videocam</span>
-                  {t.btnStartCamera}
-                </button>
-              </div>
+          <div className="xl:col-span-2 flex flex-col gap-lg">
+            <section className="bg-white rounded-xl border border-[#D1E4F8] p-md">
+              <h2 className="font-bold text-navy">{t.lessons}</h2>
+              <p className="text-sm text-on-surface-variant mb-sm">{t.progress(watchedIds.length, messages.length)}</p>
+              <ol className="flex flex-col gap-xs">
+                {messages.map((item, itemIndex) => (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      onClick={() => goTo(itemIndex)}
+                      aria-current={itemIndex === index ? 'true' : undefined}
+                      className={`w-full flex items-center gap-sm px-sm py-sm rounded-lg border text-left ${
+                        itemIndex === index ? 'border-primary bg-[#EAF3FC] font-semibold' : 'border-outline-variant'
+                      }`}
+                    >
+                      <span aria-hidden="true" className="material-symbols-outlined text-navy">{item.icon}</span>
+                      <span className="flex-1">{item[lang]}</span>
+                      {watchedIds.includes(item.id) && <span className="text-green-800 font-bold">✓</span>}
+                    </button>
+                  </li>
+                ))}
+              </ol>
             </section>
 
-            {/* Right Column Lesson Sign Detail */}
-            <section className="flex-1 bg-white rounded-xl border border-[#D1E4F8] shadow-sm flex flex-col overflow-hidden">
-              {/* Card Header title */}
-              <div className="bg-[#0B3D62] p-md text-white select-none">
-                <span className="font-label-sm text-label-sm text-white/80 uppercase tracking-wider font-semibold">
-                  {t.lessonTitle}
-                </span>
-                <h2 className="font-headline-md text-headline-md text-white font-bold leading-snug">
-                  {getLessonTitle()}
-                </h2>
+            <section className="bg-white rounded-xl border border-[#D1E4F8] p-md flex flex-col gap-md">
+              <h2 className="font-bold text-navy">{t.tryTitle}</h2>
+              <div className="flex flex-wrap gap-xs">
+                {[...message.word].map((letter, letterIndex) => (
+                  <span
+                    key={letterIndex}
+                    className={`w-8 py-xs rounded text-center font-bold ${
+                      letterIndex < spelled
+                        ? 'bg-green-100 text-green-900'
+                        : letterIndex === spelled
+                          ? 'bg-[#0B3D62] text-white'
+                          : 'bg-surface-container-high'
+                    }`}
+                  >
+                    {letter}
+                  </span>
+                ))}
               </div>
-              
-              <div className="p-lg flex-1 flex flex-col gap-lg overflow-y-auto">
-                {/* Sign Video Player demonstration */}
-                <div className="bg-surface-container-low rounded-xl border border-[#D1E4F8] aspect-video min-h-[280px] relative overflow-hidden flex items-center justify-center group select-none">
-                  {isVideoPlaying ? (
-                    <div className="absolute inset-0 bg-black flex items-center justify-center">
-                      <video 
-                        src="https://awfcnolsokkjbrclgiuf.supabase.co/storage/v1/object/public/videos/WhatsApp%20Video%202026-08-23%20at%2023.54.47.mp4"
-                        controls
-                        autoPlay
-                        className="w-full h-full object-cover"
-                        onEnded={() => setIsVideoPlaying(false)}
-                      />
-                    </div>
-                  ) : (
-                    <>
-                      <video 
-                        src="https://awfcnolsokkjbrclgiuf.supabase.co/storage/v1/object/public/videos/WhatsApp%20Video%202026-08-23%20at%2023.54.47.mp4"
-                        className="w-full h-full object-cover transition-all duration-300 opacity-95 group-hover:scale-[1.02]"
-                        preload="metadata"
-                      />
-                      <button 
-                        onClick={() => setIsVideoPlaying(true)}
-                        className="bg-[#0B3D62]/85 hover:bg-[#0B3D62] text-white p-sm rounded-full backdrop-blur-sm transition-all z-10 flex items-center justify-center w-14 h-14 shadow-lg group-hover:scale-110 cursor-pointer"
-                      >
-                        <span className="material-symbols-outlined text-[32px]" style={{ fontVariationSettings: "'FILL' 1" }}>
-                          play_arrow
-                        </span>
+              <div className="aspect-[4/3]">
+                <CameraView camera={camera} labels={t.camera} lang={lang} />
+              </div>
+              <div>
+                <p aria-live="polite" className="font-semibold">
+                  {!nextLetter ? t.tryDone : cameraOn ? t.tryHint(nextLetter) : t.tryOff}
+                </p>
+                <div className="mt-sm h-2 rounded-full bg-surface-container-high overflow-hidden">
+                  <div
+                    className="h-full bg-custom-green"
+                    style={{ width: `${detection.letter === nextLetter ? holdProgress : 0}%` }}
+                  />
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-md">
+                <button
+                  type="button"
+                  onClick={cameraOn ? stopCamera : startCamera}
+                  className={`px-md py-sm rounded-lg text-white font-semibold ${cameraOn ? 'bg-[#BA1A1A]' : 'bg-primary'}`}
+                >
+                  {cameraOn ? t.stop : t.start}
+                </button>
+                {nextLetter ? (
+                  <>
+                    <Link to={`/practice/${nextLetter.charCodeAt(0) - 64}`} className="underline text-primary font-semibold">
+                      {t.seeLetter(nextLetter)}
+                    </Link>
+                    {cameraOn && (
+                      <button type="button" onClick={() => setSpelled((count) => count + 1)} className="underline text-primary font-semibold">
+                        {t.skip}
                       </button>
-                    </>
-                  )}
-                </div>
-
-                {/* Instructions Text block */}
-                <div className="bg-[#F8FAFC] p-md rounded-xl border border-outline-variant/50">
-                  <h3 className="font-label-md text-label-md font-bold text-[#0B3D62] mb-sm flex items-center gap-sm select-none">
-                    <span className="material-symbols-outlined text-[18px]">menu_book</span>
-                    {t.instructionsTitle}
-                  </h3>
-                  <p className="font-body-md text-body-md text-on-surface-variant leading-relaxed">
-                    {t.instructionsDesc}
-                  </p>
-                </div>
-
-                {/* Try It Now Trigger with score-based feedback */}
-                {cameraActive && (
-                  <div className="flex items-center justify-center my-md">
-                    <button 
-                      onClick={() => setPracticeTriggered(prev => !prev)}
-                      className={`font-label-md text-label-md px-lg py-sm rounded-full border flex items-center gap-sm active:scale-95 transition-all shadow-sm cursor-pointer font-bold ${practiceTriggered 
-                        ? (score >= 80 
-                          ? 'bg-[#138808]/10 border-[#138808]/20 text-[#138808]' 
-                          : 'bg-error/20 text-error border-error/30') 
-                        : 'bg-primary-fixed border-[#2C7BE5]/20 text-[#2C7BE5] animate-pulse'}`}
-                    >
-                      {practiceTriggered ? "✓" : "👋"}
-                    </button>
-                  </div>
+                    )}
+                  </>
+                ) : (
+                  <button type="button" onClick={() => setSpelled(0)} className="underline text-primary font-semibold">
+                    {t.again}
+                  </button>
                 )}
-              </div>
-
-              {/* Lesson Footer Navigation Buttons */}
-              <div className="p-md border-t border-[#D1E4F8] flex justify-between items-center bg-surface-bright select-none">
-                <button 
-                  onClick={() => navigate('/dashboard')}
-                  className="text-on-surface-variant hover:text-primary font-label-md text-label-md flex items-center gap-xs px-sm py-2 rounded-md hover:bg-surface-container-low transition-colors cursor-pointer"
-                >
-                  <span className="material-symbols-outlined text-[18px]">arrow_back</span>
-                  {t.prevLesson}
-                </button>
-                <button 
-                  onClick={() => navigate('/learning-complete')}
-                  className="bg-[#2C7BE5] hover:bg-[#1A5BB5] text-white font-label-md text-label-md flex items-center gap-xs px-lg py-sm rounded-lg transition-colors shadow-sm cursor-pointer font-bold"
-                >
-                  {t.nextLesson}
-                  <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
-                </button>
               </div>
             </section>
           </div>
-
-          {/* Bottom Lesson list Selector section */}
-          <section className="bg-white rounded-xl border border-[#D1E4F8] p-md shadow-sm select-none">
-            <h4 className="font-label-sm text-label-sm text-on-surface-variant mb-sm uppercase tracking-wider font-bold">
-              {getTodaysLessons()}
-            </h4>
-            <div className="flex gap-sm overflow-x-auto pb-xs scrollbar-hide">
-              <button className="whitespace-nowrap bg-surface-container-low hover:bg-surface-container border border-outline-variant text-on-surface font-label-md text-label-md px-md py-sm rounded-full transition-colors flex items-center gap-sm cursor-pointer">
-                <span className="material-symbols-outlined text-[#138808] text-[16px]" style={{ fontVariationSettings: "'FILL' 1" }}>
-                  check_circle
-                </span>
-                {t.lesson1}
-              </button>
-              
-              <button className="whitespace-nowrap bg-[#2C7BE5] text-white border border-[#2C7BE5] font-label-md text-label-md px-md py-sm rounded-full transition-colors flex items-center gap-sm shadow-sm font-semibold select-none">
-                <span className="material-symbols-outlined text-[16px]">play_circle</span>
-                {t.lesson2}
-              </button>
-              
-              <button className="whitespace-nowrap bg-surface-container-low hover:bg-surface-container border border-outline-variant text-on-surface font-label-md text-label-md px-md py-sm rounded-full transition-all cursor-not-allowed opacity-60 flex items-center gap-sm">
-                <span className="material-symbols-outlined text-outline text-[16px]">lock</span>
-                {t.lesson3}
-              </button>
-              
-              <button className="whitespace-nowrap bg-surface-container-low hover:bg-surface-container border border-outline-variant text-on-surface font-label-md text-label-md px-md py-sm rounded-full transition-all cursor-not-allowed opacity-60 flex items-center gap-sm">
-                <span className="material-symbols-outlined text-outline text-[16px]">lock</span>
-                {t.lesson4}
-              </button>
-            </div>
-          </section>
-
-        </div>
-      </main>
-
-      {/* Embedded style to hide scrollbar */}
-      <style>{`
-        .scrollbar-hide::-webkit-scrollbar {
-          display: none;
-        }
-        .scrollbar-hide {
-          -ms-overflow-style: none;
-          scrollbar-width: none;
-        }
-      `}</style>
+        </main>
+      </div>
     </div>
   );
 }

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { socket, TABLET_ID } from '../utils/socketClient';
+import { getMessagesFor } from '../data/messages';
 
 const translations = {
   en: {
@@ -109,57 +110,9 @@ const roleConfig = {
   },
 };
 
-const phrasesByRole = {
-  police: [
-    { id: 'help', en: "How can I help you?", hi: "मैं आपकी क्या मदद कर सकता हूँ?", icon: 'help_center' },
-    { id: 'complaint', en: "File a Complaint", hi: "शिकायत दर्ज करें", icon: 'assignment' },
-    { id: 'lost', en: "Lost and Found", hi: "खोया और पाया", icon: 'find_in_page' },
-    { id: 'verify', en: "Verify Document", hi: "दस्तावेज़ सत्यापित करें", icon: 'verified_user' },
-    { id: 'emergency', en: "Emergency Assistance", hi: "आपातकालीन सहायता", icon: 'warning' },
-    { id: 'feedback', en: "Submit Feedback", hi: "प्रतिक्रिया दें", icon: 'thumbs_up_down' }
-  ],
-  health: [
-    { id: 'help', en: "How can I help you?", hi: "मैं आपकी क्या मदद कर सकता हूँ?", icon: 'help_center' },
-    { id: 'symptoms', en: "Describe Your Symptoms", hi: "अपने लक्षण बताएं", icon: 'stethoscope' },
-    { id: 'appointment', en: "Book Appointment", hi: "अपॉइंटमेंट बुक करें", icon: 'calendar_month' },
-    { id: 'wait', en: "Please Wait", hi: "कृपया प्रतीक्षा करें", icon: 'schedule' },
-    { id: 'emergency', en: "Emergency Assistance", hi: "आपातकालीन सहायता", icon: 'warning' },
-    { id: 'feedback', en: "Submit Feedback", hi: "प्रतिक्रिया दें", icon: 'thumbs_up_down' }
-  ],
-  revenue: [
-    { id: 'help', en: "How can I help you?", hi: "मैं आपकी क्या मदद कर सकता हूँ?", icon: 'help_center' },
-    { id: 'certificate', en: "Apply for Certificate", hi: "प्रमाण पत्र के लिए आवेदन करें", icon: 'description' },
-    { id: 'land', en: "Land Record Query", hi: "भूमि रिकॉर्ड पूछताछ", icon: 'landscape' },
-    { id: 'token', en: "Take This Token", hi: "यह टोकन लें", icon: 'confirmation_number' },
-    { id: 'wait', en: "Please Wait", hi: "कृपया प्रतीक्षा करें", icon: 'schedule' },
-    { id: 'feedback', en: "Submit Feedback", hi: "प्रतिक्रिया दें", icon: 'thumbs_up_down' }
-  ],
-  transport: [
-    { id: 'help', en: "How can I help you?", hi: "मैं आपकी क्या मदद कर सकता हूँ?", icon: 'help_center' },
-    { id: 'license', en: "License Application", hi: "लाइसेंस आवेदन", icon: 'badge' },
-    { id: 'registration', en: "Vehicle Registration", hi: "वाहन पंजीकरण", icon: 'directions_car' },
-    { id: 'token', en: "Take This Token", hi: "यह टोकन लें", icon: 'confirmation_number' },
-    { id: 'wait', en: "Please Wait", hi: "कृपया प्रतीक्षा करें", icon: 'schedule' },
-    { id: 'feedback', en: "Submit Feedback", hi: "प्रतिक्रिया दें", icon: 'thumbs_up_down' }
-  ],
-  admin: [
-    { id: 'help', en: "How can I help you?", hi: "मैं आपकी क्या मदद कर सकता हूँ?", icon: 'help_center' },
-    { id: 'idverify', en: "Verify Document", hi: "दस्तावेज़ सत्यापित करें", icon: 'verified_user' },
-    { id: 'wait', en: "Please Wait", hi: "कृपया प्रतीक्षा करें", icon: 'schedule' },
-    { id: 'feedback', en: "Submit Feedback", hi: "प्रतिक्रिया दें", icon: 'thumbs_up_down' }
-  ],
-  citizen: [
-    { id: 'help', en: "How can I help you?", hi: "मैं आपकी क्या मदद कर सकता हूँ?", icon: 'help_center' },
-    { id: 'directions', en: "Where Do I Go?", hi: "मुझे कहाँ जाना है?", icon: 'directions' },
-    { id: 'wait', en: "Please Wait", hi: "कृपया प्रतीक्षा करें", icon: 'schedule' },
-    { id: 'feedback', en: "Submit Feedback", hi: "प्रतिक्रिया दें", icon: 'thumbs_up_down' }
-  ],
-};
-
 export default function DashboardPage() {
   const { user, logout } = useAuth();
-  const currentRole = user?.department || 'police';
-  const phraseList = phrasesByRole[currentRole] || phrasesByRole.police;
+  const phraseList = getMessagesFor(user);
   const [lang, setLang] = useState('en');
   
   const [searchQuery, setSearchQuery] = useState('');

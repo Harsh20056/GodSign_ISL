@@ -1,26 +1,27 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useCallback, useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { socket, TABLET_ID } from '../utils/socketClient';
+import { MESSAGES } from '../data/messages';
+import { getVideoUrl } from '../utils/signVideos';
+
+const CAPTION_ONLY_MS = 5000; // how long the text stays if the video cannot play
 
 const translations = {
   en: {
     stationLabel: "Kolar Road Police Station — Counter 2",
-    captionEn: "How can I help you?",
-    captionHi: "आपकी क्या सेवा करें?",
     tapHint: "Tap anywhere to replay",
-    movingText: "Moving to services…"
+    movingText: "Moving on in"
   },
   hi: {
     stationLabel: "कोलार रोड पुलिस थाना — काउंटर 2",
-    captionEn: "How can I help you?",
-    captionHi: "आपकी क्या सेवा करें?",
     tapHint: "पुनः देखने के लिए कहीं भी टैप करें",
-    movingText: "सेवाओं पर जा रहे हैं…"
+    movingText: "आगे बढ़ रहे हैं"
   }
 };
 
 export default function KioskInteractivePage() {
   const location = useLocation();
+  const messageId = location.state?.phraseId in MESSAGES ? location.state.phraseId : 'help';
   const serviceName = location.state?.serviceName || null;
   const serviceNameHi = location.state?.serviceNameHi || null;
   const selectedLang = location.state?.selectedLang || 'hi';
@@ -28,8 +29,9 @@ export default function KioskInteractivePage() {
 
   const [lang, setLang] = useState(selectedLang === 'en' ? 'en' : 'hi');
   const [progress, setProgress] = useState(0);
-  const [countdown, setCountdown] = useState(3);
-  const [replayKey, setReplayKey] = useState(0);
+  const [secondsLeft, setSecondsLeft] = useState(null);
+  const [videoFailed, setVideoFailed] = useState(false);
+  const videoRef = useRef(null);
   const langRef = useRef(lang);
   
   const navigate = useNavigate();
@@ -54,75 +56,54 @@ export default function KioskInteractivePage() {
       });
     };
 
+    // Rejoin the counter's room, so staff can send another message while one is playing
+    const joinCounter = () => socket.emit('kiosk_join', { tabletId: TABLET_ID });
+
+    socket.on('connect', joinCounter);
     socket.on('receive_phrase', handleReceivePhrase);
-    if (!socket.connected) {
-      socket.connect();
-    }
-
-    return () => socket.off('receive_phrase', handleReceivePhrase);
-  }, [navigate]);
-
-  // Progress and countdown animation loop
-  useEffect(() => {
-    const totalDuration = 5000; // 5 seconds
-    let startTime = null;
-    let animationFrameId = null;
-
-    const tick = () => {
-      const elapsed = Date.now() - startTime;
-      const progress = Math.min((elapsed / totalDuration) * 100, 100);
-      const remainingSecs = Math.max(0, Math.ceil((totalDuration - elapsed) / (totalDuration / 3)));
-      const countdown = remainingSecs;
-
-      setProgress(progress);
-      setCountdown(countdown);
-
-      if (elapsed >= totalDuration) {
-        cancelAnimationFrame(animationFrameId);
-        // Citizen requests continue to feedback; operator prompts return to the idle kiosk.
-        if (serviceName && source !== 'operator') {
-          navigate('/kiosk-feedback', { state: { selectedLang: langRef.current } });
-        } else {
-          navigate('/kiosk-idle');
-        }
-      } else {
-        animationFrameId = requestAnimationFrame(tick);
-      }
-    };
-
-    const start = () => {
-      startTime = Date.now();
-      animationFrameId = requestAnimationFrame(tick);
-    };
-
-    start();
+    if (socket.connected) joinCounter();
+    else socket.connect();
 
     return () => {
-      if (animationFrameId) {
-        cancelAnimationFrame(animationFrameId);
-      }
+      socket.off('connect', joinCounter);
+      socket.off('receive_phrase', handleReceivePhrase);
     };
-  }, [navigate, replayKey, serviceName, source]);
+  }, [navigate]);
+
+  // A new message starts from the beginning
+  useEffect(() => {
+    setProgress(0);
+    setSecondsLeft(null);
+    setVideoFailed(false);
+  }, [location.key]);
+
+  // Citizen requests continue to feedback; operator prompts return to the idle kiosk.
+  const handleFinished = useCallback(() => {
+    if (serviceName && source !== 'operator') {
+      navigate('/kiosk-feedback', { state: { selectedLang: langRef.current } });
+    } else {
+      navigate('/kiosk-idle');
+    }
+  }, [navigate, serviceName, source]);
+
+  useEffect(() => {
+    if (!videoFailed) return;
+    const timer = setTimeout(handleFinished, CAPTION_ONLY_MS);
+    return () => clearTimeout(timer);
+  }, [videoFailed, handleFinished]);
+
+  const handleTimeUpdate = (event) => {
+    const { currentTime, duration } = event.currentTarget;
+    if (!duration) return;
+    setProgress((currentTime / duration) * 100);
+    setSecondsLeft(Math.ceil(duration - currentTime));
+  };
 
   const handleReplay = () => {
-    setReplayKey(prev => prev + 1);
+    if (!videoRef.current) return;
+    videoRef.current.currentTime = 0;
+    videoRef.current.play();
   };
-
-  const getActiveVideoSrc = () => {
-    const key = ((location.state?.phraseId || '') + ' ' + (serviceName || '')).toLowerCase();
-    if (key.includes('hospital') || key.includes('symptom') || key.includes('emergency') || key.includes('medical') || key.includes('doctor')) {
-      return 'https://awfcnolsokkjbrclgiuf.supabase.co/storage/v1/object/public/videos/hospital.mp4';
-    }
-    if (key.includes('license') || key.includes('driving') || key.includes('vehicle') || key.includes('registration')) {
-      return 'https://awfcnolsokkjbrclgiuf.supabase.co/storage/v1/object/public/videos/driving%20license.mp4';
-    }
-    if (key.includes('thank') || key.includes('feedback')) {
-      return 'https://awfcnolsokkjbrclgiuf.supabase.co/storage/v1/object/public/videos/thank%20you.mp4';
-    }
-    return 'https://awfcnolsokkjbrclgiuf.supabase.co/storage/v1/object/public/videos/WhatsApp%20Video%202026-08-23%20at%2023.54.47.mp4';
-  };
-
-  const activeVideoSrc = getActiveVideoSrc();
 
   return (
     <div className="bg-[#EAF3FC] min-h-screen flex flex-col items-center justify-center p-md overflow-hidden select-none antialiased font-sans transition-colors duration-300">
@@ -160,17 +141,26 @@ export default function KioskInteractivePage() {
         onClick={handleReplay}
         className="w-full max-w-container-max flex-grow flex flex-col bg-surface-container-lowest rounded-xl shadow-[0px_4px_12px_rgba(11,61,98,0.08)] border border-[#D1E4F8] overflow-hidden relative group cursor-pointer transition-shadow"
       >
-        {/* 75% Height Video/GIF Display Area */}
-        <div className="h-[75%] flex-shrink-0 relative bg-[#0F0F0F] overflow-hidden flex items-center justify-center">
-          <video 
-            key={`${replayKey}-${activeVideoSrc}`}
-            className="w-full h-full object-cover opacity-90 select-none pointer-events-none" 
-            autoPlay 
-            muted 
-            loop 
-            playsInline
-            src={activeVideoSrc}
-          />
+        {/* Video area */}
+        <div className="h-[66vh] flex-shrink-0 relative bg-[#EAF3FC] overflow-hidden flex items-center justify-center">
+          {videoFailed ? (
+            <span className="material-symbols-outlined text-navy" style={{ fontSize: 200 }}>
+              {MESSAGES[messageId].icon}
+            </span>
+          ) : (
+            <video
+              ref={videoRef}
+              key={location.key}
+              className="w-full h-full object-contain select-none pointer-events-none"
+              autoPlay
+              muted
+              playsInline
+              src={getVideoUrl(messageId)}
+              onTimeUpdate={handleTimeUpdate}
+              onEnded={handleFinished}
+              onError={() => setVideoFailed(true)}
+            />
+          )}
           
           {/* Subtle Hover Play Circle overlay */}
           <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none flex items-end pb-lg px-lg">
@@ -194,13 +184,13 @@ export default function KioskInteractivePage() {
           />
         </div>
 
-        {/* Bilingual Captions Area (25% Height) */}
-        <div className="flex-grow bg-white flex flex-col justify-center items-center p-xl text-center relative z-10 select-none">
+        {/* Captions in both languages */}
+        <div className="flex-grow bg-white flex flex-col justify-center items-center p-md text-center relative z-10 select-none">
           <h1 className="text-on-surface mb-sm font-headline-xl font-bold leading-tight select-none">
-            {serviceName || t.captionEn}
+            {serviceName || MESSAGES[messageId].en}
           </h1>
           <h2 className="text-on-surface-variant font-headline-xl font-semibold leading-tight select-none">
-            {serviceNameHi || t.captionHi}
+            {serviceNameHi || MESSAGES[messageId].hi}
           </h2>
         </div>
 
@@ -216,7 +206,7 @@ export default function KioskInteractivePage() {
           </div>
           <div className="bg-[#2C7BE5] text-white rounded-full px-md py-sm flex items-center gap-xs shadow-md">
             <span className="font-label-sm text-label-sm font-bold">
-              {t.movingText} <span className="font-mono text-base ml-1">{countdown}</span>
+              {t.movingText} <span className="font-mono text-base ml-1">{secondsLeft ?? ''}</span>
             </span>
           </div>
         </div>

@@ -3,9 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { socket, TABLET_ID } from '../utils/socketClient';
 
 const welcomes = [
-  { text: "Welcome", sub: "This counter supports Indian Sign Language 🤟" },
-  { text: "स्वागत है", sub: "यह काउंटर भारतीय सांकेतिक भाषा (ISL) का समर्थन करता है 🤟" },
-  { text: "ਸੁਆਗਤ ਹੈ", sub: "ਇਹ ਕਾਊਂਟਰ ਭਾਰਤੀ ਸੰਕੇਤ ਭਾਸ਼ਾ (ISL) ਦਾ ਸਮਰਥਨ ਕਰਦਾ ਹੈ 🤟" }
+  { text: "Welcome", sub: "This counter supports Indian Sign Language 👐" },
+  { text: "स्वागत है", sub: "यह काउंटर भारतीय सांकेतिक भाषा (ISL) का समर्थन करता है 👐" },
+  { text: "ਸੁਆਗਤ ਹੈ", sub: "ਇਹ ਕਾਊਂਟਰ ਭਾਰਤੀ ਸੰਕੇਤ ਭਾਸ਼ਾ (ISL) ਦਾ ਸਮਰਥਨ ਕਰਦਾ ਹੈ 👐" }
 ];
 
 const extraLanguages = [

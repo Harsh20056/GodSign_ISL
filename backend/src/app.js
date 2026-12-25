@@ -70,16 +70,7 @@ const SERVICES_DATA = [
     category: "FIR",
     title: "File FIR / Complaint",
     description: "ISL sign translation for filing a police complaint.",
-    vocabularies: [
-      {
-        id: "vocab_1",
-        word: "Police",
-        sign_key: "police_sign",
-        media_type: "video",
-        media_url: "https://awfcnolsokkjbrclgiuf.supabase.co/storage/v1/object/public/videos/WhatsApp%20Video%202026-08-23%20at%2023.54.47.mp4",
-        instruction_text: "Extend index finger at chin and sweep downward twice."
-      }
-    ]
+    vocabularies: [VOCABULARIES[0]]
   },
   {
     id: "serv_2",
@@ -87,16 +78,7 @@ const SERVICES_DATA = [
     category: "Emergency",
     title: "Hospital Admission / Medical Emergency",
     description: "ISL guide for emergency medical assistance.",
-    vocabularies: [
-      {
-        id: "vocab_2",
-        word: "Hospital / Medical Emergency",
-        sign_key: "hospital_sign",
-        media_type: "video",
-        media_url: "https://awfcnolsokkjbrclgiuf.supabase.co/storage/v1/object/public/videos/hospital.mp4",
-        instruction_text: "Form cross on upper arm and gesture emergency assistance."
-      }
-    ]
+    vocabularies: [VOCABULARIES[1]]
   },
   {
     id: "serv_3",
@@ -104,16 +86,7 @@ const SERVICES_DATA = [
     category: "Licensing",
     title: "Driving License & RC Renewal",
     description: "ISL assistance for vehicle registration and driving license.",
-    vocabularies: [
-      {
-        id: "vocab_3",
-        word: "Driving License",
-        sign_key: "driving_license_sign",
-        media_type: "video",
-        media_url: "https://awfcnolsokkjbrclgiuf.supabase.co/storage/v1/object/public/videos/driving%20license.mp4",
-        instruction_text: "Imitate steering wheel grip and show card gesture."
-      }
-    ]
+    vocabularies: [VOCABULARIES[2]]
   },
   {
     id: "serv_4",
@@ -121,43 +94,8 @@ const SERVICES_DATA = [
     category: "Courtesy",
     title: "Thank You / Feedback",
     description: "ISL sign gesture for expressing gratitude.",
-    vocabularies: [
-      {
-        id: "vocab_4",
-        word: "Thank You",
-        sign_key: "thank_you_sign",
-        media_type: "video",
-        media_url: "https://awfcnolsokkjbrclgiuf.supabase.co/storage/v1/object/public/videos/thank%20you.mp4",
-        instruction_text: "Touch lips with fingertips of open flat hand and move outward."
-      }
-    ]
+    vocabularies: [VOCABULARIES[3]]
   }
-];
-
-const LESSONS_DATA = [
-  { 
-    id: 1, 
-    name: "Letter A", 
-    sign: "👍", 
-    instruction: "Make a closed fist with thumb pointing upwards.",
-    video_url: "https://awfcnolsokkjbrclgiuf.supabase.co/storage/v1/object/public/videos/WhatsApp%20Video%202026-08-23%20at%2023.56.19.mp4"
-  },
-  { 
-    id: 2, 
-    name: "Letter B", 
-    sign: "✋", 
-    instruction: "Open palm with fingers held tightly together.",
-    video_url: "https://awfcnolsokkjbrclgiuf.supabase.co/storage/v1/object/public/videos/WhatsApp%20Video%202026-08-23%20at%2023.57.56.mp4"
-  },
-  { 
-    id: 3, 
-    name: "Letter C", 
-    sign: "🤏", 
-    instruction: "Curved hand forming C shape.",
-    video_url: "https://awfcnolsokkjbrclgiuf.supabase.co/storage/v1/object/public/videos/WhatsApp%20Video%202026-08-23%20at%2023.54.52.mp4"
-  },
-  { id: 4, name: "Letter D", sign: "☝️", instruction: "Point index finger straight up with thumb touching middle finger." },
-  { id: 5, name: "Letter E", sign: "✊", instruction: "Curl all fingers tightly against the palm." }
 ];
 
 let userProgressStore = {
@@ -185,6 +123,7 @@ const feedbackSchema = z.object({
 });
 
 import { supabaseAdmin } from './config/supabase.js';
+import { LESSONS, VOCABULARIES } from './data/signContent.js';
 
 // REST API ROUTES
 app.get('/api/users', async (req, res) => {
@@ -236,7 +175,7 @@ app.get('/api/lessons', async (req, res) => {
   } catch (err) {
     console.warn("Supabase lessons query note:", err.message);
   }
-  res.json(LESSONS_DATA);
+  res.json(LESSONS);
 });
 
 app.get('/api/progress', (req, res) => {
@@ -244,8 +183,8 @@ app.get('/api/progress', (req, res) => {
     xp: userProgressStore.xp,
     streakCount: userProgressStore.streakCount,
     completedLessons: userProgressStore.completedLessons,
-    totalLessons: LESSONS_DATA.length,
-    percentage: Math.round((userProgressStore.completedLessons.length / LESSONS_DATA.length) * 100)
+    totalLessons: LESSONS.length,
+    percentage: Math.round((userProgressStore.completedLessons.length / LESSONS.length) * 100)
   });
 });
 

@@ -4,7 +4,8 @@ import { useAuth } from "../context/AuthContext";
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
 import confetti from "canvas-confetti";
-import { getProgress, markLessonComplete, resetProgress } from "../utils/progress";
+import { getProgress, markLessonComplete, markMessageWatched, resetProgress } from "../utils/progress";
+import { getMessagesFor } from "../data/messages";
 import { LETTERS } from "../data/letters";
 import LetterPicker from "../components/LetterPicker";
 
@@ -25,8 +26,10 @@ const translations = {
     progressTitle: "Your Progress",
     progressCount: (done, total) => `Completed ${done} of ${total} letters. Choose a letter to practise it.`,
     letters: "Letters",
+    videoCount: (done, total) => `Watched ${done} of ${total} message videos in Learning.`,
+    openLearning: "Open Learning",
     certLockedTitle: "Certificate Locked",
-    certLockedDesc: "Pass all 26 letters, A to Z, in Practice to unlock your PDF Certificate. The certificate will verify your proficiency in basic ISL communication for government service delivery.",
+    certLockedDesc: "Pass all 26 letters in Practice and watch all 6 message videos in Learning to unlock your PDF Certificate. The certificate will verify your proficiency in basic ISL communication for government service delivery.",
     certUnlockedTitle: "Certificate Unlocked 🎉",
     certUnlockedDesc: "Congratulations! You have successfully completed all ISL training modules. Enter your name below to generate your official PDF Certificate.",
     inputNamePlaceholder: "Enter your full name for certificate",
@@ -56,8 +59,10 @@ const translations = {
     progressTitle: "आपकी प्रगति",
     progressCount: (done, total) => `${total} में से ${done} अक्षर पूरे हुए। अभ्यास के लिए कोई अक्षर चुनें।`,
     letters: "अक्षर",
+    videoCount: (done, total) => `शिक्षण में ${total} में से ${done} संदेश वीडियो देखे।`,
+    openLearning: "शिक्षण खोलें",
     certLockedTitle: "प्रमाणपत्र लॉक है",
-    certLockedDesc: "अपना पीडीएफ प्रमाणपत्र अनलॉक करने के लिए अभ्यास में A से Z तक सभी 26 अक्षर पास करें। प्रमाणपत्र सरकारी सेवा वितरण के लिए बुनियादी आईएसएल संचार में आपकी प्रवीणता को सत्यापित करेगा।",
+    certLockedDesc: "अपना पीडीएफ प्रमाणपत्र अनलॉक करने के लिए अभ्यास में सभी 26 अक्षर पास करें और शिक्षण में सभी 6 संदेश वीडियो देखें। प्रमाणपत्र सरकारी सेवा वितरण के लिए बुनियादी आईएसएल संचार में आपकी प्रवीणता को सत्यापित करेगा।",
     certUnlockedTitle: "प्रमाणपत्र अनलॉक हो गया 🎉",
     certUnlockedDesc: "बधाई हो! आपने सभी आईएसएल प्रशिक्षण मॉड्यूल सफलतापूर्वक पूरे कर लिए हैं। अपना आधिकारिक पीडीएफ प्रमाणपत्र बनाने के लिए नीचे अपना नाम दर्ज करें।",
     inputNamePlaceholder: "प्रमाणपत्र के लिए अपना पूरा नाम दर्ज करें",
@@ -81,7 +86,8 @@ export default function LearningCompletePage() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const userId = user?.email || user?.id || user?.department;
-  const [progressState, setProgressState] = useState(() => getProgress(userId));
+  const messages = getMessagesFor(user);
+  const [progressState, setProgressState] = useState(() => getProgress(userId, messages.map((item) => item.id)));
   const certRef = useRef(null);
 
   const t = translations[lang];
@@ -92,7 +98,7 @@ export default function LearningCompletePage() {
     if (user?.name && !userName) {
       setUserName(user.name);
     }
-    setProgressState(getProgress(userId));
+    setProgressState(getProgress(userId, messages.map((item) => item.id)));
   }, [user, userId]);
 
   useEffect(() => {
@@ -148,12 +154,13 @@ export default function LearningCompletePage() {
 
   const handleUnlockDemo = () => {
     LETTERS.forEach((_, index) => markLessonComplete(index + 1, userId));
-    setProgressState(getProgress(userId));
+    messages.forEach((item) => markMessageWatched(item.id, userId));
+    setProgressState(getProgress(userId, messages.map((item) => item.id)));
   };
 
   const handleResetDemo = () => {
     resetProgress(userId);
-    setProgressState(getProgress(userId));
+    setProgressState(getProgress(userId, messages.map((item) => item.id)));
   };
 
   return (
@@ -392,6 +399,14 @@ export default function LearningCompletePage() {
                 onSelect={(letter) => navigate(`/practice/${LETTERS.indexOf(letter) + 1}`)}
                 label={t.letters}
               />
+              <div className="flex flex-wrap justify-between items-center gap-sm">
+                <p className="font-body-md text-body-md text-on-surface-variant">
+                  {t.videoCount(progressState.watchedIds.length, progressState.totalMessages)}
+                </p>
+                <button onClick={() => navigate('/learning')} className="text-primary font-semibold underline cursor-pointer">
+                  {t.openLearning}
+                </button>
+              </div>
             </div>
 
             {/* Card 2: Certificate Status */}

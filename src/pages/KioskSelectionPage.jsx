@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { MESSAGES } from '../data/messages';
 
 const translations = {
   en: {
@@ -20,14 +21,7 @@ const translations = {
   }
 };
 
-const services = [
-  { id: 'complaint', icon: '📋', en: "File a Complaint", hi: "शिकायत दर्ज करें" },
-  { id: 'fir', icon: '🔍', en: "Check FIR Status", hi: "FIR स्थिति जांचें" },
-  { id: 'verify', icon: '📄', en: "Document Verification", hi: "दस्तावेज़ सत्यापन" },
-  { id: 'missing', icon: '🔎', en: "Missing Person", hi: "लापता व्यक्ति" },
-  { id: 'lost', icon: '📦', en: "Lost & Found", hi: "खोया और पाया" },
-  { id: 'enquiry', icon: '❓', en: "General Enquiry", hi: "सामान्य पूछताछ" }
-];
+const services = ['complaint', 'fir', 'verify', 'missing', 'lost', 'enquiry'].map((id) => ({ id, ...MESSAGES[id] }));
 
 export default function KioskSelectionPage() {
   const location = useLocation();
@@ -50,6 +44,7 @@ export default function KioskSelectionPage() {
       state: { 
         serviceName: service.en, 
         serviceNameHi: service.hi,
+        phraseId: service.id,
         selectedLang: lang
       } 
     });
@@ -114,7 +109,7 @@ export default function KioskSelectionPage() {
                 onClick={() => handleServiceSelect(service)}
                 className="bg-white border border-[#D1E4F8] hover:border-primary hover:bg-primary hover:text-white rounded-xl p-xl flex flex-col items-center justify-center gap-md text-navy shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer transform hover:-translate-y-0.5 outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
               >
-                <span className="text-5xl select-none">{service.icon}</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-navy select-none" style={{ fontSize: 56 }}>{service.icon}</span>
                 <span className="font-headline-md text-headline-md text-center font-bold">
                   {title}
                 </span>

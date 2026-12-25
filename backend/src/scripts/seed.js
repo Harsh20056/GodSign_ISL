@@ -1,4 +1,5 @@
 import { supabaseAdmin } from '../config/supabase.js';
+import { LESSONS, VOCABULARIES } from '../data/signContent.js';
 
 const usersToSeed = [
   {
@@ -70,44 +71,6 @@ const servicesToSeed = [
   }
 ];
 
-const vocabulariesToSeed = [
-  {
-    id: "vocab_1",
-    service_id: "serv_1",
-    word: "Police",
-    sign_key: "police_sign",
-    media_type: "video",
-    media_url: "https://awfcnolsokkjbrclgiuf.supabase.co/storage/v1/object/public/videos/WhatsApp%20Video%202026-08-23%20at%2023.54.47.mp4",
-    instruction_text: "Extend index finger at chin and sweep downward twice."
-  },
-  {
-    id: "vocab_2",
-    service_id: "serv_2",
-    word: "Hospital / Medical Emergency",
-    sign_key: "hospital_sign",
-    media_type: "video",
-    media_url: "https://awfcnolsokkjbrclgiuf.supabase.co/storage/v1/object/public/videos/hospital.mp4",
-    instruction_text: "Form cross on upper arm and gesture emergency assistance."
-  },
-  {
-    id: "vocab_3",
-    service_id: "serv_4",
-    word: "Driving License",
-    sign_key: "driving_license_sign",
-    media_type: "video",
-    media_url: "https://awfcnolsokkjbrclgiuf.supabase.co/storage/v1/object/public/videos/driving%20license.mp4",
-    instruction_text: "Imitate steering wheel grip and show card gesture."
-  },
-  {
-    id: "vocab_4",
-    service_id: "serv_1",
-    word: "Thank You",
-    sign_key: "thank_you_sign",
-    media_type: "video",
-    media_url: "https://awfcnolsokkjbrclgiuf.supabase.co/storage/v1/object/public/videos/thank%20you.mp4",
-    instruction_text: "Touch lips with fingertips of open flat hand and move outward."
-  }
-];
 
 const feedbackToSeed = [
   {
@@ -136,31 +99,6 @@ const feedbackToSeed = [
   }
 ];
 
-const lessonsToSeed = [
-  { 
-    id: 1, 
-    name: "Letter A", 
-    sign: "👍", 
-    instruction: "Make a closed fist with thumb pointing upwards.",
-    video_url: "https://awfcnolsokkjbrclgiuf.supabase.co/storage/v1/object/public/videos/WhatsApp%20Video%202026-08-23%20at%2023.56.19.mp4"
-  },
-  { 
-    id: 2, 
-    name: "Letter B", 
-    sign: "✋", 
-    instruction: "Open palm with fingers held tightly together.",
-    video_url: "https://awfcnolsokkjbrclgiuf.supabase.co/storage/v1/object/public/videos/WhatsApp%20Video%202026-08-23%20at%2023.57.56.mp4"
-  },
-  { 
-    id: 3, 
-    name: "Letter C", 
-    sign: "🤏", 
-    instruction: "Curved hand forming C shape.",
-    video_url: "https://awfcnolsokkjbrclgiuf.supabase.co/storage/v1/object/public/videos/WhatsApp%20Video%202026-08-23%20at%2023.54.52.mp4"
-  },
-  { id: 4, name: "Letter D", sign: "☝️", instruction: "Point index finger straight up with thumb touching middle finger." },
-  { id: 5, name: "Letter E", sign: "✊", instruction: "Curl all fingers tightly against the palm." }
-];
 
 const staffRosterToSeed = [
   { id: 1, name: "Rajesh Kumar", role: "Inspector", lessons: "30/30", last_active: "Today", status: "certified" },
@@ -219,7 +157,7 @@ const seedDB = async () => {
     const { error: servErr } = await supabaseAdmin.from('services').upsert(servicesToSeed);
     if (servErr) console.warn('Services seed table note:', servErr.message);
 
-    const { error: vocabErr } = await supabaseAdmin.from('vocabularies').upsert(vocabulariesToSeed);
+    const { error: vocabErr } = await supabaseAdmin.from('vocabularies').upsert(VOCABULARIES);
     if (vocabErr) console.warn('Vocabularies seed table note:', vocabErr.message);
 
     console.log('Seeding Feedback records in Supabase...');
@@ -227,7 +165,7 @@ const seedDB = async () => {
     if (fbErr) console.warn('Feedback seed table note:', fbErr.message);
 
     console.log('Seeding Lessons in Supabase...');
-    const { error: lessonErr } = await supabaseAdmin.from('lessons').upsert(lessonsToSeed);
+    const { error: lessonErr } = await supabaseAdmin.from('lessons').upsert(LESSONS);
     if (lessonErr) console.warn('Lessons seed table note:', lessonErr.message);
 
     console.log('Seeding Staff Roster in Supabase...');

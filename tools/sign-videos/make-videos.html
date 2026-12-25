@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <title>Sign video maker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@400,1&display=block" rel="stylesheet" />
+  <body>
+    <h1>Making sign videos</h1>
+    <p id="status">Starting…</p>
+    <script type="module">
+      import { MESSAGES } from '/messages.js';
+      import { BufferTarget, CanvasSource, Mp4OutputFormat, Output } from '/mediabunny.js';
+
+      const [WIDTH, HEIGHT, FPS] = [1280, 720, 25];
+      const INTRO = 1.8; // seconds
+      const PER_LETTER = 1;
+      const OUTRO = 2.2;
+      const FADE = 0.18;
+      const PHOTO = { x: 60, y: 90, size: 540 };
+      const TEXT = { x: 660, width: 560 };
+      const NAVY = '#0B3D62';
+
+      const status = document.querySelector('#status');
+      const canvas = Object.assign(document.createElement('canvas'), { width: WIDTH, height: HEIGHT });
+      const context = canvas.getContext('2d');
+
+      const photos = {};
+      for (const letter of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') {
+        photos[letter] = await createImageBitmap(await (await fetch(`/signs/${letter}.webp`)).blob());
+      }
+      await Promise.all([
+        document.fonts.load('800 52px Inter', 'A'),
+        document.fonts.load('600 36px "Noto Sans Devanagari"', 'क'),
+        document.fonts.load('400 240px "Material Symbols Outlined"', 'help'),
+      ]);
+
+      const wrap = (text) => {
+        const lines = [''];
+        for (const word of text.split(' ')) {
+          const longer = `${lines.at(-1)} ${word}`.trim();
+          if (context.measureText(longer).width <= TEXT.width) lines[lines.length - 1] = longer;
+          else lines.push(word);
+        }
+        return lines;
+      };
+
+      const drawLines = (text, font, color, y, lineHeight) => {
+        context.font = font;
+        context.fillStyle = color;
+        for (const line of wrap(text)) {
+          context.fillText(line, TEXT.x, y);
+          y += lineHeight;
+        }
+        return y;
+      };
+
+      const drawIcon = (icon) => {
+        context.fillStyle = '#D6E8FB';
+        context.fillRect(PHOTO.x, PHOTO.y, PHOTO.size, PHOTO.size);
+        context.fillStyle = NAVY;
+        context.font = '400 260px "Material Symbols Outlined"';
+        context.textAlign = 'center';
+        context.textBaseline = 'middle';
+        context.fillText(icon, PHOTO.x + PHOTO.size / 2, PHOTO.y + PHOTO.size / 2);
+        context.textAlign = 'left';
+        context.textBaseline = 'alphabetic';
+      };
+
+      // A quick zoom on every new letter shows the change even when a letter repeats (as in PP)
+      const drawPhoto = (letter, progress) => {
+        const zoom = 1 + 0.1 * Math.max(0, 1 - progress / FADE);
+        const side = photos[letter].width / zoom;
+        const offset = (photos[letter].width - side) / 2;
+        context.drawImage(photos[letter], offset, offset, side, side, PHOTO.x, PHOTO.y, PHOTO.size, PHOTO.size);
+      };
+
+      const drawWord = (word, current, y) => {
+        const gap = 8;
+        const box = Math.min(64, (TEXT.width + gap) / word.length - gap);
+        [...word].forEach((letter, index) => {
+          if (letter === ' ') return;
+          const x = TEXT.x + index * (box + gap);
+          context.fillStyle = index === current ? '#F28C28' : index < current ? NAVY : '#C9DDF2';
+          context.beginPath();
+          context.roundRect(x, y, box, box * 1.25, 8);
+          context.fill();
+          context.fillStyle = index === current ? '#1A1A1A' : index < current ? '#FFFFFF' : NAVY;
+          context.font = `800 ${box * 0.7}px Inter`;
+          context.textAlign = 'center';
+          context.fillText(letter, x + box / 2, y + box * 0.88);
+          context.textAlign = 'left';
+        });
+      };
+
+      const drawFrame = (message, time) => {
+        const letters = [...message.word.replace(' ', '')];
+        const position = (time - INTRO) / PER_LETTER;
+        const step = Math.floor(position);
+        const spaceAt = message.word.indexOf(' ');
+        const current = position < 0 ? -1 : step + (spaceAt >= 0 && step >= spaceAt ? 1 : 0);
+
+        context.fillStyle = '#EAF3FC';
+        context.fillRect(0, 0, WIDTH, HEIGHT);
+
+        if (position < 0 || step >= letters.length) drawIcon(message.icon);
+        else drawPhoto(letters[step], (position - step) * PER_LETTER);
+
+        let y = drawLines(message.en, '800 54px Inter', NAVY, 170, 64);
+        y = drawLines(message.hi, '600 38px "Noto Sans Devanagari"', '#33475B', y + 6, 54);
+        y = drawLines('Indian Sign Language fingerspelling', '600 22px Inter', '#33475B', Math.max(y + 40, 420), 30);
+        drawWord(message.word, position < 0 ? -1 : current, y);
+
+        context.font = '400 16px Inter';
+        context.fillStyle = '#4A5B6C';
+        context.fillText('Hand photos: Hambir et al., CC BY 4.0 (cropped)', PHOTO.x, 670);
+      };
+
+      const makeVideo = async (id, message) => {
+        const duration = INTRO + message.word.replace(' ', '').length * PER_LETTER + OUTRO;
+        const output = new Output({ format: new Mp4OutputFormat({ fastStart: 'in-memory' }), target: new BufferTarget() });
+        const source = new CanvasSource(canvas, { codec: 'avc', bitrate: 700_000, keyFrameInterval: 2 });
+        output.addVideoTrack(source, { frameRate: FPS });
+        await output.start();
+        for (let frame = 0; frame < duration * FPS; frame++) {
+          drawFrame(message, frame / FPS);
+          await source.add(frame / FPS, 1 / FPS);
+        }
+        await output.finalize();
+        await fetch(`/video?id=${id}`, { method: 'POST', body: output.target.buffer });
+      };
+
+      const entries = Object.entries(MESSAGES);
+      for (const [index, [id, message]] of entries.entries()) {
+        status.textContent = `Making ${index + 1} of ${entries.length}: ${message.en}`;
+        await makeVideo(id, message);
+      }
+      status.textContent = `Done. Saved ${entries.length} videos.`;
+    </script>
+  </body>
+</html>

@@ -1,6 +1,7 @@
 import { LETTERS } from '../data/letters.js';
 
-// The certificate needs every lesson, one for each letter A-Z.
+// The certificate needs every letter A-Z passed in Practice,
+// and every message video of the learner's department watched in Learning.
 const TOTAL_LESSONS = LETTERS.length;
 
 // Helper to determine the storage key scoped to the specific user account
@@ -34,6 +35,7 @@ const getUserKeyAndId = (userIdentifier) => {
   const sanitizedId = (id || 'police@godsign.gov.in').toString().toLowerCase().trim();
   return {
     key: `completedLessons_${sanitizedId}`,
+    watchedKey: `watchedMessages_${sanitizedId}`,
     sanitizedId
   };
 };
@@ -48,20 +50,35 @@ export const markLessonComplete = (lessonId, userIdentifier) => {
   localStorage.setItem(key, JSON.stringify([...new Set([...readCompletedIds(key), lessonId])]));
 };
 
-export const getProgress = (userIdentifier) => {
-  const { key } = getUserKeyAndId(userIdentifier);
+const readWatchedIds = (key) => JSON.parse(localStorage.getItem(key) ?? '[]');
+
+export const markMessageWatched = (messageId, userIdentifier) => {
+  const { watchedKey } = getUserKeyAndId(userIdentifier);
+  localStorage.setItem(watchedKey, JSON.stringify([...new Set([...readWatchedIds(watchedKey), messageId])]));
+};
+
+/** messageIds are the messages this learner's department has to watch. */
+export const getProgress = (userIdentifier, messageIds = []) => {
+  const { key, watchedKey } = getUserKeyAndId(userIdentifier);
   const completedIds = readCompletedIds(key);
+  const saved = readWatchedIds(watchedKey);
+  const watchedIds = messageIds.filter((id) => saved.includes(id));
+  const done = completedIds.length + watchedIds.length;
+  const total = TOTAL_LESSONS + messageIds.length;
 
   return {
     completedIds,
     completedCount: completedIds.length,
     totalLessons: TOTAL_LESSONS,
-    percentage: Math.floor((completedIds.length / TOTAL_LESSONS) * 100),
-    isCourseComplete: completedIds.length === TOTAL_LESSONS
+    watchedIds,
+    totalMessages: messageIds.length,
+    percentage: Math.floor((done / total) * 100),
+    isCourseComplete: done === total
   };
 };
 
 export const resetProgress = (userIdentifier) => {
-  const { key } = getUserKeyAndId(userIdentifier);
+  const { key, watchedKey } = getUserKeyAndId(userIdentifier);
   localStorage.setItem(key, JSON.stringify([]));
+  localStorage.setItem(watchedKey, JSON.stringify([]));
 };
