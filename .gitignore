@@ -33,3 +33,6 @@ Dataset for ISL/
 
 # Made by tools/sign-videos and stored on Supabase
 tools/sign-videos/output/
+
+# Claude Code settings for this computer
+.claude/

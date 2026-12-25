@@ -1,6 +1,7 @@
 import { supabase } from './supabaseClient';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+// A slash at the end of the address would give "//api", which the backend does not know
+const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000').replace(/\/+$/, '');
 
 export const getAccessToken = async () => (await supabase.auth.getSession()).data.session?.access_token;
 

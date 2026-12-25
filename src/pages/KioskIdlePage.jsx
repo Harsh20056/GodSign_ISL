@@ -33,11 +33,14 @@ export default function KioskIdlePage() {
   const { tabletId, code, department } = getKioskTablet();
 
   useEffect(() => {
+    let showingMessage = false;
+
     const handleConnect = () => {
       socket.emit('kiosk_join', { tabletId, code }, (reply) => setConnectionStatus(reply.ok ? 'connected' : 'refused'));
     };
     const handleDisconnect = () => setConnectionStatus('disconnected');
     const handleReceivePhrase = ({ messageId }) => {
+      showingMessage = true;
       navigate('/kiosk-interactive', { state: { messageId, selectedLang: 'hi', source: 'operator' } });
     };
 
@@ -55,7 +58,8 @@ export default function KioskIdlePage() {
       socket.off('connect', handleConnect);
       socket.off('disconnect', handleDisconnect);
       socket.off('receive_phrase', handleReceivePhrase);
-      socket.disconnect();
+      // The message page keeps using the connection, so staff do not see the tablet drop out
+      if (!showingMessage) socket.disconnect();
     };
   }, [navigate, tabletId, code]);
 
